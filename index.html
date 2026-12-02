@@ -13,6 +13,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="toolkit/main.js"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -766,10 +775,12 @@
       font-size: 0.52rem;
     }
 
+    /* ── Toolkit · neural universe ─────────────────────────────── */
+
     .toolkit-layout {
       display: grid;
-      grid-template-columns: minmax(240px, 0.7fr) minmax(0, 1.55fr);
-      gap: clamp(2.5rem, 7vw, 7rem);
+      grid-template-columns: minmax(230px, 0.62fr) minmax(0, 1.7fr);
+      gap: clamp(2rem, 5vw, 5rem);
       align-items: start;
     }
 
@@ -785,68 +796,75 @@
       line-height: 1.75;
     }
 
-    .toolkit-category {
+    .nu-layer-list {
+      padding: 0;
+      margin: 0;
+      border-top: 1px solid var(--line);
+      list-style: none;
+    }
+
+    .nu-layer {
       border-bottom: 1px solid var(--line);
     }
 
-    .toolkit-category-button {
+    .nu-layer-button {
       display: grid;
       width: 100%;
       grid-template-columns: 0.7rem minmax(0, 1fr) auto;
       gap: 0.85rem;
       align-items: start;
-      padding: 1.15rem 0;
+      padding: 1.05rem 0;
       border: 0;
       background: transparent;
-      color: var(--paper);
+      color: var(--secondary);
       cursor: pointer;
       text-align: left;
+      transition: color 280ms ease;
     }
 
-    .toolkit-square {
+    .nu-layer.is-hovered .nu-layer-button,
+    .nu-layer-button:hover,
+    .nu-layer.is-active .nu-layer-button {
+      color: var(--paper);
+    }
+
+    .nu-square {
       width: 0.7rem;
       height: 0.7rem;
-      margin-top: 0.28rem;
+      margin-top: 0.3rem;
       border: 1px solid var(--muted);
-      background: transparent;
       transition: background-color 280ms ease, border-color 280ms ease;
     }
 
-    .toolkit-category.is-active .toolkit-square {
+    .nu-layer.is-hovered .nu-square {
+      border-color: var(--silver-metal);
+    }
+
+    .nu-layer.is-active .nu-square {
       border-color: var(--highlight);
       background: var(--highlight);
     }
 
-    .toolkit-category-label {
+    .nu-layer-name {
       display: grid;
       grid-template-columns: 2.15rem minmax(0, 1fr);
       gap: 0.35rem;
       font-family: var(--display);
-      font-size: clamp(0.78rem, 1.1vw, 0.95rem);
+      font-size: clamp(0.82rem, 1.1vw, 0.98rem);
       line-height: 1.35;
     }
 
-    .toolkit-category-label .toolkit-number {
+    .nu-layer-number,
+    .nu-layer-count {
       color: var(--muted);
+      font-family: var(--sans);
       font-size: 0.58rem;
+      font-weight: 700;
       letter-spacing: 0.12em;
-      line-height: 1.9;
+      line-height: 2.1;
     }
 
-    .toolkit-toggle-mark {
-      color: var(--muted);
-      font-family: var(--serif);
-      font-size: 1.15rem;
-      line-height: 1;
-      transition: transform 300ms ease, color 300ms ease;
-    }
-
-    .toolkit-category.is-active .toolkit-toggle-mark {
-      color: var(--paper);
-      transform: rotate(45deg);
-    }
-
-    .toolkit-category-list {
+    .nu-tech-list {
       display: none;
       flex-wrap: wrap;
       gap: 0.45rem;
@@ -855,102 +873,275 @@
       list-style: none;
     }
 
-    .toolkit-category.is-active .toolkit-category-list {
+    .nu-layer.is-active .nu-tech-list {
       display: flex;
     }
 
-    .toolkit-category-list li {
-      padding: 0.32rem 0.58rem;
+    .nu-tech,
+    .nu-chip {
+      padding: 0.34rem 0.62rem;
       border: 1px solid var(--line);
       border-radius: 999px;
+      background: transparent;
       color: var(--secondary);
-      font-family: var(--sans);
-      font-size: 0.58rem;
+      cursor: pointer;
+      font-size: 0.6rem;
       line-height: 1.2;
+      transition: border-color 220ms ease, color 220ms ease, background-color 220ms ease;
     }
 
-    .toolkit-frame {
+    .nu-tech:hover,
+    .nu-tech.is-hovered,
+    .nu-chip:hover {
+      border-color: var(--steel-mid);
+      color: var(--paper);
+    }
+
+    .nu-tech[aria-pressed="true"] {
+      border-color: var(--silver-bright);
+      background: var(--silver-bright);
+      color: var(--ink);
+    }
+
+    .nu-frame {
       position: relative;
-      min-height: clamp(470px, 42vw, 610px);
+      min-height: clamp(560px, 48vw, 720px);
       overflow: hidden;
-      border: 1px solid #d7d2c4;
-      background-color: #eee9da;
-      background-image:
-        linear-gradient(rgba(37, 35, 29, 0.09) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(37, 35, 29, 0.09) 1px, transparent 1px);
-      background-size: 32px 32px;
-      color: #25231d;
+      border: 1px solid var(--line-metal);
+      background:
+        radial-gradient(ellipse 70% 55% at 52% 44%, rgba(35, 59, 89, 0.2), transparent 72%),
+        radial-gradient(ellipse 90% 60% at 50% 115%, #0a1220, transparent 70%),
+        #050609;
+      container-type: inline-size;
+      isolation: isolate;
     }
 
-    .toolkit-constellation {
+    .nu-canvas {
       position: absolute;
-      inset: 0 0 74px;
-    }
-
-    .toolkit-node {
-      position: absolute;
-      z-index: 2;
-      left: 50%;
-      top: 50%;
-      width: var(--node-size);
-      height: var(--node-size);
-      transform: translate(-50%, -50%);
-      transition:
-        left 950ms cubic-bezier(0.22, 1, 0.36, 1),
-        top 950ms cubic-bezier(0.22, 1, 0.36, 1),
-        width 950ms cubic-bezier(0.22, 1, 0.36, 1),
-        height 950ms cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: left, top;
-    }
-
-    .toolkit-node-core {
-      display: grid;
+      inset: 0;
+      display: block;
       width: 100%;
       height: 100%;
-      place-items: center;
-      border: 1px solid #777268;
-      border-radius: 50%;
-      background: #e4dfd0;
-      color: #37352f;
-      font-family: var(--display);
-      font-size: var(--node-font);
-      font-weight: 500;
-      letter-spacing: -0.04em;
-      line-height: 1.05;
-      text-align: center;
-      text-wrap: balance;
-      box-shadow: 0 0 0 5px rgba(238, 233, 218, 0.72);
-      animation: toolkitFloat var(--float-duration) ease-in-out var(--float-delay) infinite alternate;
-      transition:
-        background-color 500ms ease,
-        border-color 500ms ease,
-        color 500ms ease,
-        box-shadow 500ms ease;
+      cursor: grab;
+      opacity: 0;
+      touch-action: pan-y;
+      transition: opacity 1200ms ease;
     }
 
-    .toolkit-node.is-selected .toolkit-node-core {
-      border-color: #bb5a31;
-      background: #d96f42;
-      color: #fff6e8;
-      box-shadow: 0 0 0 5px rgba(238, 233, 218, 0.82);
+    .nu-frame.is-ready .nu-canvas {
+      opacity: 1;
     }
 
-    .toolkit-node.is-supporting .toolkit-node-core {
-      font-size: 0.5rem;
-      letter-spacing: -0.02em;
+    .nu-frame.is-pointer .nu-canvas {
+      cursor: pointer;
     }
 
-    @keyframes toolkitFloat {
-      from {
-        transform: translate3d(0, -2px, 0);
-      }
-      to {
-        transform: translate3d(2px, 3px, 0);
-      }
+    .nu-frame.is-dragging .nu-canvas {
+      cursor: grabbing;
     }
 
-    .toolkit-frame-footer {
+    .nu-labels {
       position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .nu-label,
+    .nu-layer-label {
+      position: absolute;
+      top: 0;
+      left: 0;
+      opacity: 0;
+      visibility: hidden;
+      white-space: nowrap;
+      will-change: transform, opacity;
+    }
+
+    .nu-label {
+      color: var(--secondary);
+      font-family: var(--display);
+      font-size: 0.72rem;
+      letter-spacing: -0.02em;
+      text-shadow: 0 0 10px #050609, 0 0 3px #050609;
+    }
+
+    .nu-label.is-emphasis {
+      color: var(--paper);
+    }
+
+    .nu-layer-label {
+      color: var(--secondary);
+      font-size: 0.55rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .nu-layer-label span {
+      margin-right: 0.6em;
+      color: var(--muted);
+    }
+
+    .nu-topbar {
+      position: absolute;
+      z-index: 3;
+      top: 1rem;
+      left: 1.1rem;
+    }
+
+    .nu-back {
+      padding: 0.6rem 0.85rem;
+      border: 1px solid var(--line-metal);
+      background: rgba(5, 6, 9, 0.6);
+      color: var(--secondary);
+      cursor: pointer;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      backdrop-filter: blur(10px);
+      transition: border-color 180ms ease, color 180ms ease;
+    }
+
+    .nu-back:hover {
+      border-color: var(--silver-metal);
+      color: var(--paper);
+    }
+
+    .nu-back[hidden] {
+      display: none;
+    }
+
+    .nu-panel {
+      position: absolute;
+      z-index: 3;
+      top: 1rem;
+      right: 1rem;
+      width: 330px;
+      max-height: calc(100% - 74px - 2rem);
+      overflow-y: auto;
+      border: 1px solid var(--line-metal);
+      background: rgba(5, 6, 9, 0.74);
+      opacity: 0;
+      transform: translateX(14px);
+      visibility: hidden;
+      backdrop-filter: blur(14px);
+      scrollbar-width: thin;
+      transition: opacity 500ms ease, transform 500ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 500ms;
+    }
+
+    .nu-panel.is-open {
+      opacity: 1;
+      transform: none;
+      visibility: visible;
+      transition-delay: 250ms, 250ms, 0s;
+    }
+
+    .nu-panel-inner {
+      position: relative;
+      padding: 1.4rem 1.4rem 1.6rem;
+    }
+
+    .nu-panel-eyebrow,
+    .nu-panel-label {
+      display: block;
+      color: var(--muted);
+      font-size: 0.58rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      line-height: 1.5;
+      text-transform: uppercase;
+    }
+
+    .nu-panel-title {
+      margin: 0.9rem 0 0.3rem;
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: clamp(1.6rem, 2.4vw, 2.2rem);
+      font-weight: 500;
+      letter-spacing: -0.06em;
+      line-height: 1.05;
+    }
+
+    .nu-panel-sub {
+      margin: 0 0 0.9rem;
+      color: var(--silver-metal);
+      font-family: var(--serif);
+      font-size: 1.08rem;
+      font-style: italic;
+      line-height: 1.35;
+    }
+
+    .nu-panel-text {
+      margin: 0.8rem 0 0;
+      color: var(--secondary);
+      font-size: 0.84rem;
+      line-height: 1.7;
+    }
+
+    .nu-panel-block {
+      margin-top: 1.3rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .nu-chips,
+    .nu-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 0.45rem;
+      padding: 0;
+      margin: 0.7rem 0 0;
+      list-style: none;
+    }
+
+    .nu-tags {
+      gap: 0.4rem 1rem;
+    }
+
+    .nu-tags li {
+      color: var(--secondary);
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .nu-panel-close {
+      position: absolute;
+      top: 0.9rem;
+      right: 1rem;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      line-height: 1;
+      transition: color 180ms ease;
+    }
+
+    .nu-panel-close:hover {
+      color: var(--paper);
+    }
+
+    .nu-panel-link {
+      display: inline-block;
+      margin-top: 1.4rem;
+      padding-bottom: 0.25rem;
+      border-bottom: 1px solid var(--muted);
+      font-size: 0.76rem;
+      transition: border-color 180ms ease;
+    }
+
+    .nu-panel-link:hover {
+      border-color: var(--paper);
+    }
+
+    .nu-footer {
+      position: absolute;
+      z-index: 2;
       right: 0;
       bottom: 0;
       left: 0;
@@ -960,21 +1151,90 @@
       justify-content: space-between;
       gap: 1rem;
       padding: 0.9rem 1.1rem;
-      border-top: 1px solid rgba(37, 35, 29, 0.18);
-      background: rgba(238, 233, 218, 0.94);
+      border-top: 1px solid var(--line-metal);
+      background: rgba(5, 6, 9, 0.82);
+      color: var(--muted);
       font-size: 0.55rem;
       font-weight: 700;
       letter-spacing: 0.11em;
       text-transform: uppercase;
     }
 
-    .toolkit-figure {
-      max-width: 58%;
+    .nu-figure {
+      color: var(--secondary);
     }
 
-    .toolkit-hint {
-      color: #777268;
-      text-align: right;
+    .nu-footer-end {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .nu-zoom {
+      display: flex;
+    }
+
+    .nu-zoom button {
+      width: 1.9rem;
+      height: 1.9rem;
+      border: 1px solid var(--line-metal);
+      background: transparent;
+      color: var(--secondary);
+      cursor: pointer;
+      font-family: var(--display);
+      font-size: 0.9rem;
+      line-height: 1;
+      transition: border-color 180ms ease, color 180ms ease;
+    }
+
+    .nu-zoom button + button {
+      border-left: 0;
+    }
+
+    .nu-zoom button:hover {
+      border-color: var(--silver-metal);
+      color: var(--paper);
+    }
+
+    .nu-fallback {
+      position: absolute;
+      inset: 0 0 74px;
+      display: none;
+      place-items: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-family: var(--serif);
+      font-size: 1.2rem;
+      font-style: italic;
+      text-align: center;
+    }
+
+    .nu-frame.is-fallback .nu-fallback {
+      display: grid;
+    }
+
+    .nu-frame.is-fallback .nu-zoom,
+    .nu-frame.is-fallback .nu-hint {
+      display: none;
+    }
+
+    @container (max-width: 699px) {
+      .nu-panel {
+        top: auto;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: auto;
+        max-height: 48%;
+        border-right: 0;
+        border-bottom: 0;
+        border-left: 0;
+        transform: translateY(16px);
+      }
+
+      .nu-hint {
+        display: none;
+      }
     }
 
     .community-list {
@@ -1204,6 +1464,18 @@
       transform: translateY(0);
     }
 
+    @media (max-width: 1080px) {
+      .toolkit-layout {
+        grid-template-columns: 1fr;
+        gap: 2.75rem;
+      }
+
+      .toolkit-intro {
+        max-width: 480px;
+        margin-bottom: 1.8rem;
+      }
+    }
+
     @media (max-width: 760px) {
       :root {
         --header-height: 4.35rem;
@@ -1322,18 +1594,8 @@
         order: initial;
       }
 
-      .toolkit-layout {
-        grid-template-columns: 1fr;
-        gap: 2.75rem;
-      }
-
-      .toolkit-intro {
-        max-width: 430px;
-        margin-bottom: 1.8rem;
-      }
-
-      .toolkit-frame {
-        min-height: 500px;
+      .nu-frame {
+        min-height: clamp(540px, 82svh, 680px);
       }
 
       .community-list,
@@ -1392,26 +1654,8 @@
         width: 62%;
       }
 
-      .toolkit-frame {
-        min-height: 430px;
-      }
-
-      .toolkit-frame-footer {
-        min-height: 68px;
-        align-items: flex-start;
-        flex-direction: column;
-        justify-content: center;
-        gap: 0.25rem;
+      .nu-footer {
         padding-inline: 0.8rem;
-      }
-
-      .toolkit-figure,
-      .toolkit-hint {
-        max-width: 100%;
-      }
-
-      .toolkit-hint {
-        text-align: left;
       }
 
       .project {
@@ -1637,17 +1881,29 @@
 
     <section class="section wrap" id="toolkit" aria-labelledby="toolkit-title">
       <div class="toolkit-layout reveal">
-        <aside class="toolkit-nav" aria-label="Toolkit categories">
+        <aside class="toolkit-nav" aria-label="Toolkit layers">
           <span class="section-index">04 / Toolkit</span>
           <h2 id="toolkit-title" style="margin: 1.4rem 0 0; font-family: var(--display); font-size: clamp(3.2rem, 7vw, 6.5rem); font-weight: 500; letter-spacing: -0.08em; line-height: 0.9;">Toolkit.</h2>
-          <p class="toolkit-intro">A constellation of the languages, frameworks and tools I use to turn technical questions into working systems.</p>
-          <div id="toolkit-category-list"></div>
+          <p class="toolkit-intro">My technical universe, drawn as a network: from the instruments underneath the work to the projects it becomes. Every connection is a real one.</p>
+          <ol class="nu-layer-list" id="nu-layer-list"></ol>
         </aside>
-        <div class="toolkit-frame" role="group" aria-label="Interactive technology constellation">
-          <div class="toolkit-constellation" id="toolkit-constellation" aria-label="Technology circles"></div>
-          <footer class="toolkit-frame-footer">
-            <span class="toolkit-figure" id="toolkit-figure">FIG. 03.A — TOOLKIT — AI &amp; MACHINE LEARNING</span>
-            <span class="toolkit-hint">SELECT A CATEGORY · EXPLORE THE CONSTELLATION</span>
+        <div class="nu-frame" id="nu-frame" role="group" aria-label="Interactive 3D neural network of my toolkit. The layer list offers the same content.">
+          <canvas class="nu-canvas" aria-hidden="true"></canvas>
+          <div class="nu-labels" aria-hidden="true"></div>
+          <p class="nu-fallback">The 3D view isn’t available here. Explore the layers from the list.</p>
+          <div class="nu-topbar">
+            <button class="nu-back" id="nu-back" type="button" hidden>← Full architecture</button>
+          </div>
+          <aside class="nu-panel" id="nu-panel" aria-label="Details" aria-hidden="true" inert></aside>
+          <footer class="nu-footer">
+            <span class="nu-figure" id="nu-figure">FIG. 04.A — NEURAL ARCHITECTURE</span>
+            <span class="nu-footer-end">
+              <span class="nu-hint" id="nu-hint">DRAG TO ROTATE · SELECT A LAYER TO ENTER</span>
+              <span class="nu-zoom">
+                <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
+                <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
+              </span>
+            </span>
           </footer>
         </div>
       </div>
@@ -1866,254 +2122,6 @@
           tulipsObserver.observe(tulipsVideo.closest('.tulips-interlude'));
         }
       }
-
-      (function initializeToolkit() {
-        const categories = [
-          {
-            name: 'AI & Machine Learning',
-            short: 'AI & Machine Learning',
-            technologies: ['Scikit-learn', 'TensorFlow', 'PyTorch', 'Word2Vec', 'Whisper', 'SpeechBrain', 'LLMs']
-          },
-          {
-            name: 'Programming Languages',
-            short: 'Programming Languages',
-            technologies: ['Python', 'Java', 'C', 'C++', 'Dart', 'SQL']
-          },
-          {
-            name: 'Computer Vision',
-            short: 'Computer Vision',
-            technologies: ['OpenCV', 'MediaPipe', 'Google ML Kit', 'CNN']
-          },
-          {
-            name: 'Development & Frameworks',
-            short: 'Development & Frameworks',
-            technologies: ['Flutter', 'Flask', 'Streamlit', 'JavaFX', 'HTML', 'CSS', 'JavaScript']
-          },
-          {
-            name: 'Tools & Infrastructure',
-            short: 'Tools & Infrastructure',
-            technologies: ['Git', 'GitHub', 'VS Code', 'MATLAB', 'Arduino', 'Pytest', 'Folium', 'SciPy']
-          }
-        ];
-
-        const technologyCategory = {};
-        categories.forEach(function (category, categoryIndex) {
-          category.technologies.forEach(function (technology) {
-            technologyCategory[technology] = categoryIndex;
-          });
-        });
-
-        const supportNames = new Set(['C', 'C++', 'SQL', 'Google ML Kit', 'JavaFX', 'HTML', 'CSS', 'SciPy']);
-        const toolkit = document.querySelector('#toolkit');
-        if (!toolkit) return;
-
-        const categoryContainer = toolkit.querySelector('#toolkit-category-list');
-        const constellation = toolkit.querySelector('#toolkit-constellation');
-        const figure = toolkit.querySelector('#toolkit-figure');
-        let activeCategory = 0;
-        let resizeFrame = null;
-
-        categories.forEach(function (category, categoryIndex) {
-          const item = document.createElement('div');
-          item.className = 'toolkit-category' + (categoryIndex === 0 ? ' is-active' : '');
-
-          const button = document.createElement('button');
-          button.className = 'toolkit-category-button';
-          button.type = 'button';
-          button.setAttribute('aria-expanded', categoryIndex === 0 ? 'true' : 'false');
-          button.setAttribute('data-category', String(categoryIndex));
-          button.innerHTML =
-            '<span class="toolkit-square" aria-hidden="true"></span>' +
-            '<span class="toolkit-category-label"><span class="toolkit-number">0' + (categoryIndex + 1) + '</span><span>' + category.name + '</span></span>' +
-            '<span class="toolkit-toggle-mark" aria-hidden="true">+</span>';
-
-          const list = document.createElement('ul');
-          list.className = 'toolkit-category-list';
-          category.technologies.forEach(function (technology) {
-            const label = document.createElement('li');
-            label.textContent = technology;
-            list.appendChild(label);
-          });
-
-          item.appendChild(button);
-          item.appendChild(list);
-          categoryContainer.appendChild(item);
-        });
-
-        const nodes = [];
-        Object.keys(technologyCategory).forEach(function (technology, index) {
-          const categoryIndex = technologyCategory[technology];
-          const node = document.createElement('div');
-          node.className = 'toolkit-node';
-          node.dataset.category = String(categoryIndex);
-          if (supportNames.has(technology)) {
-            node.classList.add('is-supporting');
-          }
-          if (categoryIndex === 0) {
-            node.classList.add('is-selected');
-          }
-
-          const core = document.createElement('div');
-          core.className = 'toolkit-node-core';
-          core.textContent = technology;
-          node.appendChild(core);
-
-          const supporting = supportNames.has(technology);
-          const baseSize = supporting
-            ? 48
-            : technology.length > 15
-              ? 94
-              : technology.length > 10
-                ? 82
-                : 70;
-
-          node.style.setProperty('--node-size', baseSize + 'px');
-          node.style.setProperty('--node-font', baseSize >= 90 ? '0.68rem' : baseSize >= 70 ? '0.64rem' : '0.5rem');
-          node.style.setProperty('--float-duration', (5.8 + (index % 5) * 0.45) + 's');
-          node.style.setProperty('--float-delay', (-((index * 0.37) % 4)) + 's');
-          constellation.appendChild(node);
-          nodes.push({ element: node, name: technology, baseSize: baseSize, supporting: supporting });
-        });
-
-        function setActiveCategory(categoryIndex) {
-          activeCategory = categoryIndex;
-          const categoryItems = Array.from(categoryContainer.querySelectorAll('.toolkit-category'));
-          categoryItems.forEach(function (item, index) {
-            const active = index === categoryIndex;
-            item.classList.toggle('is-active', active);
-            item.querySelector('button').setAttribute('aria-expanded', active ? 'true' : 'false');
-          });
-
-          nodes.forEach(function (node) {
-            node.element.classList.toggle('is-selected', node.element.dataset.category === String(categoryIndex));
-          });
-
-          figure.textContent = 'FIG. 03.A — TOOLKIT — ' + categories[categoryIndex].name.toUpperCase();
-          arrangeNodes(categoryIndex);
-        }
-
-        categoryContainer.addEventListener('click', function (event) {
-          const button = event.target.closest('.toolkit-category-button');
-          if (!button) return;
-          setActiveCategory(Number(button.dataset.category));
-        });
-
-        function arrangeNodes(categoryIndex) {
-          const frame = constellation.getBoundingClientRect();
-          const width = frame.width;
-          const height = frame.height;
-          if (!width || !height) return;
-
-          const scale = width < 500
-            ? 0.62
-            : width < 720
-              ? 0.82
-              : Math.max(0.82, Math.min(1, width / 720));
-          const padding = Math.max(28, 34 * scale);
-          const centers = [
-            { x: 0.62, y: 0.38 },
-            { x: 0.38, y: 0.30 },
-            { x: 0.69, y: 0.66 },
-            { x: 0.36, y: 0.68 },
-            { x: 0.58, y: 0.52 }
-          ];
-          const center = centers[categoryIndex];
-          const targets = [];
-
-          nodes.forEach(function (node, index) {
-            const belongs = node.element.dataset.category === String(categoryIndex);
-            let x;
-            let y;
-            let size = node.baseSize * scale;
-
-            if (belongs) {
-              const selectedIndex = nodes.filter(function (candidate) {
-                return candidate.element.dataset.category === String(categoryIndex);
-              }).indexOf(node);
-              const selectedCount = nodes.filter(function (candidate) {
-                return candidate.element.dataset.category === String(categoryIndex);
-              }).length;
-              const angle = (selectedIndex / Math.max(1, selectedCount)) * Math.PI * 2 - Math.PI / 2;
-              const radius = selectedIndex === 0 ? 0 : (34 + (selectedIndex % 3) * 38) * scale;
-              x = center.x * width + Math.cos(angle) * radius;
-              y = center.y * height + Math.sin(angle) * radius * 0.72;
-            } else {
-              const neutralIndex = nodes.filter(function (candidate) {
-                return candidate.element.dataset.category !== String(categoryIndex);
-              }).indexOf(node);
-              const neutralCount = nodes.filter(function (candidate) {
-                return candidate.element.dataset.category !== String(categoryIndex);
-              }).length;
-              const angle = neutralIndex * 2.399963 + categoryIndex * 0.72;
-              const ring = 0.34 + (neutralIndex % 4) * 0.026;
-              x = width * 0.5 + Math.cos(angle) * width * ring;
-              y = height * 0.5 + Math.sin(angle) * height * (0.36 + (neutralIndex % 3) * 0.018);
-            }
-
-            size = node.supporting
-              ? Math.max(32, Math.min(42, size))
-              : Math.max(width < 500 ? 44 : 54, size);
-            const radius = size / 2;
-            x = Math.max(padding + radius, Math.min(width - padding - radius, x));
-            y = Math.max(padding + radius, Math.min(height - padding - radius, y));
-
-            node.element.style.setProperty('--node-size', size + 'px');
-            targets.push({ node: node, x: x, y: y, radius: radius });
-          });
-
-          for (let pass = 0; pass < 28; pass++) {
-            for (let i = 0; i < targets.length; i++) {
-              for (let j = i + 1; j < targets.length; j++) {
-                const a = targets[i];
-                const b = targets[j];
-                let dx = b.x - a.x;
-                let dy = b.y - a.y;
-                let distance = Math.sqrt(dx * dx + dy * dy) || 1;
-                const minimum = a.radius + b.radius + 7;
-                if (distance < minimum) {
-                  const push = (minimum - distance) * 0.5;
-                  dx /= distance;
-                  dy /= distance;
-                  a.x -= dx * push;
-                  a.y -= dy * push;
-                  b.x += dx * push;
-                  b.y += dy * push;
-                }
-              }
-            }
-
-            targets.forEach(function (target) {
-              target.x = Math.max(padding + target.radius, Math.min(width - padding - target.radius, target.x));
-              target.y = Math.max(padding + target.radius, Math.min(height - padding - target.radius, target.y));
-            });
-          }
-
-          targets.forEach(function (target) {
-            target.node.element.style.left = ((target.x / width) * 100) + '%';
-            target.node.element.style.top = ((target.y / height) * 100) + '%';
-          });
-        }
-
-        setActiveCategory(0);
-        resizeFrame = window.requestAnimationFrame(function () {
-          arrangeNodes(activeCategory);
-        });
-
-        if ('ResizeObserver' in window) {
-          const observer = new ResizeObserver(function () {
-            window.requestAnimationFrame(function () {
-              arrangeNodes(activeCategory);
-            });
-          });
-          observer.observe(constellation);
-        } else {
-          window.addEventListener('resize', function () {
-            window.requestAnimationFrame(function () {
-              arrangeNodes(activeCategory);
-            });
-          });
-        }
-      })();
 
       const form = document.querySelector('#contact-form');
       const formStatus = document.querySelector('#form-status');
