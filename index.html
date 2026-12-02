@@ -22,6 +22,7 @@
     }
   </script>
   <script type="module" src="toolkit/main.js"></script>
+  <script type="module" src="music/music.js"></script>
   <style>
     :root {
       color-scheme: dark;
@@ -1314,6 +1315,397 @@
       font-style: italic;
     }
 
+    /* ── Music disc ─────────────────────────────────────────────── */
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+    }
+
+    /* Not positioned on purpose: the panel anchors to the sticky header. */
+    .music {
+      display: flex;
+      align-items: center;
+    }
+
+    .music-disc {
+      position: relative;
+      display: grid;
+      flex: none;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      place-items: center;
+    }
+
+    /* A thin liquid-chrome rim around the real cover art. */
+    .music-disc-rim {
+      display: block;
+      padding: 2px;
+      border-radius: 50%;
+      background: conic-gradient(from 210deg, #f5f5f5, #777f8b 18%, #e1e4e8 34%, #444b55 52%, #c7d0dc 70%, #6a717c 86%, #f5f5f5);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      animation: music-spin 12s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .music.is-playing .music-disc-rim {
+      animation-play-state: running;
+    }
+
+    .music-disc-art {
+      display: block;
+      border-radius: 50%;
+      background: var(--surface-raised);
+      object-fit: cover;
+    }
+
+    .music-disc--small .music-disc-art {
+      width: 34px;
+      height: 34px;
+    }
+
+    .music-disc--small .music-disc-rim {
+      padding: 1.5px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+    }
+
+    .music-disc--small {
+      transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .music-disc--small:hover {
+      transform: scale(1.06);
+    }
+
+    .music-disc--small::after {
+      position: absolute;
+      inset: -5px;
+      border: 1px solid var(--line-metal);
+      border-radius: 50%;
+      content: "";
+      opacity: 0;
+      transition: opacity 300ms ease;
+    }
+
+    .music-disc--small:hover::after,
+    .music.is-open .music-disc--small::after,
+    .music.is-playing .music-disc--small::after {
+      opacity: 1;
+    }
+
+    /* Little notes drifting out of the disc. */
+    .music-notes {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+    }
+
+    .music-note {
+      position: absolute;
+      top: -8px;
+      left: 8px;
+      width: 10px;
+      height: 13px;
+      fill: var(--silver-metal);
+      opacity: 0;
+      animation: music-note-float 4.5s ease-out infinite;
+    }
+
+    .music-note:nth-child(2) {
+      --drift-x: 26px;
+      width: 13px;
+      animation-delay: 1.5s;
+    }
+
+    .music-note:nth-child(3) {
+      --drift-x: 12px;
+      animation-delay: 3s;
+    }
+
+    .music.is-playing .music-note {
+      fill: var(--silver-bright);
+      animation-duration: 3s;
+    }
+
+    .music.is-playing .music-note:nth-child(2) {
+      animation-delay: 1s;
+    }
+
+    .music.is-playing .music-note:nth-child(3) {
+      animation-delay: 2s;
+    }
+
+    @keyframes music-note-float {
+      0% {
+        opacity: 0;
+        transform: translate(0, 0) rotate(-12deg) scale(0.55);
+      }
+
+      18% {
+        opacity: 0.9;
+      }
+
+      100% {
+        opacity: 0;
+        transform: translate(var(--drift-x, 18px), -24px) rotate(14deg) scale(1);
+      }
+    }
+
+    @keyframes music-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .music-panel {
+      position: absolute;
+      z-index: 60;
+      top: calc(100% + 0.6rem);
+      left: var(--gutter);
+      width: min(340px, calc(100vw - var(--gutter) * 2));
+      padding: 1.25rem;
+      border: 1px solid var(--line-metal);
+      background: #0b0b0b;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+      transform-origin: 30px 0;
+      backdrop-filter: blur(16px);
+      transition: opacity 320ms ease, transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .music.is-open .music-panel {
+      opacity: 1;
+      transform: none;
+    }
+
+    .music-close {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.75rem;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: var(--serif);
+      font-size: 1.5rem;
+      line-height: 1;
+      transition: color 180ms ease;
+    }
+
+    .music-close:hover {
+      color: var(--paper);
+    }
+
+    .music-head {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+    }
+
+    .music-disc--large {
+      width: 116px;
+      height: 116px;
+    }
+
+    .music-disc--large .music-disc-art {
+      width: 100px;
+      height: 100px;
+    }
+
+    .music-progress {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .music-progress circle {
+      fill: none;
+      stroke-width: 1.2;
+    }
+
+    .music-progress-track {
+      stroke: var(--line);
+    }
+
+    .music-progress-value {
+      stroke: var(--silver-bright);
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 600ms linear;
+    }
+
+    /* Play / pause mark, shown on hover and while paused. */
+    .music-glyph {
+      position: absolute;
+      display: grid;
+      width: 34px;
+      height: 34px;
+      border: 1px solid rgba(245, 245, 245, 0.35);
+      border-radius: 50%;
+      background: rgba(8, 8, 8, 0.6);
+      backdrop-filter: blur(6px);
+      place-items: center;
+      transition: opacity 250ms ease;
+    }
+
+    .music-glyph::before {
+      width: 0;
+      height: 0;
+      margin-left: 3px;
+      border-top: 6px solid transparent;
+      border-bottom: 6px solid transparent;
+      border-left: 9px solid var(--paper);
+      content: "";
+    }
+
+    .music.is-playing .music-glyph {
+      opacity: 0;
+    }
+
+    .music.is-playing .music-glyph::before {
+      width: 9px;
+      height: 11px;
+      margin-left: 0;
+      border: 0;
+      border-right: 3px solid var(--paper);
+      border-left: 3px solid var(--paper);
+    }
+
+    .music.is-playing .music-disc--large:hover .music-glyph,
+    .music.is-playing .music-disc--large:focus-visible .music-glyph {
+      opacity: 1;
+    }
+
+    .music.is-loading .music-glyph {
+      opacity: 0.5;
+    }
+
+    .music-meta {
+      min-width: 0;
+      padding-right: 1rem;
+    }
+
+    .music-eyebrow {
+      display: block;
+      color: var(--muted);
+      font-size: 0.56rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .music .music-title {
+      margin: 0.55rem 0 0.15rem;
+      overflow: hidden;
+      color: var(--paper);
+      font-family: var(--display);
+      max-width: none;
+      font-size: 1.35rem;
+      font-weight: 500;
+      letter-spacing: -0.05em;
+      line-height: 1.1;
+      text-overflow: ellipsis;
+    }
+
+    .music .music-artist {
+      margin: 0;
+      color: var(--silver-metal);
+      font-family: var(--serif);
+      font-size: 1.02rem;
+      font-style: italic;
+      line-height: 1.3;
+    }
+
+    .music-player {
+      margin-top: 1.1rem;
+    }
+
+    .music-player iframe {
+      display: block;
+      border-radius: 12px;
+    }
+
+    .music .music-fallback {
+      margin: 0;
+      color: var(--secondary);
+      font-size: 0.8rem;
+    }
+
+    .music-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--line);
+    }
+
+    .music-nav {
+      display: flex;
+    }
+
+    .music-nav[hidden] {
+      display: none;
+    }
+
+    .music-nav button {
+      width: 1.9rem;
+      height: 1.9rem;
+      border: 1px solid var(--line-metal);
+      background: transparent;
+      color: var(--secondary);
+      cursor: pointer;
+      font-family: var(--display);
+      font-size: 1rem;
+      line-height: 1;
+      transition: border-color 180ms ease, color 180ms ease;
+    }
+
+    .music-nav button + button {
+      border-left: 0;
+    }
+
+    .music-nav button:hover {
+      border-color: var(--silver-metal);
+      color: var(--paper);
+    }
+
+    .music-link {
+      margin-left: auto;
+      padding-bottom: 0.2rem;
+      border-bottom: 1px solid var(--muted);
+      font-size: 0.74rem;
+      transition: border-color 180ms ease;
+    }
+
+    .music-link:hover {
+      border-color: var(--paper);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .music-disc-rim {
+        animation: none;
+      }
+
+      .music-note {
+        opacity: 0.55;
+        animation: none !important;
+        transform: translate(var(--drift-x, 18px), -18px) rotate(10deg);
+      }
+    }
+
     .contact-grid {
       display: grid;
       grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
@@ -1700,7 +2092,48 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
-    <a class="wordmark" href="#home" aria-label="Aya, home">AYA<span>.</span></a>
+    <div class="brand">
+      <a class="wordmark" href="#home" aria-label="Aya, home">AYA<span>.</span></a>
+      <div class="music" data-music>
+        <button class="music-disc music-disc--small" type="button" data-music-open aria-haspopup="dialog" aria-expanded="false" aria-controls="music-panel" aria-label="A song I love">
+          <span class="music-disc-rim"><img class="music-disc-art" alt="" width="34" height="34" decoding="async"></span>
+          <span class="music-notes" aria-hidden="true">
+            <svg class="music-note" viewBox="0 0 12 16"><ellipse cx="5.6" cy="12.6" rx="2.7" ry="2.1" transform="rotate(-20 5.6 12.6)"/><rect x="7.4" y="1.5" width="1.2" height="11"/><path d="M8.6 1.5c0 2.4 3 2.6 3 5.4-.7-1.4-1.6-2-3-2.2z"/></svg>
+            <svg class="music-note" viewBox="0 0 16 16"><ellipse cx="3.6" cy="13" rx="2.5" ry="1.9" transform="rotate(-20 3.6 13)"/><ellipse cx="12" cy="11.4" rx="2.5" ry="1.9" transform="rotate(-20 12 11.4)"/><rect x="5.3" y="3" width="1.1" height="10"/><rect x="13.7" y="1.4" width="1.1" height="10"/><path d="M5.3 3 14.8 1.4v2.4L5.3 5.4z"/></svg>
+            <svg class="music-note" viewBox="0 0 12 16"><ellipse cx="5.6" cy="12.6" rx="2.7" ry="2.1" transform="rotate(-20 5.6 12.6)"/><rect x="7.4" y="1.5" width="1.2" height="11"/><path d="M8.6 1.5c0 2.4 3 2.6 3 5.4-.7-1.4-1.6-2-3-2.2z"/></svg>
+          </span>
+        </button>
+        <div class="music-panel" id="music-panel" role="dialog" aria-labelledby="music-title" hidden>
+          <button class="music-close" type="button" aria-label="Close">×</button>
+          <div class="music-head">
+            <button class="music-disc music-disc--large" type="button" data-music-toggle aria-pressed="false" aria-label="Play">
+              <svg class="music-progress" viewBox="0 0 100 100" aria-hidden="true">
+                <circle class="music-progress-track" cx="50" cy="50" r="48.5"></circle>
+                <circle class="music-progress-value" cx="50" cy="50" r="48.5" pathLength="1"></circle>
+              </svg>
+              <span class="music-disc-rim"><img class="music-disc-art" alt="" width="104" height="104" decoding="async"></span>
+              <span class="music-glyph" aria-hidden="true"></span>
+            </button>
+            <div class="music-meta">
+              <span class="music-eyebrow">On repeat · <span data-music-index>01 / 01</span></span>
+              <p class="music-title" id="music-title"></p>
+              <p class="music-artist"></p>
+            </div>
+          </div>
+          <div class="music-player">
+            <div data-music-embed></div>
+            <p class="music-fallback" hidden>The player couldn’t load here. Listen on Spotify instead.</p>
+          </div>
+          <div class="music-foot">
+            <span class="music-nav">
+              <button type="button" data-music-prev aria-label="Previous song">‹</button>
+              <button type="button" data-music-next aria-label="Next song">›</button>
+            </span>
+            <a class="music-link" href="https://open.spotify.com" target="_blank" rel="noreferrer">Open in Spotify ↗</a>
+          </div>
+        </div>
+      </div>
+    </div>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Main navigation">
       <a href="#about" data-section="about">About</a>
