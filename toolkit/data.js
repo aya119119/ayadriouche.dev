@@ -57,7 +57,7 @@ export const layers = [
     role: 'Output layer',
     summary: 'Where the layers before become real work: internships, hackathons, research and products in progress.',
     core: null,
-    nodes: ['tigr', 'nood', 'brainconnect', 'pinkops', 'astrea', 'shifai', 'mosquito']
+    nodes: ['tigr', 'nood', 'brainconnect', 'pinkops', 'astrea', 'shifai', 'mosquito', 'moodscope']
   }
 ];
 
@@ -89,7 +89,7 @@ export const nodes = {
   // 04 · Perception
   opencv: { name: 'OpenCV', description: 'Image processing and computer-vision building blocks.' },
   mediapipe: { name: 'MediaPipe', description: 'Perception pipelines for pose, face and hand tracking, part of NOOD’s body-language analysis.' },
-  mlkit: { name: 'Google ML Kit', description: 'Google’s on-device machine learning APIs for mobile apps.' },
+  mlkit: { name: 'Google ML Kit', description: 'Google’s on-device machine learning APIs for mobile apps, used in ShifAI.' },
   whisper: { name: 'Whisper', description: 'A speech-recognition model, part of NOOD’s voice analysis.' },
   speechbrain: { name: 'SpeechBrain', description: 'An open-source speech toolkit built on PyTorch, part of NOOD’s voice analysis.' },
 
@@ -105,59 +105,67 @@ export const nodes = {
   // 06 · Applications
   tigr: {
     kind: 'project',
-    name: 'Tig’R Summarizer',
+    name: 'AI Document Summarizer',
     meta: 'AI Development Intern · Tig’R · 2026',
-    description: 'An automated summarization pipeline for PDF, DOCX and TXT documents, using extractive summarization with Word2Vec and K-Means, served through a Flask REST API and a client frontend.',
-    builtWith: ['NLP', 'Word2Vec', 'K-Means', 'Flask REST'],
-    href: '#experiences'
+    description: 'Extractive summaries of PDF, DOCX and TXT files: sentences are embedded with document-specific Word2Vec vectors, clustered with K-Means, and the most representative sentences form the summary.',
+    builtWith: ['Flask', 'NLTK', 'Word2Vec', 'K-Means'],
+    href: '#project-summarizer'
   },
   nood: {
     kind: 'project',
     name: 'NOOD',
-    meta: 'Public speaking coach · STARTECH Incubator · 2026',
-    description: 'An AI public-speaking coach exploring vocal pitch and body-language analysis, including adapting acoustic voice models for Moroccan Darija.',
-    builtWith: ['Whisper', 'SpeechBrain', 'MediaPipe', 'Darija fine-tuning'],
-    href: '#experiences'
+    meta: 'AI Presentation Coach · STARTECH Incubator · 2026',
+    description: 'Analyses presentation videos for body language, speech delivery and tone–content alignment, and returns a score, a grade and coaching feedback.',
+    builtWith: ['MediaPipe', 'Whisper', 'wav2vec2', 'LLM tone analysis'],
+    href: '#project-nood'
   },
   brainconnect: {
     kind: 'project',
     name: 'BrainConnect',
     meta: '3rd place · AMD Developer Hackathon Act II',
-    description: 'Medical document parsing and neurological visual analysis using Fireworks AI multimodal vision models.',
-    builtWith: ['Fireworks AI', 'Vision models', 'Python'],
-    href: '#projects'
+    description: 'Extracts structured clinical information from medical PDF documents with vision-language models, returned as JSON.',
+    builtWith: ['Fireworks AI', 'FastAPI', 'PyMuPDF', 'React'],
+    href: '#project-brainconnect'
   },
   pinkops: {
     kind: 'project',
     name: 'PINKOPS',
     meta: 'Wireless security · UEMF · Nov 2025',
-    description: 'Rogue Wi-Fi access-point detection through real-time 802.11 beacon analysis, paired with geospatial signal triangulation mapping.',
+    description: 'A collaborative project that identifies suspicious wireless access points and maps potential threats with trilateration.',
     builtWith: ['Airodump-ng', 'Folium', 'SciPy'],
-    href: '#projects'
+    href: '#project-pinkops'
   },
   astrea: {
     kind: 'project',
     name: 'Astrea',
-    meta: 'Space · ActInSpace 2025',
+    meta: 'Space · ActInSpace 2026',
     description: 'A satellite AI cyberdefense telemetry concept, developed by a team of three during a 48-hour sprint.',
     builtWith: ['Satellite defense', 'PyTorch', 'Telemetry AI'],
-    href: '#projects'
+    href: '#community'
   },
   shifai: {
     kind: 'project',
     name: 'ShifAI',
-    meta: 'In progress · Mobile health',
-    description: 'A mobile health-tracking app concept addressing insulin resistance with prescription OCR, HOMA-IR computation and biomarker trends.',
-    builtWith: ['Flutter', 'OCR', 'Health tech'],
-    href: '#projects'
+    meta: 'Mobile health · insulin resistance',
+    description: 'A multilingual health-awareness app estimating insulin-resistance and prediabetes risk indicators with logistic regression and a small neural network.',
+    builtWith: ['Flutter', 'Google ML Kit', 'Supabase'],
+    href: '#project-shifai'
   },
   mosquito: {
     kind: 'project',
-    name: 'Mosquito ID CNN',
-    meta: 'Research · Computer vision',
-    description: 'An entomological image-classification pipeline exploring convolutional neural networks for micro-scale vector species detection.',
-    builtWith: ['CNN', 'Deep learning', 'OpenCV'],
-    href: '#projects'
+    name: 'MosquitoVision AI',
+    meta: 'Computer vision · public-health surveillance',
+    description: 'Detects, segments and identifies mosquitoes from photographs, and maps environmental suitability to show where more surveillance could be informative.',
+    builtWith: ['YOLOv8n', 'U-Net', 'ConvNeXt-Tiny', 'Random Forest'],
+    href: '#project-mosquitovision'
+  },
+  moodscope: {
+    kind: 'project',
+    name: 'MoodScope',
+    meta: 'Machine learning research · music',
+    description: 'Sorts a listener’s liked songs into four moods with a custom K-Means and a NumPy neural network, with scikit-learn PCA and scaling.',
+    builtWith: ['NumPy', 'Scikit-learn', 'Streamlit'],
+    href: '#project-moodscope'
   }
 };
 
@@ -187,7 +195,6 @@ export const connections = [
   ['python', 'brainconnect'],
   ['pytorch', 'astrea'],
   ['cnn', 'mosquito'],
-  ['opencv', 'mosquito'],
   ['cnn', 'opencv'],
   ['word2vec', 'tigr'],
   ['flask', 'tigr'],
@@ -195,6 +202,10 @@ export const connections = [
   ['speechbrain', 'nood'],
   ['mediapipe', 'nood'],
   ['flutter', 'shifai'],
+  ['mlkit', 'shifai'],
+  ['sklearn', 'tigr'],
+  ['sklearn', 'moodscope'],
+  ['streamlit', 'moodscope'],
   ['scipy', 'pinkops'],
   ['folium', 'pinkops']
 ];

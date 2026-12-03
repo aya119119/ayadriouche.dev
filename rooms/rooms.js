@@ -4,6 +4,11 @@
 // (#about, #projects…), and scrolling past the end of a room moves to the
 // next one. Long rooms scroll normally inside.
 //
+// Sections marked data-room-parent (the project case studies) are sub-rooms:
+// they have their own URL (#projects/<name>), are left out of the main
+// sequence and the room index, and scrolling past their ends moves between
+// projects, back to the projects index, or on to the room after it.
+//
 // Without this script (or without module support) the page stays a normal
 // long scrolling page.
 
@@ -13,8 +18,7 @@ const LABELS = {
   experiences: 'Experiences',
   projects: 'Projects',
   toolkit: 'Toolkit',
-  'organic-interlude': 'Interlude',
-  community: 'Community',
+  community: 'Achievements',
   universe: 'My universe',
   contact: 'Contact'
 };
@@ -38,11 +42,21 @@ function init(mainEl) {
   const rooms = sections.map((section) => {
     const el = document.createElement('div');
     el.className = 'room';
+    const parent = section.dataset.roomParent || null;
     el.dataset.room = section.id;
+    if (parent) el.dataset.parent = parent;
     el.tabIndex = -1;
     section.before(el);
     el.appendChild(section);
-    return { id: section.id, label: LABELS[section.id] || section.id, el, section, skip: false };
+    return {
+      id: section.id,
+      label: section.dataset.roomLabel || LABELS[section.id] || section.id,
+      parent,
+      slug: parent ? section.id.replace(parent.replace(/s$/, '') + '-', '') : null,
+      el,
+      section,
+      skip: false
+    };
   });
   const last = rooms[rooms.length - 1];
   last.el.classList.add('room--last');
@@ -82,7 +96,7 @@ function init(mainEl) {
   function buildIndex() {
     if (!indexList) return;
     indexList.innerHTML = '';
-    rooms.filter((room) => !room.skip).forEach((room) => {
+    rooms.filter((room) => !room.skip && !room.parent).forEach((room) => {
       const item = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
@@ -106,13 +120,14 @@ function init(mainEl) {
   }
 
   function syncIndicators() {
+    const key = current && (current.parent || current.id);
     navLinks.forEach((link) => {
-      if (current && link.dataset.section === current.id) link.setAttribute('aria-current', 'location');
+      if (current && link.dataset.section === key) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
     });
     if (indexList) {
       indexList.querySelectorAll('button').forEach((button) => {
-        if (current && button.dataset.room === current.id) button.setAttribute('aria-current', 'step');
+        if (current && button.dataset.room === key) button.setAttribute('aria-current', 'step');
         else button.removeAttribute('aria-current');
       });
     }
@@ -141,10 +156,11 @@ function init(mainEl) {
   }
 
   function sequence() {
-    return rooms.filter((room) => !room.skip || room === current);
+    return rooms.filter((room) => !room.parent && (!room.skip || room === current));
   }
 
   function urlFor(room) {
+    if (room.parent) return '#' + room.parent + '/' + room.slug;
     return room === rooms[0] ? location.pathname + location.search : '#' + room.id;
   }
 
@@ -170,8 +186,7 @@ function init(mainEl) {
     }
 
     const previous = current;
-    const order = sequence();
-    const goingDown = !previous || order.indexOf(next) > order.indexOf(previous);
+    const goingDown = !previous || rooms.indexOf(next) > rooms.indexOf(previous);
 
     // Place the incoming room on the side it arrives from, without animating.
     next.el.classList.add('no-transition');
@@ -201,8 +216,12 @@ function init(mainEl) {
 
     current = next;
     lockedUntil = performance.now() + (instant || reducedMotion ? 250 : SWITCH_LOCK_MS);
-    document.body.dataset.room = next.id;
-    document.title = next === rooms[0] ? baseTitle : next.label + ' · AYA.';
+    document.body.dataset.room = next.parent || next.id;
+    if (next.parent) document.body.dataset.case = next.slug;
+    else delete document.body.dataset.case;
+    document.title = next === rooms[0] ? baseTitle
+      : next.parent ? next.label + ' · ' + byId.get(next.parent).label + ' · AYA.'
+      : next.label + ' · AYA.';
     if (push) history.pushState({ room: next.id }, '', urlFor(next));
     syncIndicators();
     syncMedia();
@@ -211,16 +230,31 @@ function init(mainEl) {
   }
 
   function step(direction) {
-    const order = sequence();
-    const index = order.indexOf(current);
-    const next = order[index + direction];
+    let next;
+    if (current.parent) {
+      // Inside a case study: move between projects, then out to the index or onwards.
+      const siblings = rooms.filter((room) => room.parent === current.parent);
+      const index = siblings.indexOf(current);
+      next = siblings[index + direction];
+      if (!next) {
+        const order = sequence();
+        const parentIndex = order.indexOf(byId.get(current.parent));
+        next = direction < 0 ? order[parentIndex] : order[parentIndex + 1];
+      }
+    } else {
+      const order = sequence();
+      next = order[order.indexOf(current) + direction];
+    }
     // Scrolling backwards arrives at the end of the previous room, as on a normal page.
     if (next) go(next, { push: true, fromEnd: direction < 0 });
   }
 
   function resolveHash(hash) {
-    const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+    let id = decodeURIComponent((hash || '').replace(/^#/, ''));
     if (!id) return { room: rooms[0], target: null };
+    // Sub-room URLs: #projects/<slug> → section #project-<slug>.
+    const nested = id.match(/^([\w-]+)\/([\w-]+)$/);
+    if (nested) id = nested[1].replace(/s$/, '') + '-' + nested[2];
     const element = document.getElementById(id);
     const room = element ? roomFor(element) : null;
     return room ? { room, target: element } : { room: rooms[0], target: null };
@@ -238,7 +272,7 @@ function init(mainEl) {
       return;
     }
     const { room, target } = resolveHash(hash);
-    if (!document.getElementById(hash.slice(1)) && hash !== '#') return;
+    if (room === rooms[0] && hash !== '#' && hash !== '#home' && !document.getElementById(hash.slice(1))) return;
     event.preventDefault();
     go(room, { push: true, target });
   });
@@ -375,5 +409,6 @@ function init(mainEl) {
   const initial = resolveHash(location.hash);
   const start = initial.room.skip ? rooms[0] : initial.room;
   go(start, { instant: true, target: initial.room.skip ? null : initial.target, focus: false });
-  history.replaceState({ room: start.id }, '', location.hash ? location.hash : urlFor(start));
+  const keepHash = location.hash && initial.target && initial.target !== start.section;
+  history.replaceState({ room: start.id }, '', keepHash ? location.hash : urlFor(start));
 }

@@ -2072,6 +2072,11 @@
       --sx: -6vw;
     }
 
+    /* Case studies are long reading rooms: the planet steps aside. */
+    body[data-case] .sky {
+      --po: 0; --oo: 0.25; --g1o: 0.35; --g2o: 0.5;
+    }
+
     body[data-room="toolkit"] .sky {
       --px: 6vw; --py: 10vh; --ps: 0.22; --po: 0.8;
       --ox: 6vw; --oy: 10vh; --os: 0.45; --or: -30deg; --oo: 0.5;
@@ -2328,6 +2333,844 @@
 
       .rooms-ready .room.is-active {
         transition: opacity 200ms ease, visibility 0s;
+      }
+    }
+
+    /* ── Projects index ─────────────────────────────────────────── */
+
+    .pi-intro {
+      max-width: 640px;
+      margin: calc(clamp(2.5rem, 7vw, 6rem) * -0.5) 0 clamp(2rem, 4vw, 3rem) auto;
+      color: var(--secondary);
+      font-size: 1.05rem;
+    }
+
+    .project-index {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      border-top: 1px solid var(--line-metal);
+    }
+
+    .pi-row {
+      border-bottom: 1px solid var(--line-metal);
+    }
+
+    .pi-link {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1.5fr) minmax(0, 0.8fr) auto;
+      gap: clamp(1rem, 3vw, 3rem);
+      align-items: baseline;
+      padding: clamp(1.6rem, 3.4vw, 2.6rem) 0;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .pi-number {
+      color: var(--muted);
+      font-family: var(--display);
+      font-size: 0.85rem;
+    }
+
+    .pi-main {
+      display: grid;
+      gap: 0.45rem;
+    }
+
+    .pi-domain,
+    .pi-stack,
+    .pi-cta,
+    .cs-domain,
+    .cs-label,
+    .cs-sublabel,
+    .cs-measured,
+    .cs-placeholder-tag,
+    .cs-placeholder-ratio,
+    .cs-facts dt,
+    .cs-stack dt,
+    .cs-flow-name,
+    .cs-pager-dir,
+    .cs-back,
+    .cs-pager-all,
+    .achievement-meta {
+      font-family: var(--display);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      line-height: 1.4;
+      text-transform: uppercase;
+    }
+
+    .pi-domain,
+    .pi-stack {
+      color: var(--muted);
+    }
+
+    .pi-name {
+      margin: 0;
+      font-family: var(--display);
+      font-size: clamp(1.8rem, 3.6vw, 3.3rem);
+      font-weight: 500;
+      letter-spacing: -0.06em;
+      line-height: 1.02;
+      transition: color 220ms ease;
+    }
+
+    .pi-sub {
+      color: var(--secondary);
+      font-family: var(--serif);
+      font-size: 0.55em;
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -0.01em;
+    }
+
+    .pi-line {
+      max-width: 620px;
+      color: var(--secondary);
+      font-size: 1rem;
+    }
+
+    .pi-award {
+      color: var(--paper);
+      font-size: 0.9rem;
+    }
+
+    .pi-cta {
+      color: var(--secondary);
+      white-space: nowrap;
+      transition: color 220ms ease, transform 220ms ease;
+    }
+
+    .pi-link:hover .pi-name,
+    .pi-link:focus-visible .pi-name,
+    .pi-link:hover .pi-cta,
+    .pi-link:focus-visible .pi-cta {
+      color: var(--paper);
+    }
+
+    .pi-link:hover .pi-cta {
+      transform: translateX(0.3rem);
+    }
+
+    .cs-award-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin-right: 0.55rem;
+      border-radius: 50%;
+      background: var(--red);
+      vertical-align: 0.12em;
+    }
+
+    /* ── Case study ─────────────────────────────────────────────── */
+
+    .case-study {
+      font-size: 1.04rem;
+    }
+
+    .cs-header {
+      display: grid;
+      grid-template-columns: minmax(160px, 0.36fr) minmax(0, 1fr);
+      gap: 2rem;
+      margin-bottom: clamp(2.5rem, 5vw, 4rem);
+    }
+
+    .cs-header-meta {
+      display: grid;
+      align-content: start;
+      gap: 1.4rem;
+      padding-top: 0.6rem;
+    }
+
+    .cs-back,
+    .cs-pager-all {
+      justify-self: start;
+      color: var(--secondary);
+      text-decoration: none;
+      transition: color 200ms ease;
+    }
+
+    .cs-back:hover,
+    .cs-back:focus-visible,
+    .cs-pager-all:hover,
+    .cs-pager-all:focus-visible {
+      color: var(--paper);
+    }
+
+    .cs-domain {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .case-study h2 {
+      font-size: clamp(2.6rem, 6.4vw, 6.4rem);
+    }
+
+    .cs-subtitle {
+      margin: 0.7rem 0 0;
+      color: var(--secondary);
+      font-family: var(--serif);
+      font-size: clamp(1.4rem, 2.4vw, 2.1rem);
+      font-style: italic;
+      line-height: 1.2;
+    }
+
+    .cs-lede {
+      max-width: 760px;
+      margin: 1.6rem 0 0;
+      color: var(--paper);
+      font-size: clamp(1.1rem, 1.6vw, 1.3rem);
+      line-height: 1.55;
+    }
+
+    .cs-facts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem clamp(1.5rem, 4vw, 3.5rem);
+      margin: 2rem 0 0;
+    }
+
+    .cs-facts dt {
+      margin-bottom: 0.35rem;
+      color: var(--muted);
+    }
+
+    .cs-facts dd {
+      margin: 0;
+      color: var(--paper);
+      font-size: 0.98rem;
+    }
+
+    .cs-repo {
+      display: inline-flex;
+      gap: 0.6rem;
+      align-items: center;
+      margin-top: 2rem;
+      padding: 0.8rem 1.1rem;
+      border: 1px solid var(--line-metal);
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      text-transform: uppercase;
+      transition: border-color 200ms ease, background-color 200ms ease;
+    }
+
+    .cs-repo:hover,
+    .cs-repo:focus-visible {
+      border-color: var(--paper);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .cs-hero-media {
+      margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+    }
+
+    .cs-block {
+      display: grid;
+      grid-template-columns: minmax(160px, 0.36fr) minmax(0, 1fr);
+      gap: 2rem;
+      padding: clamp(2rem, 4vw, 3.2rem) 0;
+      border-top: 1px solid var(--line-metal);
+    }
+
+    .cs-label {
+      margin: 0;
+      padding-top: 0.35rem;
+      color: var(--secondary);
+    }
+
+    .cs-body {
+      max-width: 880px;
+    }
+
+    .cs-body > p {
+      margin: 0 0 1rem;
+      color: var(--secondary);
+    }
+
+    .cs-body > p:last-child {
+      margin-bottom: 0;
+    }
+
+    .cs-two {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(1.5rem, 4vw, 3.5rem);
+    }
+
+    .cs-two p {
+      margin: 0;
+      color: var(--secondary);
+    }
+
+    .cs-two > div:first-child p {
+      color: var(--paper);
+    }
+
+    .cs-sublabel {
+      margin: 0 0 0.7rem;
+      color: var(--muted);
+    }
+
+    .cs-features {
+      padding: 0;
+      margin: 1.2rem 0 0;
+      list-style: none;
+      border-top: 1px solid var(--line-metal);
+    }
+
+    .cs-features li {
+      display: grid;
+      grid-template-columns: minmax(130px, 0.32fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      padding: 0.95rem 0;
+      border-bottom: 1px solid var(--line-metal);
+      color: var(--secondary);
+    }
+
+    .cs-feature-name {
+      color: var(--paper);
+      font-family: var(--display);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    /* Pipeline diagram: stages joined by hairline arrows. */
+    .cs-flow {
+      display: flex;
+      align-items: stretch;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .cs-flow-stage {
+      display: grid;
+      flex: 1 1 0;
+      align-content: start;
+      gap: 0.45rem;
+      min-width: 0;
+      padding: 1rem 1rem 1.1rem;
+      border: 1px solid var(--line-metal);
+      background: var(--surface);
+    }
+
+    .cs-flow-name {
+      margin-bottom: 0.2rem;
+      color: var(--muted);
+    }
+
+    .cs-flow-item {
+      color: var(--paper);
+      font-size: 0.92rem;
+      line-height: 1.35;
+    }
+
+    .cs-flow-arrow {
+      position: relative;
+      flex: 0 0 1.6rem;
+      align-self: center;
+      height: 1px;
+      background: var(--line-metal);
+    }
+
+    .cs-flow-arrow::after {
+      position: absolute;
+      top: -3px;
+      right: 0;
+      width: 7px;
+      height: 7px;
+      border-top: 1px solid var(--secondary);
+      border-right: 1px solid var(--secondary);
+      transform: rotate(45deg);
+      content: "";
+    }
+
+    .cs-weights {
+      display: flex;
+      gap: 2px;
+      margin-top: 1.2rem;
+    }
+
+    .cs-weight {
+      display: flex;
+      flex: var(--w) 1 0;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--line-metal);
+      color: var(--secondary);
+      font-size: 0.88rem;
+    }
+
+    .cs-weight b {
+      color: var(--paper);
+      font-family: var(--display);
+      font-weight: 500;
+    }
+
+    .cs-stack {
+      display: grid;
+      gap: 0.9rem;
+      margin: 1.8rem 0 0;
+    }
+
+    .cs-stack > div {
+      display: grid;
+      grid-template-columns: minmax(130px, 0.32fr) minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: baseline;
+    }
+
+    .cs-stack dt {
+      color: var(--muted);
+    }
+
+    .cs-stack dd {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 0;
+    }
+
+    .cs-chip {
+      padding: 0.28rem 0.65rem;
+      border: 1px solid var(--line-metal);
+      color: var(--paper);
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .cs-provenance {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.96rem;
+    }
+
+    .cs-provenance th,
+    .cs-provenance td {
+      padding: 0.85rem 1rem 0.85rem 0;
+      border-bottom: 1px solid var(--line-metal);
+      color: var(--secondary);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .cs-provenance thead th {
+      color: var(--muted);
+      font-family: var(--display);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .cs-provenance tbody th {
+      color: var(--paper);
+      font-weight: 500;
+    }
+
+    .cs-prov {
+      white-space: nowrap;
+    }
+
+    .cs-prov--real {
+      color: var(--paper);
+    }
+
+    .cs-prov--synthetic {
+      padding: 0.15rem 0.5rem;
+      border: 1px dashed var(--secondary);
+      color: var(--paper);
+    }
+
+    .cs-decisions {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      counter-reset: decision;
+    }
+
+    .cs-decisions li {
+      position: relative;
+      padding: 0 0 1.1rem 2.6rem;
+      color: var(--secondary);
+      counter-increment: decision;
+    }
+
+    .cs-decisions li::before {
+      position: absolute;
+      top: 0.15rem;
+      left: 0;
+      color: var(--muted);
+      font-family: var(--display);
+      font-size: 0.82rem;
+      content: counter(decision, decimal-leading-zero);
+    }
+
+    .cs-decisions b {
+      color: var(--paper);
+      font-weight: 600;
+    }
+
+    .cs-team {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0;
+      margin: 1rem 0 0;
+      list-style: none;
+    }
+
+    .cs-team li {
+      padding: 0.3rem 0.75rem;
+      border: 1px solid var(--line-metal);
+      color: var(--paper);
+      font-size: 0.92rem;
+    }
+
+    .cs-measured {
+      margin: 0 0 1rem;
+      color: var(--muted);
+    }
+
+    .cs-metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1px;
+      margin-bottom: 1.4rem;
+      border: 1px solid var(--line-metal);
+      background: var(--line-metal);
+    }
+
+    .cs-metric {
+      display: grid;
+      align-content: start;
+      gap: 0.35rem;
+      padding: 1.2rem 1.2rem 1.3rem;
+      background: var(--ink);
+    }
+
+    .cs-metric b {
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: clamp(2rem, 3.6vw, 3rem);
+      font-weight: 500;
+      letter-spacing: -0.05em;
+      line-height: 1;
+    }
+
+    .cs-metric-name {
+      color: var(--paper);
+      font-size: 0.95rem;
+    }
+
+    .cs-metric-context {
+      color: var(--secondary);
+      font-size: 0.86rem;
+      line-height: 1.4;
+    }
+
+    .cs-limits {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+
+    .cs-limits li {
+      position: relative;
+      padding: 0.75rem 0 0.75rem 1.6rem;
+      border-bottom: 1px solid var(--line-metal);
+      color: var(--paper);
+    }
+
+    .cs-limits li::before {
+      position: absolute;
+      top: 1.45rem;
+      left: 0;
+      width: 0.8rem;
+      height: 1px;
+      background: var(--secondary);
+      content: "";
+    }
+
+    /* Image placeholders: keep the final aspect ratio so real images drop in. */
+    .cs-media {
+      margin: 0;
+      aspect-ratio: var(--ratio, 16 / 9);
+    }
+
+    .cs-media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .cs-placeholder {
+      display: grid;
+      height: 100%;
+      grid-template-rows: auto 1fr auto;
+      padding: 1rem 1.1rem;
+      border: 1px dashed var(--line-metal);
+      background:
+        linear-gradient(135deg, transparent 49.85%, rgba(255, 255, 255, 0.045) 50%, transparent 50.15%),
+        linear-gradient(45deg, transparent 49.85%, rgba(255, 255, 255, 0.045) 50%, transparent 50.15%),
+        var(--surface);
+    }
+
+    .cs-placeholder-tag,
+    .cs-placeholder-ratio {
+      color: var(--muted);
+    }
+
+    .cs-placeholder-name {
+      align-self: center;
+      justify-self: center;
+      max-width: 22rem;
+      color: var(--secondary);
+      font-family: var(--display);
+      font-size: clamp(1rem, 1.6vw, 1.25rem);
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    .cs-placeholder-ratio {
+      justify-self: end;
+    }
+
+    .cs-gallery {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(1rem, 2vw, 1.5rem);
+      padding: clamp(2rem, 4vw, 3.2rem) 0;
+      border-top: 1px solid var(--line-metal);
+    }
+
+    .cs-gallery--phones {
+      grid-template-columns: repeat(2, minmax(0, 260px));
+      justify-content: center;
+    }
+
+    .cs-pager {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1.5rem;
+      align-items: center;
+      margin-top: clamp(1rem, 3vw, 2rem);
+      padding-top: clamp(2rem, 4vw, 3rem);
+      border-top: 1px solid var(--line-metal);
+    }
+
+    .cs-pager-link {
+      display: grid;
+      gap: 0.4rem;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .cs-pager-link--next {
+      text-align: right;
+    }
+
+    .cs-pager-dir {
+      color: var(--muted);
+    }
+
+    .cs-pager-name {
+      font-family: var(--display);
+      font-size: clamp(1.3rem, 2.4vw, 2rem);
+      font-weight: 500;
+      letter-spacing: -0.04em;
+      transition: color 200ms ease;
+    }
+
+    .cs-pager-link:hover .cs-pager-name,
+    .cs-pager-link:focus-visible .cs-pager-name {
+      color: var(--paper);
+    }
+
+    /* ── Achievements ───────────────────────────────────────────── */
+
+    .community-group + .community-group {
+      margin-top: clamp(3rem, 6vw, 5rem);
+    }
+
+    .community-group-title {
+      margin: 0 0 1.2rem;
+      color: var(--secondary);
+    }
+
+    .achievement-list {
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      border-top: 1px solid var(--line-metal);
+    }
+
+    .achievement {
+      display: grid;
+      grid-template-columns: minmax(150px, 0.3fr) minmax(0, 1fr) minmax(200px, 0.5fr);
+      gap: clamp(1.2rem, 4vw, 3.5rem);
+      padding: clamp(1.8rem, 4vw, 3rem) 0;
+      border-bottom: 1px solid var(--line-metal);
+    }
+
+    .achievement-meta {
+      display: grid;
+      align-content: start;
+      gap: 0.5rem;
+      color: var(--muted);
+    }
+
+    .achievement-meta .achievement-result {
+      color: var(--paper);
+    }
+
+    .achievement h3 {
+      margin: 0 0 0.6rem;
+      font-family: var(--display);
+      font-size: clamp(1.5rem, 2.6vw, 2.4rem);
+      font-weight: 500;
+      letter-spacing: -0.05em;
+      line-height: 1.08;
+    }
+
+    .achievement p {
+      margin: 0;
+      color: var(--secondary);
+    }
+
+    .achievement .cs-link {
+      display: inline-block;
+      margin-top: 1rem;
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line-metal);
+      padding-bottom: 0.2rem;
+    }
+
+    .achievement .cs-link:hover,
+    .achievement .cs-link:focus-visible {
+      border-color: var(--paper);
+    }
+
+    .timeline-entry .cs-link {
+      display: inline-block;
+      margin-top: 1.2rem;
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-decoration: none;
+      text-transform: uppercase;
+      border-bottom: 1px solid var(--line-metal);
+      padding-bottom: 0.2rem;
+    }
+
+    @media (max-width: 900px) {
+      .pi-link {
+        grid-template-columns: 2.2rem minmax(0, 1fr);
+      }
+
+      .pi-stack,
+      .pi-cta {
+        grid-column: 2;
+      }
+
+      .cs-header,
+      .cs-block {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      .cs-two {
+        grid-template-columns: 1fr;
+      }
+
+      .cs-flow {
+        flex-direction: column;
+      }
+
+      .cs-flow-arrow {
+        flex-basis: 1.4rem;
+        width: 1px;
+        height: auto;
+        min-height: 1.4rem;
+      }
+
+      .cs-flow-arrow::after {
+        top: auto;
+        right: -3px;
+        bottom: 0;
+        transform: rotate(135deg);
+      }
+
+      .achievement {
+        grid-template-columns: 1fr;
+      }
+
+      .pi-intro {
+        margin-top: 0;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .cs-features li,
+      .cs-stack > div {
+        grid-template-columns: 1fr;
+        gap: 0.35rem;
+      }
+
+      .cs-gallery {
+        grid-template-columns: 1fr;
+      }
+
+      .cs-gallery--phones {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .cs-weights {
+        flex-direction: column;
+      }
+
+      .cs-pager {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .cs-pager-all {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: center;
+      }
+
+      .cs-provenance thead {
+        display: none;
+      }
+
+      .cs-provenance tr {
+        display: grid;
+        gap: 0.3rem;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid var(--line-metal);
+      }
+
+      .cs-provenance th,
+      .cs-provenance td {
+        padding: 0;
+        border: 0;
       }
     }
 
@@ -2696,8 +3539,9 @@
             <ul class="tag-list" aria-label="Technologies used">
               <li class="tag">NLP</li><li class="tag">Word2Vec</li><li class="tag">K-Means</li><li class="tag">Flask REST</li>
             </ul>
-            <div class="project-visual" data-image-slot="experiences/tigr" role="img" aria-label="Tig’R experience photo placeholder. Photo will be added in the final image pass.">
-              <span class="slot-label">Experience photo · added later</span><strong>01</strong>
+            <a class="cs-link" href="#project-summarizer">Read the case study <span aria-hidden="true">→</span></a>
+            <div class="project-visual" data-image-slot="experiences/tigr" role="img" aria-label="Image placeholder: Tig’R internship photo">
+              <span class="slot-label">Image placeholder · Tig’R internship photo</span><strong>01</strong>
             </div>
           </div>
         </article>
@@ -2707,14 +3551,15 @@
             <span class="meta">2026</span>
           </div>
           <div>
-            <h3>NOOD — Public Speaking Coach</h3>
+            <h3>NOOD — AI Presentation Coach</h3>
             <p class="organization">STARTECH Incubator · 3rd Edition</p>
             <p class="description">Co-engineered an AI coach exploring vocal pitch and body-language analysis using Whisper, SpeechBrain and MediaPipe. The work included adapting acoustic voice models for Moroccan Darija and pitching to investors at MRTB.</p>
             <ul class="tag-list" aria-label="Technologies used">
               <li class="tag">Whisper</li><li class="tag">SpeechBrain</li><li class="tag">MediaPipe</li><li class="tag">Darija fine-tuning</li>
             </ul>
-            <div class="project-visual" data-image-slot="experiences/nood" role="img" aria-label="NOOD experience photo placeholder. Photo will be added in the final image pass.">
-              <span class="slot-label">Experience photo · added later</span><strong>02</strong>
+            <a class="cs-link" href="#project-nood">Read the case study <span aria-hidden="true">→</span></a>
+            <div class="project-visual" data-image-slot="experiences/nood" role="img" aria-label="Image placeholder: NOOD at STARTECH Incubator">
+              <span class="slot-label">Image placeholder · NOOD at STARTECH Incubator</span><strong>02</strong>
             </div>
           </div>
         </article>
@@ -2726,74 +3571,900 @@
         <span class="section-index">03 / Things I’ve built</span>
         <h2 id="projects-title">Ideas, given <em>form.</em></h2>
       </div>
-      <div class="project-list">
-        <article class="project reveal" data-image-slot="projects/brainconnect">
-          <div class="project-title"><span class="project-number">01</span><h3>BrainConnect</h3></div>
-          <span class="project-type">Healthcare · Multimodal AI</span>
-          <div class="project-visual" role="img" aria-label="BrainConnect screenshot placeholder. Project visual will be added in the final image pass.">
-            <span class="slot-label">Project visual · added later</span><strong>01</strong>
+      <p class="pi-intro reveal">Seven projects, each told the same way: the problem, what was built, how it works, what came out of it, and where it falls short.</p>
+      <ol class="project-index">
+        <li class="pi-row reveal">
+          <a class="pi-link" href="#project-mosquitovision">
+            <span class="pi-number">01</span>
+            <span class="pi-main">
+              <span class="pi-domain">Computer vision · Public-health surveillance</span>
+              <h3 class="pi-name">MosquitoVision AI</h3>
+              <span class="pi-line">Detects, segments and identifies mosquitoes from photographs, and maps environmental suitability for surveillance.</span>
+              
+            </span>
+            <span class="pi-stack">YOLOv8n · U-Net · ConvNeXt-Tiny · Random Forest · FastAPI</span>
+            <span class="pi-cta">Read the case study <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="pi-row reveal">
+          <a class="pi-link" href="#project-moodscope">
+            <span class="pi-number">02</span>
+            <span class="pi-main">
+              <span class="pi-domain">Machine learning research · Music</span>
+              <h3 class="pi-name">MoodScope</h3>
+              <span class="pi-line">Clusters and classifies a listener’s liked songs into four moods with a custom K-Means and a NumPy neural network.</span>
+              
+            </span>
+            <span class="pi-stack">NumPy · Custom K-Means · Custom MLP · Streamlit</span>
+            <span class="pi-cta">Read the case study <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="pi-row reveal">
+          <a class="pi-link" href="#project-brainconnect">
+            <span class="pi-number">03</span>
+            <span class="pi-main">
+              <span class="pi-domain">Healthcare · Multimodal AI</span>
+              <h3 class="pi-name">BrainConnect <span class="pi-sub">AI Multi-Agent Medical Consensus System</span></h3>
+              <span class="pi-line">Extracts structured clinical information from medical PDFs with vision-language models.</span>
+              <span class="pi-award"><span class="cs-award-dot" aria-hidden="true"></span>3rd place · AMD Developer Hackathon Act II</span>
+            </span>
+            <span class="pi-stack">Vision-language models · FastAPI · React</span>
+            <span class="pi-cta">Read the case study <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="pi-row reveal">
+          <a class="pi-link" href="#project-shifai">
+            <span class="pi-number">04</span>
+            <span class="pi-main">
+              <span class="pi-domain">Mobile health · Machine learning</span>
+              <h3 class="pi-name">ShifAI</h3>
+              <span class="pi-line">A health-awareness app estimating insulin-resistance and prediabetes risk indicators, in three languages.</span>
+              
+            </span>
+            <span class="pi-stack">Flutter · Logistic regression · Neural network · Supabase</span>
+            <span class="pi-cta">Read the case study <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="pi-row reveal">
+          <a class="pi-link" href="#project-nood">
+            <span class="pi-number">05</span>
+            <span class="pi-main">
+              <span class="pi-domain">Multimodal AI · Speech and vision</span>
+              <h3 class="pi-name">NOOD <span class="pi-sub">AI Presentation Coach</span></h3>
+              <span class="pi-line">Analyses presentation videos for body language, speech delivery and tone–content fit.</span>
+              
+            </span>
+            <span class="pi-stack">MediaPipe · Whisper · wav2vec2 · LLM tone analysis</span>
+            <span class="pi-cta">Read the case study <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="pi-row reveal">
+          <a class="pi-link" href="#project-pinkops">
+            <span class="pi-number">06</span>
+            <span class="pi-main">
+              <span class="pi-domain">Cybersecurity · Wireless networks</span>
+              <h3 class="pi-name">PINKOPS <span class="pi-sub">Wireless Security Detection System</span></h3>
+              <span class="pi-line">Identifies suspicious Wi-Fi access points and maps potential threats.</span>
+              
+            </span>
+            <span class="pi-stack">Airodump-ng · Trilateration · Folium</span>
+            <span class="pi-cta">Read the case study <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+        <li class="pi-row reveal">
+          <a class="pi-link" href="#project-summarizer">
+            <span class="pi-number">07</span>
+            <span class="pi-main">
+              <span class="pi-domain">Natural language processing · Internship</span>
+              <h3 class="pi-name">AI Document Summarizer <span class="pi-sub">Tig’R internship project</span></h3>
+              <span class="pi-line">Extractive summaries of PDF, DOCX and TXT files with document-specific Word2Vec embeddings and K-Means.</span>
+              
+            </span>
+            <span class="pi-stack">Word2Vec · K-Means · NLTK · Flask</span>
+            <span class="pi-cta">Read the case study <span aria-hidden="true">→</span></span>
+          </a>
+        </li>
+      </ol>
+    </section>
+
+    <section class="section wrap case-study" id="project-mosquitovision" data-room-label="MosquitoVision AI" data-room-parent="projects" aria-labelledby="project-mosquitovision-title">
+      <header class="cs-header">
+        <div class="cs-header-meta">
+          <a class="cs-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
+          <span class="section-index">03 / Projects · 01 of 07</span>
+        </div>
+        <div>
+          <p class="cs-domain">Computer vision · Public-health surveillance</p>
+          <h2 id="project-mosquitovision-title">MosquitoVision AI</h2>
+          
+          <p class="cs-lede">An integrated visual and environmental intelligence platform for mosquito surveillance: it identifies mosquitoes in photographs, maps where they have been recorded, and points to areas where more surveillance could be informative.</p>
+          
+          <a class="cs-repo" href="https://github.com/aya119119/MosquitoVision-AI" target="_blank" rel="noopener">GitHub repository <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <div class="cs-hero-media">
+        <figure class="cs-media cs-media--wide" data-image-slot="projects/mosquitovision/dashboard" style="--ratio: 16 / 9">
+          <!-- Replace this placeholder with: <img src="..." alt="MosquitoVision dashboard screenshot" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: MosquitoVision dashboard screenshot">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">MosquitoVision dashboard screenshot</span>
+            <span class="cs-placeholder-ratio">16/9</span>
           </div>
-          <div class="project-copy">
-            <p>Medical document parsing and neurological visual analysis using Fireworks AI multimodal vision models.</p>
-            <ul class="tag-list" aria-label="Technologies and focus">
-              <li class="tag">Fireworks AI</li><li class="tag">Vision models</li><li class="tag">Python</li>
-            </ul>
-            <span class="project-type">3rd place · AMD Developer Hackathon Act II · July 2026</span>
-          </div>
-        </article>
-        <article class="project reveal" data-image-slot="projects/pinkops">
-          <div class="project-title"><span class="project-number">02</span><h3>PINKOPS</h3></div>
-          <span class="project-type">Wireless security · UEMF · Nov 2025</span>
-          <div class="project-visual" role="img" aria-label="PINKOPS screenshot placeholder. Project visual will be added in the final image pass.">
-            <span class="slot-label">Project visual · added later</span><strong>02</strong>
-          </div>
-          <div class="project-copy">
-            <p>Rogue Wi-Fi access-point detection through real-time 802.11 beacon analysis, paired with geospatial signal triangulation mapping.</p>
-            <ul class="tag-list" aria-label="Technologies and focus">
-              <li class="tag">Airodump-ng</li><li class="tag">Folium</li><li class="tag">SciPy</li>
-            </ul>
-          </div>
-        </article>
-        <article class="project reveal" data-image-slot="projects/astrea">
-          <div class="project-title"><span class="project-number">03</span><h3>Astrea</h3></div>
-          <span class="project-type">Space · ActInSpace 2025</span>
-          <div class="project-visual" role="img" aria-label="Astrea screenshot placeholder. Project visual will be added in the final image pass.">
-            <span class="slot-label">Project visual · added later</span><strong>03</strong>
-          </div>
-          <div class="project-copy">
-            <p>A satellite AI cyberdefense telemetry concept developed by a team of three during a 48-hour sprint at Euromed Innovation Center.</p>
-            <ul class="tag-list" aria-label="Technologies and focus">
-              <li class="tag">Satellite defense</li><li class="tag">PyTorch</li><li class="tag">Telemetry AI</li>
-            </ul>
-          </div>
-        </article>
-        <article class="project reveal" data-image-slot="projects/shifai">
-          <div class="project-title"><span class="project-number">04</span><h3>ShifAI</h3></div>
-          <span class="project-type">In progress · Mobile health</span>
-          <div class="project-visual" role="img" aria-label="ShifAI screenshot placeholder. Project visual will be added in the final image pass.">
-            <span class="slot-label">Project visual · added later</span><strong>04</strong>
-          </div>
-          <div class="project-copy">
-            <p>A mobile health-tracking app concept addressing insulin resistance with prescription OCR, HOMA-IR computation and biomarker trends.</p>
-            <ul class="tag-list" aria-label="Technologies and focus">
-              <li class="tag">Flutter</li><li class="tag">OCR</li><li class="tag">Health tech</li>
-            </ul>
-          </div>
-        </article>
-        <article class="project reveal" data-image-slot="projects/mosquito-id">
-          <div class="project-title"><span class="project-number">05</span><h3>Mosquito ID CNN</h3></div>
-          <span class="project-type">Research · Computer vision</span>
-          <div class="project-visual" role="img" aria-label="Mosquito ID CNN screenshot placeholder. Project visual will be added in the final image pass.">
-            <span class="slot-label">Project visual · added later</span><strong>05</strong>
-          </div>
-          <div class="project-copy">
-            <p>An entomological image-classification pipeline exploring convolutional neural networks for micro-scale vector species detection.</p>
-            <ul class="tag-list" aria-label="Technologies and focus">
-              <li class="tag">CNN</li><li class="tag">Deep learning</li><li class="tag">OpenCV</li>
-            </ul>
-          </div>
-        </article>
+        </figure>
       </div>
+      <div class="cs-block">
+        <h3 class="cs-label">The problem</h3>
+        <div class="cs-body">
+          <div class="cs-two">
+            <div><p>Mosquito surveillance depends on two things: knowing which mosquitoes are present, and knowing where to look. Identifying a specimen to genus usually takes a trained eye, and occurrence records, environmental conditions and weather sit in separate sources that are hard to read together.</p></div>
+            <div><h4 class="cs-sublabel">Why it matters</h4><p>Mosquitoes of the genera <em>Aedes</em>, <em>Anopheles</em> and <em>Culex</em> transmit diseases such as dengue, malaria and West Nile virus. Surveillance effort is limited, so tools that help identify specimens and show where conditions suit a genus can help decide where that effort goes.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">What was built</h3>
+        <div class="cs-body">
+          <p>A web platform organised in three stages:</p>
+          <ul class="cs-features">
+            <li><span class="cs-feature-name">See</span><span>Mosquito detection, segmentation and genus identification from photographs, with Grad-CAM explanations of what the classifier looked at.</span></li>
+            <li><span class="cs-feature-name">Understand</span><span>Interactive geographical exploration of mosquito records, environmental suitability and weather.</span></li>
+            <li><span class="cs-feature-name">Anticipate</span><span>Highlights areas where additional surveillance could be informative.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Approach &amp; architecture</h3>
+        <div class="cs-body">
+          <ol class="cs-flow" aria-label="System pipeline">
+            <li class="cs-flow-stage"><span class="cs-flow-name">Photograph</span><span class="cs-flow-item">Uploaded image</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Detect</span><span class="cs-flow-item">YOLOv8n</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Segment</span><span class="cs-flow-item">U-Net</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Classify</span><span class="cs-flow-item">ConvNeXt-Tiny Classifier V2</span><span class="cs-flow-item">Grad-CAM explanation</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Map</span><span class="cs-flow-item">Random Forest suitability</span><span class="cs-flow-item">GBIF records · NASA POWER</span></li>
+          </ol>
+          <dl class="cs-stack">
+            <div><dt>Frontend</dt><dd><span class="cs-chip">Next.js 15</span><span class="cs-chip">React 19</span><span class="cs-chip">TypeScript</span><span class="cs-chip">Tailwind</span></dd></div>
+            <div><dt>Backend</dt><dd><span class="cs-chip">FastAPI</span><span class="cs-chip">SQLite</span></dd></div>
+            <div><dt>Models</dt><dd><span class="cs-chip">YOLOv8n</span><span class="cs-chip">U-Net</span><span class="cs-chip">ConvNeXt-Tiny</span><span class="cs-chip">Grad-CAM</span><span class="cs-chip">Random Forest</span></dd></div>
+            <div><dt>Data</dt><dd><span class="cs-chip">GBIF</span><span class="cs-chip">NASA POWER</span><span class="cs-chip">Mosquito Alert</span></dd></div>
+            <div><dt>Deployment</dt><dd><span class="cs-chip">Vercel</span><span class="cs-chip">Hugging Face Spaces</span></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Key decisions</h3>
+        <div class="cs-body">
+          <ol class="cs-decisions">
+            <li><b>Audit the data before trusting it.</b> An audit of the original 3,000-image dataset found only 645 independent photographs.</li>
+            <li><b>A pipeline of specialised models.</b> Detection (YOLOv8n), segmentation (U-Net) and genus classification (ConvNeXt-Tiny) are separate stages, each evaluated on its own.</li>
+            <li><b>Explain every classification.</b> Grad-CAM shows which regions of the image drove the classifier’s decision.</li>
+            <li><b>Test the suitability model where it hasn’t been.</b> The <em>Aedes</em> environmental model was compared with baselines on new regions and later years, not only on the data it was fitted to.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="cs-gallery">
+        <figure class="cs-media" data-image-slot="projects/mosquitovision/see" style="--ratio: 4 / 3">
+          <!-- Replace this placeholder with: <img src="..." alt="Detection, segmentation and Grad-CAM view" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: Detection, segmentation and Grad-CAM view">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">Detection, segmentation and Grad-CAM view</span>
+            <span class="cs-placeholder-ratio">4/3</span>
+          </div>
+        </figure>
+        <figure class="cs-media" data-image-slot="projects/mosquitovision/map" style="--ratio: 4 / 3">
+          <!-- Replace this placeholder with: <img src="..." alt="Environmental suitability map" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: Environmental suitability map">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">Environmental suitability map</span>
+            <span class="cs-placeholder-ratio">4/3</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Results</h3>
+        <div class="cs-body">
+          <p class="cs-measured">Measured results</p>
+          <div class="cs-metrics">
+            <div class="cs-metric"><b>97.4%</b><span class="cs-metric-name">Detection recall</span><span class="cs-metric-context">YOLOv8n, on the specified held-out set</span></div>
+            <div class="cs-metric"><b>77.1%</b><span class="cs-metric-name">Balanced accuracy</span><span class="cs-metric-context">Classifier V2, on Mosquito Alert test crops</span></div>
+            <div class="cs-metric"><b>0.890</b><span class="cs-metric-name">Dice score</span><span class="cs-metric-context">U-Net, against mostly unchecked SAM 2 masks</span></div>
+            <div class="cs-metric"><b>645</b><span class="cs-metric-name">Independent photos</span><span class="cs-metric-context">found in the original 3,000-image dataset</span></div>
+          </div>
+          <p>The <em>Aedes</em> environmental suitability model performed better than both baselines on new regions and later years.</p>
+        </div>
+      </div>
+      <div class="cs-block cs-block--limits">
+        <h3 class="cs-label">Limitations</h3>
+        <div class="cs-body">
+          <ul class="cs-limits">
+            <li><em>Anopheles</em> and <em>Culex</em> suitability maps are unreliable.</li>
+            <li>Segmentation agreement with SAM 2 masks is not the same as accuracy against ground truth.</li>
+            <li>No expert has verified the outputs yet.</li>
+            <li>The platform does not diagnose diseases or predict outbreaks.</li>
+          </ul>
+        </div>
+      </div>
+      <nav class="cs-pager" aria-label="More projects">
+        <span></span>
+        <a class="cs-pager-all" href="#projects">All projects</a>
+        <a class="cs-pager-link cs-pager-link--next" href="#project-moodscope" rel="next"><span class="cs-pager-dir">Next project →</span><span class="cs-pager-name">MoodScope</span></a>
+      </nav>
+    </section>
+
+    <section class="section wrap case-study" id="project-moodscope" data-room-label="MoodScope" data-room-parent="projects" aria-labelledby="project-moodscope-title">
+      <header class="cs-header">
+        <div class="cs-header-meta">
+          <a class="cs-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
+          <span class="section-index">03 / Projects · 02 of 07</span>
+        </div>
+        <div>
+          <p class="cs-domain">Machine learning research · Music</p>
+          <h2 id="project-moodscope-title">MoodScope</h2>
+          
+          <p class="cs-lede">A music intelligence research system that sorts a listener’s liked songs into four moods, combining unsupervised clustering with a supervised neural network, both written from scratch in NumPy.</p>
+          
+          <a class="cs-repo" href="https://github.com/aya119119/moodscope" target="_blank" rel="noopener">GitHub repository <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <div class="cs-hero-media">
+        <figure class="cs-media cs-media--wide" data-image-slot="projects/moodscope/clusters" style="--ratio: 16 / 9">
+          <!-- Replace this placeholder with: <img src="..." alt="MoodScope mood-cluster visualisation" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: MoodScope mood-cluster visualisation">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">MoodScope mood-cluster visualisation</span>
+            <span class="cs-placeholder-ratio">16/9</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">The problem</h3>
+        <div class="cs-body">
+          <div class="cs-two">
+            <div><p>Streaming libraries are organised by artist, album and genre, but people often choose music by mood. A personal library of liked songs carries no mood structure of its own.</p></div>
+            <div><h4 class="cs-sublabel">Why it matters</h4><p>Mood is a natural way to explore music, and it makes a clear testbed for comparing unsupervised and supervised learning on the same songs, then explaining both in plain terms.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">What was built</h3>
+        <div class="cs-body">
+          <p>A Streamlit research application that:</p>
+          <ul class="cs-features">
+            <li><span class="cs-feature-name">Connects</span><span>Read-only Spotify sign-in (OAuth) and retrieval of the listener’s liked songs.</span></li>
+            <li><span class="cs-feature-name">Tags</span><span>Mood and genre tags for each track from Last.fm.</span></li>
+            <li><span class="cs-feature-name">Learns</span><span>Groups songs with a custom K-Means and classifies them into Hype, Happy, Chill and Sad with a custom NumPy MLP (8 → 16 → 8 → 4).</span></li>
+            <li><span class="cs-feature-name">Explains</span><span>Mood visualisations, waveforms and spectrograms, and an interactive research-paper section that walks through the algorithms.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Approach &amp; architecture</h3>
+        <div class="cs-body">
+          <ol class="cs-flow" aria-label="System pipeline">
+            <li class="cs-flow-stage"><span class="cs-flow-name">Data</span><span class="cs-flow-item">Spotify liked songs</span><span class="cs-flow-item">Last.fm tags</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Features</span><span class="cs-flow-item">Mood vectors</span><span class="cs-flow-item">StandardScaler</span><span class="cs-flow-item">PCA</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Unsupervised</span><span class="cs-flow-item">Custom K-Means</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Supervised</span><span class="cs-flow-item">Custom MLP 8 → 16 → 8 → 4</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Evaluate</span><span class="cs-flow-item">Silhouette Score</span><span class="cs-flow-item">Davies-Bouldin</span></li>
+          </ol>
+          <dl class="cs-stack">
+            <div><dt>Interface</dt><dd><span class="cs-chip">Streamlit</span><span class="cs-chip">Plotly</span></dd></div>
+            <div><dt>Learning</dt><dd><span class="cs-chip">NumPy</span><span class="cs-chip">Custom K-Means</span><span class="cs-chip">Custom MLP</span><span class="cs-chip">Scikit-learn PCA</span><span class="cs-chip">StandardScaler</span></dd></div>
+            <div><dt>Data access</dt><dd><span class="cs-chip">Spotipy</span><span class="cs-chip">pylast</span></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Where the data comes from</h3>
+        <div class="cs-body">
+          <table class="cs-provenance">
+            <thead><tr><th scope="col">Source</th><th scope="col">Type</th><th scope="col">What it provides</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Spotify</th><td><span class="cs-prov cs-prov--real">Real</span></td><td>The listener’s liked songs, through read-only OAuth.</td></tr>
+              <tr><th scope="row">Last.fm</th><td><span class="cs-prov cs-prov--real">Real</span></td><td>Mood and genre tags for each track.</td></tr>
+              <tr><th scope="row">Mood vectors</th><td><span class="cs-prov cs-prov--synthetic">Partly synthetic</span></td><td>Feature vectors constructed for the models, including synthetic augmentation.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Key decisions</h3>
+        <div class="cs-body">
+          <ol class="cs-decisions">
+            <li><b>Write the models from scratch.</b> K-Means and the MLP are implemented in NumPy; scikit-learn is used only for PCA and feature scaling.</li>
+            <li><b>Compare two kinds of learning.</b> Unsupervised clustering and a supervised classifier work on the same songs and the same four moods.</li>
+            <li><b>Measure the clusters.</b> Cluster quality is assessed with two internal metrics, Silhouette Score and the Davies-Bouldin index.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="cs-gallery">
+        <figure class="cs-media" data-image-slot="projects/moodscope/paper" style="--ratio: 4 / 3">
+          <!-- Replace this placeholder with: <img src="..." alt="MoodScope research-paper section" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: MoodScope research-paper section">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">MoodScope research-paper section</span>
+            <span class="cs-placeholder-ratio">4/3</span>
+          </div>
+        </figure>
+        <figure class="cs-media" data-image-slot="projects/moodscope/audio" style="--ratio: 4 / 3">
+          <!-- Replace this placeholder with: <img src="..." alt="MoodScope waveform and spectrogram view" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: MoodScope waveform and spectrogram view">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">MoodScope waveform and spectrogram view</span>
+            <span class="cs-placeholder-ratio">4/3</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Results</h3>
+        <div class="cs-body">
+          <p>Clusters are evaluated with Silhouette Score and the Davies-Bouldin index, and the results are explained in the app’s research-paper section.</p>
+        </div>
+      </div>
+      <div class="cs-block cs-block--limits">
+        <h3 class="cs-label">Limitations</h3>
+        <div class="cs-body">
+          <ul class="cs-limits">
+            <li>The mood vectors include synthetic augmentation, so results should be read as describing those constructed features.</li>
+            <li>Spotify access is limited to manually whitelisted accounts while the app is in Spotify’s Development Mode.</li>
+          </ul>
+        </div>
+      </div>
+      <nav class="cs-pager" aria-label="More projects">
+        <a class="cs-pager-link cs-pager-link--prev" href="#project-mosquitovision" rel="prev"><span class="cs-pager-dir">← Previous project</span><span class="cs-pager-name">MosquitoVision AI</span></a>
+        <a class="cs-pager-all" href="#projects">All projects</a>
+        <a class="cs-pager-link cs-pager-link--next" href="#project-brainconnect" rel="next"><span class="cs-pager-dir">Next project →</span><span class="cs-pager-name">BrainConnect</span></a>
+      </nav>
+    </section>
+
+    <section class="section wrap case-study" id="project-brainconnect" data-room-label="BrainConnect" data-room-parent="projects" aria-labelledby="project-brainconnect-title">
+      <header class="cs-header">
+        <div class="cs-header-meta">
+          <a class="cs-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
+          <span class="section-index">03 / Projects · 03 of 07</span>
+        </div>
+        <div>
+          <p class="cs-domain">Healthcare · Multimodal AI</p>
+          <h2 id="project-brainconnect-title">BrainConnect</h2>
+          <p class="cs-subtitle">AI Multi-Agent Medical Consensus System</p>
+          <p class="cs-lede">A medical document analysis system that reads PDF documents and extracts structured clinical information with vision-language models, returned as JSON.</p>
+          <dl class="cs-facts"><div class="cs-fact"><dt>Context</dt><dd>AMD Developer Hackathon Act II</dd></div><div class="cs-fact"><dt>When</dt><dd>July 2026</dd></div><div class="cs-fact"><dt>Outcome</dt><dd><span class="cs-award-dot" aria-hidden="true"></span>3rd place</dd></div></dl>
+          <a class="cs-repo" href="https://github.com/Poppenspel-Advies/brainconnect-ai-multiagent-medical-consensus-system" target="_blank" rel="noopener">GitHub repository <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <div class="cs-hero-media">
+        <figure class="cs-media cs-media--wide" data-image-slot="projects/brainconnect/interface" style="--ratio: 16 / 9">
+          <!-- Replace this placeholder with: <img src="..." alt="BrainConnect document upload and extraction interface" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: BrainConnect document upload and extraction interface">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">BrainConnect document upload and extraction interface</span>
+            <span class="cs-placeholder-ratio">16/9</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">The problem</h3>
+        <div class="cs-body">
+          <div class="cs-two">
+            <div><p>Clinical information often arrives as PDF documents. Their content is readable by people but not structured, so getting it into a form that can be searched, compared or passed on is manual work.</p></div>
+            <div><h4 class="cs-sublabel">Why it matters</h4><p>Structured clinical data can be reviewed and reused; information locked inside documents has to be found and re-typed by hand, which is slow and easy to get wrong.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">What was built</h3>
+        <div class="cs-body">
+          <p>A web application with:</p>
+          <ul class="cs-features">
+            <li><span class="cs-feature-name">Upload</span><span>A React and Vite interface for submitting PDF documents.</span></li>
+            <li><span class="cs-feature-name">Process</span><span>A FastAPI backend that processes the PDFs with PyMuPDF.</span></li>
+            <li><span class="cs-feature-name">Extract</span><span>Vision-language models, integrated through Fireworks AI, that extract structured clinical information.</span></li>
+            <li><span class="cs-feature-name">Return</span><span>The extracted information as JSON responses.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Approach &amp; architecture</h3>
+        <div class="cs-body">
+          <ol class="cs-flow" aria-label="System pipeline">
+            <li class="cs-flow-stage"><span class="cs-flow-name">Input</span><span class="cs-flow-item">PDF document</span><span class="cs-flow-item">React · Vite</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">API</span><span class="cs-flow-item">FastAPI</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Process</span><span class="cs-flow-item">PyMuPDF</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Extract</span><span class="cs-flow-item">Vision-language models</span><span class="cs-flow-item">Fireworks AI</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Output</span><span class="cs-flow-item">Structured JSON</span></li>
+          </ol>
+          <dl class="cs-stack">
+            <div><dt>Frontend</dt><dd><span class="cs-chip">React</span><span class="cs-chip">Vite</span></dd></div>
+            <div><dt>Backend</dt><dd><span class="cs-chip">FastAPI</span><span class="cs-chip">PyMuPDF</span></dd></div>
+            <div><dt>Models</dt><dd><span class="cs-chip">Vision-language models via Fireworks AI</span></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Key decisions</h3>
+        <div class="cs-body">
+          <ol class="cs-decisions">
+            <li><b>Structured output.</b> Results come back as JSON rather than free text, so the extracted information can be used by other software.</li>
+            <li><b>Vision-language models.</b> Extraction uses vision-language models, integrated through Fireworks AI, alongside PyMuPDF’s PDF processing.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="cs-gallery">
+        <figure class="cs-media" data-image-slot="projects/brainconnect/json" style="--ratio: 4 / 3">
+          <!-- Replace this placeholder with: <img src="..." alt="BrainConnect structured JSON output" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: BrainConnect structured JSON output">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">BrainConnect structured JSON output</span>
+            <span class="cs-placeholder-ratio">4/3</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Results</h3>
+        <div class="cs-body">
+          <p>3rd place at the AMD Developer Hackathon Act II, July 2026.</p>
+        </div>
+      </div>
+      <nav class="cs-pager" aria-label="More projects">
+        <a class="cs-pager-link cs-pager-link--prev" href="#project-moodscope" rel="prev"><span class="cs-pager-dir">← Previous project</span><span class="cs-pager-name">MoodScope</span></a>
+        <a class="cs-pager-all" href="#projects">All projects</a>
+        <a class="cs-pager-link cs-pager-link--next" href="#project-shifai" rel="next"><span class="cs-pager-dir">Next project →</span><span class="cs-pager-name">ShifAI</span></a>
+      </nav>
+    </section>
+
+    <section class="section wrap case-study" id="project-shifai" data-room-label="ShifAI" data-room-parent="projects" aria-labelledby="project-shifai-title">
+      <header class="cs-header">
+        <div class="cs-header-meta">
+          <a class="cs-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
+          <span class="section-index">03 / Projects · 04 of 07</span>
+        </div>
+        <div>
+          <p class="cs-domain">Mobile health · Machine learning</p>
+          <h2 id="project-shifai-title">ShifAI</h2>
+          
+          <p class="cs-lede">A multilingual health-awareness app focused on insulin-resistance and prediabetes risk indicators, available in English, French and Arabic.</p>
+          
+          <a class="cs-repo" href="https://github.com/Rabaaab/ShifAI-" target="_blank" rel="noopener">GitHub repository <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <div class="cs-hero-media">
+        <figure class="cs-media cs-media--wide" data-image-slot="projects/shifai/screens" style="--ratio: 16 / 9">
+          <!-- Replace this placeholder with: <img src="..." alt="ShifAI app screens in English, French and Arabic" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: ShifAI app screens in English, French and Arabic">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">ShifAI app screens in English, French and Arabic</span>
+            <span class="cs-placeholder-ratio">16/9</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">The problem</h3>
+        <div class="cs-body">
+          <div class="cs-two">
+            <div><p>Insulin resistance and prediabetes usually develop without obvious symptoms. Lab values that could point to them, such as fasting glucose and insulin, mean little without an explanation.</p></div>
+            <div><h4 class="cs-sublabel">Why it matters</h4><p>Prediabetes can progress to type 2 diabetes. Understanding risk indicators early, in your own language and with food guidance that fits local habits, is the first step towards changing them.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">What was built</h3>
+        <div class="cs-body">
+          <p>A Flutter app that brings together:</p>
+          <ul class="cs-features">
+            <li><span class="cs-feature-name">Risk estimation</span><span>Logistic regression and a small neural network, trained in Python, as a basic model and a lab model.</span></li>
+            <li><span class="cs-feature-name">HOMA-IR</span><span>Calculation of the HOMA-IR insulin-resistance index.</span></li>
+            <li><span class="cs-feature-name">Lab reports</span><span>Text recognition on lab reports with Google ML Kit.</span></li>
+            <li><span class="cs-feature-name">Daily life</span><span>Health trends and history, Moroccan food guidance and activity tracking.</span></li>
+            <li><span class="cs-feature-name">Languages</span><span>English, French and Arabic.</span></li>
+            <li><span class="cs-feature-name">Accounts</span><span>Supabase authentication and cloud synchronisation, with a local encrypted record cache.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Approach &amp; architecture</h3>
+        <div class="cs-body">
+          <ol class="cs-flow" aria-label="System pipeline">
+            <li class="cs-flow-stage"><span class="cs-flow-name">Training</span><span class="cs-flow-item">Python</span><span class="cs-flow-item">NHANES data</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Models</span><span class="cs-flow-item">Logistic regression</span><span class="cs-flow-item">Small neural network</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">In the app</span><span class="cs-flow-item">Risk estimation</span><span class="cs-flow-item">HOMA-IR</span><span class="cs-flow-item">Lab-report text recognition</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">History</span><span class="cs-flow-item">Trends</span><span class="cs-flow-item">Encrypted local cache</span><span class="cs-flow-item">Supabase sync</span></li>
+          </ol>
+          <dl class="cs-stack">
+            <div><dt>App</dt><dd><span class="cs-chip">Flutter</span><span class="cs-chip">Dart</span><span class="cs-chip">Google ML Kit</span></dd></div>
+            <div><dt>Models</dt><dd><span class="cs-chip">Python</span><span class="cs-chip">Logistic regression</span><span class="cs-chip">Neural network</span></dd></div>
+            <div><dt>Data & accounts</dt><dd><span class="cs-chip">Supabase</span><span class="cs-chip">SQLite / local storage</span></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Key decisions</h3>
+        <div class="cs-body">
+          <ol class="cs-decisions">
+            <li><b>Two models.</b> A basic model and a lab model, evaluated separately.</li>
+            <li><b>Awareness, not diagnosis.</b> The app presents risk indicators to inform; it is not a diagnostic device.</li>
+            <li><b>Records stay usable offline.</b> A local encrypted cache sits alongside Supabase cloud synchronisation.</li>
+            <li><b>Experiments stay out until ready.</b> An experimental skin-photo model exists but is not integrated into the app.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="cs-gallery cs-gallery--phones">
+        <figure class="cs-media cs-media--phone" data-image-slot="projects/shifai/risk" style="--ratio: 9 / 16">
+          <!-- Replace this placeholder with: <img src="..." alt="ShifAI risk result and HOMA-IR screen" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: ShifAI risk result and HOMA-IR screen">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">ShifAI risk result and HOMA-IR screen</span>
+            <span class="cs-placeholder-ratio">9/16</span>
+          </div>
+        </figure>
+        <figure class="cs-media cs-media--phone" data-image-slot="projects/shifai/lab" style="--ratio: 9 / 16">
+          <!-- Replace this placeholder with: <img src="..." alt="ShifAI lab-report recognition screen" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: ShifAI lab-report recognition screen">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">ShifAI lab-report recognition screen</span>
+            <span class="cs-placeholder-ratio">9/16</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Results</h3>
+        <div class="cs-body">
+          <p class="cs-measured">Measured results</p>
+          <div class="cs-metrics">
+            <div class="cs-metric"><b>0.802</b><span class="cs-metric-name">Basic model · AUC</span><span class="cs-metric-context">cross-validated</span></div>
+            <div class="cs-metric"><b>0.869</b><span class="cs-metric-name">Lab model · AUC</span><span class="cs-metric-context">cross-validated</span></div>
+            <div class="cs-metric"><b>0.816</b><span class="cs-metric-name">Basic model · AUC</span><span class="cs-metric-context">validation on newer data</span></div>
+            <div class="cs-metric"><b>0.884</b><span class="cs-metric-name">Lab model · AUC</span><span class="cs-metric-context">validation on newer data</span></div>
+          </div>
+
+        </div>
+      </div>
+      <div class="cs-block cs-block--limits">
+        <h3 class="cs-label">Limitations</h3>
+        <div class="cs-body">
+          <ul class="cs-limits">
+            <li>The models were trained on the US NHANES population.</li>
+            <li>There is no external validation yet.</li>
+            <li>ShifAI is an awareness tool, not a diagnostic device.</li>
+            <li>The experimental skin-photo model is not integrated into the application.</li>
+          </ul>
+        </div>
+      </div>
+      <nav class="cs-pager" aria-label="More projects">
+        <a class="cs-pager-link cs-pager-link--prev" href="#project-brainconnect" rel="prev"><span class="cs-pager-dir">← Previous project</span><span class="cs-pager-name">BrainConnect</span></a>
+        <a class="cs-pager-all" href="#projects">All projects</a>
+        <a class="cs-pager-link cs-pager-link--next" href="#project-nood" rel="next"><span class="cs-pager-dir">Next project →</span><span class="cs-pager-name">NOOD</span></a>
+      </nav>
+    </section>
+
+    <section class="section wrap case-study" id="project-nood" data-room-label="NOOD" data-room-parent="projects" aria-labelledby="project-nood-title">
+      <header class="cs-header">
+        <div class="cs-header-meta">
+          <a class="cs-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
+          <span class="section-index">03 / Projects · 05 of 07</span>
+        </div>
+        <div>
+          <p class="cs-domain">Multimodal AI · Speech and vision</p>
+          <h2 id="project-nood-title">NOOD</h2>
+          <p class="cs-subtitle">AI Presentation Coach</p>
+          <p class="cs-lede">A multimodal AI system that analyses a presentation video for body language, speech delivery and tone–content alignment, then returns a score, a grade and coaching feedback.</p>
+          <dl class="cs-facts"><div class="cs-fact"><dt>Context</dt><dd>STARTECH Incubator · 3rd edition</dd></div><div class="cs-fact"><dt>When</dt><dd>2026</dd></div></dl>
+          <a class="cs-repo" href="https://github.com/kdeeey/NOOD-" target="_blank" rel="noopener">GitHub repository <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <div class="cs-hero-media">
+        <figure class="cs-media cs-media--wide" data-image-slot="projects/nood/timeline" style="--ratio: 16 / 9">
+          <!-- Replace this placeholder with: <img src="..." alt="NOOD analysis timeline with scores" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: NOOD analysis timeline with scores">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">NOOD analysis timeline with scores</span>
+            <span class="cs-placeholder-ratio">16/9</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">The problem</h3>
+        <div class="cs-body">
+          <div class="cs-two">
+            <div><p>Feedback on presenting usually depends on a coach or an audience, arrives after the fact and is hard to make specific. Practising alone gives no feedback at all.</p></div>
+            <div><h4 class="cs-sublabel">Why it matters</h4><p>Presenting well matters in study, work and pitching. Specific, repeatable feedback on body, voice and message lets people practise on their own.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">What was built</h3>
+        <div class="cs-body">
+          <p>A system that evaluates three dimensions of a presentation video:</p>
+          <ul class="cs-features">
+            <li><span class="cs-feature-name">Body language</span><span>Body-language analysis with MediaPipe.</span></li>
+            <li><span class="cs-feature-name">Speech delivery</span><span>Whisper speech recognition, with prosody analysis through librosa and pYIN.</span></li>
+            <li><span class="cs-feature-name">Tone–content fit</span><span>LLM-based tone analysis of whether the delivery matches what is being said.</span></li>
+            <li><span class="cs-feature-name">Feedback</span><span>An interactive frontend with a video timeline, scores and coaching suggestions.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Approach &amp; architecture</h3>
+        <div class="cs-body">
+          <ol class="cs-flow" aria-label="System pipeline">
+            <li class="cs-flow-stage"><span class="cs-flow-name">Input</span><span class="cs-flow-item">Presentation video</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Body</span><span class="cs-flow-item">MediaPipe</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Speech</span><span class="cs-flow-item">Whisper</span><span class="cs-flow-item">librosa · pYIN prosody</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Emotion & tone</span><span class="cs-flow-item">TensorFlow Lite emotion model</span><span class="cs-flow-item">wav2vec2 emotion recognition</span><span class="cs-flow-item">LLM tone analysis</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Report</span><span class="cs-flow-item">Weighted score</span><span class="cs-flow-item">Grade · coaching</span><span class="cs-flow-item">JSON report</span></li>
+          </ol>
+          <div class="cs-weights" aria-label="Overall score weighting"><div class="cs-weight" style="--w: 40"><span>Speech</span><b>40%</b></div><div class="cs-weight" style="--w: 30"><span>Body language</span><b>30%</b></div><div class="cs-weight" style="--w: 30"><span>Tone–content fit</span><b>30%</b></div></div>
+          <dl class="cs-stack">
+            <div><dt>Backend</dt><dd><span class="cs-chip">FastAPI</span></dd></div>
+            <div><dt>Vision</dt><dd><span class="cs-chip">MediaPipe</span><span class="cs-chip">TensorFlow Lite</span></dd></div>
+            <div><dt>Audio & speech</dt><dd><span class="cs-chip">Whisper</span><span class="cs-chip">librosa</span><span class="cs-chip">pYIN</span><span class="cs-chip">wav2vec2</span></dd></div>
+            <div><dt>Language</dt><dd><span class="cs-chip">LLM-based tone analysis</span></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Key decisions</h3>
+        <div class="cs-body">
+          <ol class="cs-decisions">
+            <li><b>Three separate dimensions.</b> Body language, speech delivery and tone–content alignment are scored separately before being combined.</li>
+            <li><b>Explicit weighting.</b> The overall score weights speech at 40%, body language at 30% and tone–content fit at 30%.</li>
+            <li><b>Machine-readable results.</b> Every analysis produces a JSON report alongside the score, grade and coaching feedback.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">My role</h3>
+        <div class="cs-body">
+          <p>Co-engineered NOOD. The work included adapting acoustic voice models for Moroccan Darija and pitching to investors at MRTB.</p>
+        </div>
+      </div>
+      <div class="cs-gallery">
+        <figure class="cs-media" data-image-slot="projects/nood/report" style="--ratio: 4 / 3">
+          <!-- Replace this placeholder with: <img src="..." alt="NOOD coaching report" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: NOOD coaching report">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">NOOD coaching report</span>
+            <span class="cs-placeholder-ratio">4/3</span>
+          </div>
+        </figure>
+        <figure class="cs-media" data-image-slot="projects/nood/pitch" style="--ratio: 4 / 3">
+          <!-- Replace this placeholder with: <img src="..." alt="NOOD pitch at MRTB" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: NOOD pitch at MRTB">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">NOOD pitch at MRTB</span>
+            <span class="cs-placeholder-ratio">4/3</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Results</h3>
+        <div class="cs-body">
+          <p>Each analysis returns a JSON report with an overall score, a grade and coaching feedback, shown on an interactive video timeline.</p>
+          <p>Developed within the STARTECH Incubator (3rd edition) and pitched to investors at MRTB.</p>
+        </div>
+      </div>
+      <nav class="cs-pager" aria-label="More projects">
+        <a class="cs-pager-link cs-pager-link--prev" href="#project-shifai" rel="prev"><span class="cs-pager-dir">← Previous project</span><span class="cs-pager-name">ShifAI</span></a>
+        <a class="cs-pager-all" href="#projects">All projects</a>
+        <a class="cs-pager-link cs-pager-link--next" href="#project-pinkops" rel="next"><span class="cs-pager-dir">Next project →</span><span class="cs-pager-name">PINKOPS</span></a>
+      </nav>
+    </section>
+
+    <section class="section wrap case-study" id="project-pinkops" data-room-label="PINKOPS" data-room-parent="projects" aria-labelledby="project-pinkops-title">
+      <header class="cs-header">
+        <div class="cs-header-meta">
+          <a class="cs-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
+          <span class="section-index">03 / Projects · 06 of 07</span>
+        </div>
+        <div>
+          <p class="cs-domain">Cybersecurity · Wireless networks</p>
+          <h2 id="project-pinkops-title">PINKOPS</h2>
+          <p class="cs-subtitle">Wireless Security Detection System</p>
+          <p class="cs-lede">A collaborative cybersecurity project that identifies suspicious wireless access points and visualises where potential threats are located.</p>
+          <dl class="cs-facts"><div class="cs-fact"><dt>Context</dt><dd>UEMF</dd></div><div class="cs-fact"><dt>When</dt><dd>Nov 2025</dd></div><div class="cs-fact"><dt>Team</dt><dd>Five members</dd></div></dl>
+          
+        </div>
+      </header>
+      <div class="cs-hero-media">
+        <figure class="cs-media cs-media--wide" data-image-slot="projects/pinkops/map" style="--ratio: 16 / 9">
+          <!-- Replace this placeholder with: <img src="..." alt="PINKOPS threat map (Folium)" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: PINKOPS threat map (Folium)">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">PINKOPS threat map (Folium)</span>
+            <span class="cs-placeholder-ratio">16/9</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">The problem</h3>
+        <div class="cs-body">
+          <div class="cs-two">
+            <div><p>A rogue access point can imitate a legitimate network or sit quietly next to one. From a list of network names, it is hard to tell which transmitters are suspicious, and harder still to know where they are.</p></div>
+            <div><h4 class="cs-sublabel">Why it matters</h4><p>Devices on campus and public networks often connect automatically, so a malicious access point can intercept traffic from many users. Locating it physically is part of removing it.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">What was built</h3>
+        <div class="cs-body">
+          <p>A wireless-security monitoring project built around:</p>
+          <ul class="cs-features">
+            <li><span class="cs-feature-name">Capture</span><span>802.11 wireless monitoring with Airodump-ng on Kali Linux.</span></li>
+            <li><span class="cs-feature-name">Detect</span><span>Identification of suspicious access points.</span></li>
+            <li><span class="cs-feature-name">Locate</span><span>A trilateration algorithm to estimate where a transmitter is.</span></li>
+            <li><span class="cs-feature-name">Visualise</span><span>Potential threats shown on an interactive Folium map.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Approach &amp; architecture</h3>
+        <div class="cs-body">
+          <ol class="cs-flow" aria-label="System pipeline">
+            <li class="cs-flow-stage"><span class="cs-flow-name">Capture</span><span class="cs-flow-item">Airodump-ng</span><span class="cs-flow-item">Kali Linux</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Detect</span><span class="cs-flow-item">Suspicious access points</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Locate</span><span class="cs-flow-item">Trilateration algorithm</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Visualise</span><span class="cs-flow-item">Folium map</span></li>
+          </ol>
+          <dl class="cs-stack">
+            <div><dt>Environment</dt><dd><span class="cs-chip">Kali Linux</span><span class="cs-chip">Airodump-ng</span></dd></div>
+            <div><dt>Analysis</dt><dd><span class="cs-chip">Python</span><span class="cs-chip">SciPy</span><span class="cs-chip">Trilateration</span></dd></div>
+            <div><dt>Visualisation</dt><dd><span class="cs-chip">Folium</span></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Team</h3>
+        <div class="cs-body">
+          <p>A collaborative project by a team of 5.</p>
+          <ul class="cs-team"><li>Zahira Boulanouar</li><li>Salma El Messoussi</li><li>Aicha Zouine</li><li>Rabab Agoujim</li><li>Aya Driouche</li></ul>
+        </div>
+      </div>
+      <div class="cs-gallery">
+        <figure class="cs-media" data-image-slot="projects/pinkops/capture" style="--ratio: 4 / 3">
+          <!-- Replace this placeholder with: <img src="..." alt="Airodump-ng capture session" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: Airodump-ng capture session">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">Airodump-ng capture session</span>
+            <span class="cs-placeholder-ratio">4/3</span>
+          </div>
+        </figure>
+      </div>
+      <nav class="cs-pager" aria-label="More projects">
+        <a class="cs-pager-link cs-pager-link--prev" href="#project-nood" rel="prev"><span class="cs-pager-dir">← Previous project</span><span class="cs-pager-name">NOOD</span></a>
+        <a class="cs-pager-all" href="#projects">All projects</a>
+        <a class="cs-pager-link cs-pager-link--next" href="#project-summarizer" rel="next"><span class="cs-pager-dir">Next project →</span><span class="cs-pager-name">AI Document Summarizer</span></a>
+      </nav>
+    </section>
+
+    <section class="section wrap case-study" id="project-summarizer" data-room-label="AI Document Summarizer" data-room-parent="projects" aria-labelledby="project-summarizer-title">
+      <header class="cs-header">
+        <div class="cs-header-meta">
+          <a class="cs-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
+          <span class="section-index">03 / Projects · 07 of 07</span>
+        </div>
+        <div>
+          <p class="cs-domain">Natural language processing · Internship</p>
+          <h2 id="project-summarizer-title">AI Document Summarizer</h2>
+          <p class="cs-subtitle">Tig’R internship project</p>
+          <p class="cs-lede">A document summarisation application that extracts the most representative sentences from PDF, DOCX and TXT files.</p>
+          <dl class="cs-facts"><div class="cs-fact"><dt>Role</dt><dd>AI Development Intern</dd></div><div class="cs-fact"><dt>Company</dt><dd>Tig’R · Meknes</dd></div><div class="cs-fact"><dt>When</dt><dd>Jul — Aug 2026</dd></div></dl>
+          <a class="cs-repo" href="https://github.com/aya119119/ai-document-summarizer" target="_blank" rel="noopener">GitHub repository <span aria-hidden="true">↗</span></a>
+        </div>
+      </header>
+      <div class="cs-hero-media">
+        <figure class="cs-media cs-media--wide" data-image-slot="projects/summarizer/interface" style="--ratio: 16 / 9">
+          <!-- Replace this placeholder with: <img src="..." alt="AI Document Summarizer upload and summary interface" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: AI Document Summarizer upload and summary interface">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">AI Document Summarizer upload and summary interface</span>
+            <span class="cs-placeholder-ratio">16/9</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">The problem</h3>
+        <div class="cs-body">
+          <div class="cs-two">
+            <div><p>Long documents take time to read, and finding their key points is manual work, especially when they arrive in different formats.</p></div>
+            <div><h4 class="cs-sublabel">Why it matters</h4><p>A faithful summary helps decide what needs reading in full. Because an extractive summary only uses sentences from the document itself, it cannot introduce statements the source never made.</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">What was built</h3>
+        <div class="cs-body">
+          <p>A Flask web application with:</p>
+          <ul class="cs-features">
+            <li><span class="cs-feature-name">Upload</span><span>Document upload for PDF, DOCX and TXT files.</span></li>
+            <li><span class="cs-feature-name">Summarise</span><span>Extractive summarisation with summary statistics and the compression ratio.</span></li>
+            <li><span class="cs-feature-name">Account</span><span>Login, history and settings.</span></li>
+            <li><span class="cs-feature-name">Interface</span><span>A responsive HTML, CSS and JavaScript frontend.</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Approach &amp; architecture</h3>
+        <div class="cs-body">
+          <ol class="cs-flow" aria-label="System pipeline">
+            <li class="cs-flow-stage"><span class="cs-flow-name">Read</span><span class="cs-flow-item">PyMuPDF</span><span class="cs-flow-item">python-docx</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Prepare</span><span class="cs-flow-item">Preprocessing</span><span class="cs-flow-item">Sentence tokenisation</span><span class="cs-flow-item">Porter stemming</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Embed</span><span class="cs-flow-item">Document-specific Word2Vec</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Cluster</span><span class="cs-flow-item">Scikit-learn K-Means</span></li>
+            <span class="cs-flow-arrow" aria-hidden="true"></span>
+            <li class="cs-flow-stage"><span class="cs-flow-name">Summarise</span><span class="cs-flow-item">Representative sentences</span><span class="cs-flow-item">Extractive summary</span></li>
+          </ol>
+          <dl class="cs-stack">
+            <div><dt>Backend</dt><dd><span class="cs-chip">Flask</span><span class="cs-chip">PyMuPDF</span><span class="cs-chip">python-docx</span></dd></div>
+            <div><dt>NLP</dt><dd><span class="cs-chip">NLTK</span><span class="cs-chip">Porter Stemmer</span><span class="cs-chip">Gensim Word2Vec</span><span class="cs-chip">Scikit-learn K-Means</span><span class="cs-chip">NumPy</span></dd></div>
+            <div><dt>Frontend</dt><dd><span class="cs-chip">HTML</span><span class="cs-chip">CSS</span><span class="cs-chip">JavaScript</span></dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Key decisions</h3>
+        <div class="cs-body">
+          <ol class="cs-decisions">
+            <li><b>Extractive, not generative.</b> The summary is made of sentences selected from the document, chosen as representatives of K-Means sentence clusters.</li>
+            <li><b>Embeddings per document.</b> Word2Vec embeddings are built for the specific document rather than taken from a general-purpose model.</li>
+            <li><b>One pipeline for three formats.</b> PyMuPDF and python-docx bring PDF, DOCX and TXT into the same preprocessing path.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">My role</h3>
+        <div class="cs-body">
+          <p>Engineered the summarisation pipeline during my internship at Tig’R: extractive summarisation with Word2Vec and K-Means, served by a Flask backend with a client frontend.</p>
+        </div>
+      </div>
+      <div class="cs-gallery">
+        <figure class="cs-media" data-image-slot="projects/summarizer/stats" style="--ratio: 4 / 3">
+          <!-- Replace this placeholder with: <img src="..." alt="Summary statistics and compression ratio" loading="lazy"> -->
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: Summary statistics and compression ratio">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">Summary statistics and compression ratio</span>
+            <span class="cs-placeholder-ratio">4/3</span>
+          </div>
+        </figure>
+      </div>
+      <div class="cs-block">
+        <h3 class="cs-label">Results</h3>
+        <div class="cs-body">
+          <p class="cs-measured">Testing</p>
+          <div class="cs-metrics">
+            <div class="cs-metric"><b>26</b><span class="cs-metric-name">Test functions</span><span class="cs-metric-context">across six modules, documented in the README</span></div>
+          </div>
+          <p>No benchmark of summary quality is reported.</p>
+        </div>
+      </div>
+      <nav class="cs-pager" aria-label="More projects">
+        <a class="cs-pager-link cs-pager-link--prev" href="#project-pinkops" rel="prev"><span class="cs-pager-dir">← Previous project</span><span class="cs-pager-name">PINKOPS</span></a>
+        <a class="cs-pager-all" href="#projects">All projects</a>
+        <span></span>
+      </nav>
     </section>
 
     <section class="section wrap" id="toolkit" aria-labelledby="toolkit-title">
@@ -2826,29 +4497,54 @@
       </div>
     </section>
 
-    <section class="tulips-interlude" id="organic-interlude" aria-label="Cinematic tulips interlude">
-      <video
-        id="tulips-video"
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="metadata"
-        aria-hidden="true"
-      >
-        <source src="tulips.mp4" type="video/mp4">
-      </video>
-      <div class="tulips-meta" aria-hidden="true">
-        <span>Organic interlude</span>
-        <span>Tulips · moving study</span>
-      </div>
-    </section>
-
     <section class="section wrap" id="community" aria-labelledby="community-title">
       <div class="section-heading reveal">
-        <span class="section-index">05 / People &amp; community</span>
+        <span class="section-index">05 / Achievements &amp; community</span>
         <h2 id="community-title">Better, <em>together.</em></h2>
       </div>
+      <div class="community-group">
+        <h3 class="community-group-title cs-label">Hackathons &amp; competitions</h3>
+        <ol class="achievement-list">
+          <li class="achievement reveal">
+            <div class="achievement-meta"><span>July 2026</span><span class="achievement-result"><span class="cs-award-dot" aria-hidden="true"></span>3rd place</span></div>
+            <div>
+              <h3>AMD Developer Hackathon Act II</h3>
+              <p>BrainConnect: structured clinical information extracted from medical PDF documents with vision-language models.</p>
+              <a class="cs-link" href="#project-brainconnect">Read the case study <span aria-hidden="true">→</span></a>
+            </div>
+            <figure class="cs-media" data-image-slot="achievements/amd" style="--ratio: 4 / 3">
+              <!-- Replace this placeholder with: <img src="..." alt="AMD Developer Hackathon Act II" loading="lazy"> -->
+              <div class="cs-placeholder" role="img" aria-label="Image placeholder: AMD Developer Hackathon Act II photo"><span class="cs-placeholder-tag">Image placeholder</span><span class="cs-placeholder-name">AMD Developer Hackathon Act II photo</span><span class="cs-placeholder-ratio">4/3</span></div>
+            </figure>
+          </li>
+          <li class="achievement reveal">
+            <div class="achievement-meta"><span>2026</span><span>Euromed Innovation Center</span></div>
+            <div>
+              <h3>ActInSpace 2026</h3>
+              <p>Astrea: a satellite AI cyberdefense telemetry concept, developed by a team of three during a 48-hour sprint.</p>
+              <ul class="tag-list" aria-label="Focus"><li class="tag">Satellite defense</li><li class="tag">PyTorch</li><li class="tag">Telemetry AI</li></ul>
+            </div>
+            <figure class="cs-media" data-image-slot="achievements/actinspace" style="--ratio: 4 / 3">
+              <!-- Replace this placeholder with: <img src="..." alt="ActInSpace 2026 team" loading="lazy"> -->
+              <div class="cs-placeholder" role="img" aria-label="Image placeholder: ActInSpace 2026 team photo"><span class="cs-placeholder-tag">Image placeholder</span><span class="cs-placeholder-name">ActInSpace 2026 team photo</span><span class="cs-placeholder-ratio">4/3</span></div>
+            </figure>
+          </li>
+          <li class="achievement reveal">
+            <div class="achievement-meta"><span>2026</span><span>3rd edition</span></div>
+            <div>
+              <h3>STARTECH Incubator</h3>
+              <p>NOOD, an AI presentation coach, developed within the incubator and pitched to investors at MRTB.</p>
+              <a class="cs-link" href="#project-nood">Read the case study <span aria-hidden="true">→</span></a>
+            </div>
+            <figure class="cs-media" data-image-slot="achievements/startech" style="--ratio: 4 / 3">
+              <!-- Replace this placeholder with: <img src="..." alt="NOOD at STARTECH Incubator" loading="lazy"> -->
+              <div class="cs-placeholder" role="img" aria-label="Image placeholder: NOOD pitch at STARTECH Incubator"><span class="cs-placeholder-tag">Image placeholder</span><span class="cs-placeholder-name">NOOD pitch at STARTECH Incubator</span><span class="cs-placeholder-ratio">4/3</span></div>
+            </figure>
+          </li>
+        </ol>
+      </div>
+      <div class="community-group">
+        <h3 class="community-group-title cs-label">Clubs &amp; community</h3>
       <div class="community-list">
         <article class="community-item reveal">
           <span class="meta">Organizing team · April 2026</span>
@@ -2865,6 +4561,7 @@
           <h3>Masters of Speech Club</h3>
           <p>Oratory, structured discourse and public communication at UEMF.</p>
         </article>
+      </div>
       </div>
     </section>
 
@@ -2883,13 +4580,11 @@
           <span class="meta">02 · Listen in</span>
           <h3>Sounds like me.</h3>
           <p>Music is part of my world. The songs and artists I want to share can join this space later.</p>
-          <p class="universe-note">Playlist and listening links · to be added</p>
         </article>
         <article class="universe-item reveal">
           <span class="meta">03 · Keep exploring</span>
           <h3>Creativity</h3>
           <p>Room for experiments, photographs and new ideas that don’t fit neatly into a project list.</p>
-          <p class="universe-note">Personal visuals · to be added</p>
         </article>
       </div>
     </section>

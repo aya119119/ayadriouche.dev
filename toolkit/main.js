@@ -97,7 +97,13 @@ function init(section) {
     let loaded = false;
     const near = () => {
       const active = document.querySelector('.room.is-active');
-      return active && (active === room || active === room.previousElementSibling || active === room.nextElementSibling);
+      // Neighbouring main rooms; project case studies (sub-rooms) are skipped over.
+      const neighbour = (el, dir) => {
+        let n = el[dir];
+        while (n && n.dataset.parent) n = n[dir];
+        return n;
+      };
+      return active && (active === room || active === neighbour(room, 'previousElementSibling') || active === neighbour(room, 'nextElementSibling'));
     };
     const check = () => {
       if (!loaded && near()) {
