@@ -5,9 +5,9 @@ import { createNebulaTexture, seededRandom } from './textures.js';
 // nebula clouds in muted navy, and a little dust near the network for depth.
 
 const NEBULAE = [
-  { seed: 11, position: [-34, 12, -58], scale: 74, opacity: 0.55, tones: [[35, 59, 89], [26, 40, 64], [60, 78, 104]] },
-  { seed: 29, position: [38, -14, -64], scale: 86, opacity: 0.45, tones: [[35, 59, 89], [18, 30, 50]] },
-  { seed: 47, position: [6, 22, -78], scale: 62, opacity: 0.3, tones: [[48, 64, 92], [35, 59, 89]] }
+  { seed: 11, position: [-34, 12, -58], scale: 74, opacity: 0.55, tones: [[74, 31, 31], [52, 20, 20], [110, 40, 38]] },
+  { seed: 29, position: [38, -14, -64], scale: 86, opacity: 0.45, tones: [[74, 31, 31], [36, 14, 14]] },
+  { seed: 47, position: [6, 22, -78], scale: 62, opacity: 0.3, tones: [[120, 98, 76], [74, 31, 31]] }
 ];
 
 export function createAtmosphere({ quality, dotTexture }) {
@@ -18,7 +18,7 @@ export function createAtmosphere({ quality, dotTexture }) {
   function starfield(count, minRadius, maxRadius, size, minBrightness, maxBrightness) {
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
-    const cool = new THREE.Color(0xc7d0dc);
+    const cool = new THREE.Color(0xd1c0a6);
     const white = new THREE.Color(0xf5f5f5);
     const color = new THREE.Color();
 
@@ -81,7 +81,7 @@ export function createAtmosphere({ quality, dotTexture }) {
   const dustMaterial = new THREE.PointsMaterial({
     size: 0.05,
     map: dotTexture,
-    color: 0xc7d0dc,
+    color: 0xd1c0a6,
     transparent: true,
     opacity: 0,
     depthWrite: false

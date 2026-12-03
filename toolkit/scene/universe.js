@@ -33,16 +33,16 @@ export function createUniverse({ frame, canvas, labelsEl, graph, reducedMotion, 
   renderer.toneMappingExposure = 1.05;
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0x050609, 0.024);
+  scene.fog = new THREE.FogExp2(0x000000, 0.024);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
   pmrem.dispose();
 
-  scene.add(new THREE.HemisphereLight(0xc7d0dc, 0x0a1220, 0.35));
+  scene.add(new THREE.HemisphereLight(0xd1c0a6, 0x1a0807, 0.35));
   const keyLight = new THREE.DirectionalLight(0xf5f5f5, 1.1);
   keyLight.position.set(-6, 9, 8);
-  const rimLight = new THREE.DirectionalLight(0x5d7aa3, 1.4);
+  const rimLight = new THREE.DirectionalLight(0x8a2a24, 1.4);
   rimLight.position.set(7, -4, -9);
   scene.add(keyLight, rimLight);
 
@@ -339,9 +339,16 @@ export function createUniverse({ frame, canvas, labelsEl, graph, reducedMotion, 
     labels.update(camera, width, height, dt, intro.edges);
   }
 
+  // In the gallery every section is its own room; hidden rooms still sit in
+  // the viewport geometrically, so the room's active state decides too.
+  const room = frame.closest('.room');
+  const roomOpen = () => !room || room.classList.contains('is-active');
   let inView = false;
+  let enough = false;
   function syncLoop() {
-    const run = inView && !document.hidden;
+    const open = roomOpen();
+    if (open && enough) startIntro();
+    const run = inView && open && !document.hidden;
     if (!run) lastTime = null;
     renderer.setAnimationLoop(run ? tick : null);
   }
@@ -349,12 +356,16 @@ export function createUniverse({ frame, canvas, labelsEl, graph, reducedMotion, 
   const visibility = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
       inView = entry.isIntersecting;
-      if (entry.intersectionRatio >= 0.3) startIntro();
+      enough = entry.intersectionRatio >= 0.3;
     });
     syncLoop();
   }, { threshold: [0, 0.3] });
   visibility.observe(frame);
   document.addEventListener('visibilitychange', syncLoop);
+  window.addEventListener('room:change', () => {
+    // Let the room's entrance begin before the network assembles itself.
+    setTimeout(syncLoop, roomOpen() ? 450 : 0);
+  });
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(frame);

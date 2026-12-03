@@ -8,7 +8,7 @@ export function createPulses({ network, count, dotTexture }) {
   const pool = Array.from({ length: count }, () => {
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({
       map: dotTexture,
-      color: 0xf5f5f5,
+      color: 0xe4d6c1,
       transparent: true,
       opacity: 0,
       depthWrite: false,

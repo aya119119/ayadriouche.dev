@@ -50,8 +50,13 @@ function init(section) {
 
   document.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || state.layer === null) return;
-    const rect = section.getBoundingClientRect();
-    if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    const room = section.closest('.room');
+    if (room) {
+      if (!room.classList.contains('is-active')) return;
+    } else {
+      const rect = section.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > window.innerHeight) return;
+    }
     if (state.node) actions.clearNode();
     else actions.overview();
   });
@@ -86,7 +91,24 @@ function init(section) {
     }
   }
 
-  if ('IntersectionObserver' in window) {
+  const room = section.closest('.room');
+  if (room) {
+    // Gallery mode: load the 3D view when its room, or a room next to it, opens.
+    let loaded = false;
+    const near = () => {
+      const active = document.querySelector('.room.is-active');
+      return active && (active === room || active === room.previousElementSibling || active === room.nextElementSibling);
+    };
+    const check = () => {
+      if (!loaded && near()) {
+        loaded = true;
+        window.removeEventListener('room:change', check);
+        load();
+      }
+    };
+    window.addEventListener('room:change', check);
+    check();
+  } else if ('IntersectionObserver' in window) {
     const loader = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) {
         loader.disconnect();

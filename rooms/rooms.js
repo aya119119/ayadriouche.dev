@@ -1,0 +1,379 @@
+// The Celestial Gallery: every top-level section of <main> becomes a
+// full-screen "room". One room is shown at a time; menu links open a room
+// directly (no scrolling through the others), each room has its own URL
+// (#about, #projects…), and scrolling past the end of a room moves to the
+// next one. Long rooms scroll normally inside.
+//
+// Without this script (or without module support) the page stays a normal
+// long scrolling page.
+
+const LABELS = {
+  home: 'Entrance',
+  about: 'About',
+  experiences: 'Experiences',
+  projects: 'Projects',
+  toolkit: 'Toolkit',
+  'organic-interlude': 'Interlude',
+  community: 'Community',
+  universe: 'My universe',
+  contact: 'Contact'
+};
+
+const SWITCH_LOCK_MS = 1150; // matches the CSS room transition
+const WHEEL_GESTURE_GAP_MS = 220; // a pause this long starts a new wheel gesture
+const WHEEL_THRESHOLD = 40;
+const SWIPE_THRESHOLD = 60;
+
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const main = document.querySelector('main');
+if (main) init(main);
+
+function init(mainEl) {
+  const root = document.documentElement;
+  const baseTitle = document.title;
+  const sections = Array.from(mainEl.children).filter((el) => el.tagName === 'SECTION' && el.id);
+  if (!sections.length) return;
+
+  // ── Build rooms ────────────────────────────────────────────────────────
+  const rooms = sections.map((section) => {
+    const el = document.createElement('div');
+    el.className = 'room';
+    el.dataset.room = section.id;
+    el.tabIndex = -1;
+    section.before(el);
+    el.appendChild(section);
+    return { id: section.id, label: LABELS[section.id] || section.id, el, section, skip: false };
+  });
+  const last = rooms[rooms.length - 1];
+  last.el.classList.add('room--last');
+  const footer = document.querySelector('.site-footer');
+  if (footer) last.el.appendChild(footer);
+
+  const byId = new Map(rooms.map((room) => [room.id, room]));
+  const navLinks = Array.from(document.querySelectorAll('.site-nav a[data-section]'));
+  const indexList = document.querySelector('.room-index ol');
+  let current = null;
+  let lockedUntil = 0;
+
+  // ── Tulips interlude: played only while its room is open; skipped if the video is missing ──
+  const tulips = document.getElementById('tulips-video');
+  if (tulips) {
+    tulips.pause();
+    tulips.removeAttribute('autoplay');
+    const missing = () => {
+      const room = byId.get('organic-interlude');
+      if (room && !room.skip) {
+        room.skip = true;
+        buildIndex();
+      }
+    };
+    if (tulips.networkState === HTMLMediaElement.NETWORK_NO_SOURCE || tulips.error) missing();
+    tulips.addEventListener('error', missing);
+    tulips.querySelectorAll('source').forEach((source) => source.addEventListener('error', missing));
+  }
+
+  function syncMedia() {
+    if (!tulips) return;
+    if (current && current.id === 'organic-interlude' && !reducedMotion) tulips.play().catch(() => {});
+    else tulips.pause();
+  }
+
+  // ── Room index (right edge) ───────────────────────────────────────────
+  function buildIndex() {
+    if (!indexList) return;
+    indexList.innerHTML = '';
+    rooms.filter((room) => !room.skip).forEach((room) => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.room = room.id;
+      button.setAttribute('aria-label', room.label);
+      const label = document.createElement('span');
+      label.className = 'room-index-label';
+      label.textContent = room.label;
+      button.appendChild(label);
+      item.appendChild(button);
+      indexList.appendChild(item);
+    });
+    syncIndicators();
+  }
+
+  if (indexList) {
+    indexList.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-room]');
+      if (button) go(button.dataset.room, { push: true });
+    });
+  }
+
+  function syncIndicators() {
+    navLinks.forEach((link) => {
+      if (current && link.dataset.section === current.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    });
+    if (indexList) {
+      indexList.querySelectorAll('button').forEach((button) => {
+        if (current && button.dataset.room === current.id) button.setAttribute('aria-current', 'step');
+        else button.removeAttribute('aria-current');
+      });
+    }
+  }
+
+  // ── Reveals: animate content as it scrolls into view within its room ──
+  if ('IntersectionObserver' in window && !reducedMotion) {
+    root.classList.add('js-ready');
+    rooms.forEach((room) => {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { root: room.el, threshold: 0.12 });
+      room.el.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    });
+  }
+
+  // ── Navigation ────────────────────────────────────────────────────────
+  function roomFor(element) {
+    const el = element && element.closest('.room');
+    return el ? byId.get(el.dataset.room) : null;
+  }
+
+  function sequence() {
+    return rooms.filter((room) => !room.skip || room === current);
+  }
+
+  function urlFor(room) {
+    return room === rooms[0] ? location.pathname + location.search : '#' + room.id;
+  }
+
+  function scrollWithin(room, target) {
+    if (!target || target === room.section) {
+      room.el.scrollTop = 0;
+      return;
+    }
+    const offset = target.getBoundingClientRect().top - room.el.getBoundingClientRect().top + room.el.scrollTop;
+    const header = document.querySelector('.site-header');
+    room.el.scrollTop = Math.max(0, offset - (header ? header.offsetHeight : 0) - 16);
+  }
+
+  function go(id, { push = false, instant = false, target = null, focus = true, fromEnd = false } = {}) {
+    const next = typeof id === 'string' ? byId.get(id) : id;
+    if (!next) return;
+
+    if (next === current) {
+      if (target && target !== next.section) target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      else next.el.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+      if (push) history.pushState({ room: next.id }, '', urlFor(next));
+      return;
+    }
+
+    const previous = current;
+    const order = sequence();
+    const goingDown = !previous || order.indexOf(next) > order.indexOf(previous);
+
+    // Place the incoming room on the side it arrives from, without animating.
+    next.el.classList.add('no-transition');
+    next.el.classList.remove('to-above', 'to-below', 'from-above');
+    if (!goingDown) next.el.classList.add('from-above');
+    next.el.inert = false;
+    void next.el.offsetWidth;
+    if (!instant) next.el.classList.remove('no-transition');
+    next.el.classList.remove('from-above');
+    next.el.classList.add('is-active');
+    if (fromEnd) next.el.scrollTop = next.el.scrollHeight;
+    else scrollWithin(next, target);
+    if (instant) {
+      void next.el.offsetWidth;
+      next.el.classList.remove('no-transition');
+    }
+
+    if (previous) {
+      previous.el.classList.remove('is-active');
+      previous.el.classList.add(goingDown ? 'to-above' : 'to-below');
+      previous.el.inert = true;
+      const leaving = previous.el;
+      setTimeout(() => {
+        if (!leaving.classList.contains('is-active')) leaving.classList.remove('to-above', 'to-below');
+      }, SWITCH_LOCK_MS);
+    }
+
+    current = next;
+    lockedUntil = performance.now() + (instant || reducedMotion ? 250 : SWITCH_LOCK_MS);
+    document.body.dataset.room = next.id;
+    document.title = next === rooms[0] ? baseTitle : next.label + ' · AYA.';
+    if (push) history.pushState({ room: next.id }, '', urlFor(next));
+    syncIndicators();
+    syncMedia();
+    if (focus) next.el.focus({ preventScroll: true });
+    window.dispatchEvent(new CustomEvent('room:change', { detail: { id: next.id } }));
+  }
+
+  function step(direction) {
+    const order = sequence();
+    const index = order.indexOf(current);
+    const next = order[index + direction];
+    // Scrolling backwards arrives at the end of the previous room, as on a normal page.
+    if (next) go(next, { push: true, fromEnd: direction < 0 });
+  }
+
+  function resolveHash(hash) {
+    const id = decodeURIComponent((hash || '').replace(/^#/, ''));
+    if (!id) return { room: rooms[0], target: null };
+    const element = document.getElementById(id);
+    const room = element ? roomFor(element) : null;
+    return room ? { room, target: element } : { room: rooms[0], target: null };
+  }
+
+  // Any in-page link (menu, wordmark, "scroll to explore", panel links…).
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    const hash = link.getAttribute('href');
+    if (hash === '#main') {
+      event.preventDefault();
+      if (current) current.el.focus();
+      return;
+    }
+    const { room, target } = resolveHash(hash);
+    if (!document.getElementById(hash.slice(1)) && hash !== '#') return;
+    event.preventDefault();
+    go(room, { push: true, target });
+  });
+
+  window.addEventListener('popstate', () => {
+    const { room, target } = resolveHash(location.hash);
+    go(room, { target });
+  });
+
+  // ── Scrolling between rooms ───────────────────────────────────────────
+  // A room changes only when a *new* gesture starts while the room is
+  // already scrolled to its end, so momentum never skips a room and long
+  // rooms always scroll normally first.
+
+  const atTop = (el) => el.scrollTop <= 1;
+  const atBottom = (el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 2;
+
+  function nestedScroller(target, dy) {
+    for (let el = target; el && el !== current.el && el !== document.body; el = el.parentElement) {
+      if (!(el instanceof HTMLElement)) continue;
+      const style = getComputedStyle(el);
+      if (!/(auto|scroll)/.test(style.overflowY) || el.scrollHeight <= el.clientHeight + 1) continue;
+      if ((dy > 0 && !atBottom(el)) || (dy < 0 && !atTop(el))) return el;
+    }
+    return null;
+  }
+
+  let gesture = { last: 0, startTop: false, startBottom: false, total: 0, used: false };
+
+  window.addEventListener('wheel', (event) => {
+    if (!current || event.defaultPrevented || event.ctrlKey) return;
+    let dy = event.deltaY;
+    if (event.deltaMode === 1) dy *= 16;
+    else if (event.deltaMode === 2) dy *= current.el.clientHeight;
+    if (Math.abs(dy) < Math.abs(event.deltaX)) return;
+
+    const now = performance.now();
+    if (now - gesture.last > WHEEL_GESTURE_GAP_MS) {
+      gesture = { last: now, startTop: atTop(current.el), startBottom: atBottom(current.el), total: 0, used: false };
+    }
+    gesture.last = now;
+
+    if (now < lockedUntil || gesture.used) {
+      event.preventDefault();
+      return;
+    }
+    if (nestedScroller(event.target, dy)) return;
+
+    // Wheel over the fixed header or room index: scroll the open room.
+    if (!current.el.contains(event.target)) {
+      if (event.target.closest && event.target.closest('.music-panel')) return;
+      const before = current.el.scrollTop;
+      current.el.scrollTop += dy;
+      if (current.el.scrollTop !== before) {
+        event.preventDefault();
+        return;
+      }
+    }
+
+    const forward = dy > 0;
+    if (forward ? gesture.startBottom && atBottom(current.el) : gesture.startTop && atTop(current.el)) {
+      event.preventDefault();
+      gesture.total += Math.abs(dy);
+      if (gesture.total >= WHEEL_THRESHOLD) {
+        gesture.used = true;
+        step(forward ? 1 : -1);
+      }
+    }
+  }, { passive: false });
+
+  let touch = null;
+  window.addEventListener('touchstart', (event) => {
+    if (!current || event.touches.length !== 1) {
+      touch = null;
+      return;
+    }
+    touch = {
+      y: event.touches[0].clientY,
+      x: event.touches[0].clientX,
+      top: atTop(current.el),
+      bottom: atBottom(current.el),
+      target: event.target
+    };
+  }, { passive: true });
+
+  window.addEventListener('touchend', (event) => {
+    if (!touch || !current || performance.now() < lockedUntil) return;
+    const end = event.changedTouches[0];
+    const dy = touch.y - end.clientY;
+    const dx = touch.x - end.clientX;
+    const start = touch;
+    touch = null;
+    if (Math.abs(dy) < SWIPE_THRESHOLD || Math.abs(dy) < Math.abs(dx) * 1.4) return;
+    if (start.target.closest && start.target.closest('.music-panel, .nu-panel, .site-nav.is-open')) return;
+    if (dy > 0 && start.bottom && atBottom(current.el)) step(1);
+    else if (dy < 0 && start.top && atTop(current.el)) step(-1);
+  }, { passive: true });
+
+  document.addEventListener('keydown', (event) => {
+    if (!current || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+    const target = event.target;
+    if (target.closest && target.closest('input, textarea, select, [contenteditable], canvas, .music-panel')) return;
+    const down = event.key === 'PageDown' || event.key === 'ArrowDown' || (event.key === ' ' && !event.shiftKey);
+    const up = event.key === 'PageUp' || event.key === 'ArrowUp' || (event.key === ' ' && event.shiftKey);
+    if (!down && !up) return;
+    if (event.key === ' ' && target.closest && target.closest('button, a')) return;
+    if (performance.now() < lockedUntil) {
+      event.preventDefault();
+      return;
+    }
+    if (down && atBottom(current.el)) {
+      event.preventDefault();
+      step(1);
+    } else if (up && atTop(current.el)) {
+      event.preventDefault();
+      step(-1);
+    } else if (!current.el.contains(target)) {
+      // Focus is outside the room (e.g. on the header): scroll the room ourselves.
+      event.preventDefault();
+      const amount = event.key.startsWith('Page') || event.key === ' ' ? current.el.clientHeight * 0.85 : 80;
+      current.el.scrollBy({ top: down ? amount : -amount, behavior: reducedMotion ? 'auto' : 'smooth' });
+    }
+  });
+
+  // ── Start ─────────────────────────────────────────────────────────────
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  rooms.forEach((room) => {
+    room.el.inert = true;
+  });
+  root.classList.add('rooms-ready');
+  window.scrollTo(0, 0);
+  buildIndex();
+
+  const initial = resolveHash(location.hash);
+  const start = initial.room.skip ? rooms[0] : initial.room;
+  go(start, { instant: true, target: initial.room.skip ? null : initial.target, focus: false });
+  history.replaceState({ room: start.id }, '', location.hash ? location.hash : urlFor(start));
+}

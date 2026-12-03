@@ -5,7 +5,8 @@ import * as THREE from 'three';
 // scale) is set as targets by applyState() and eased in update().
 
 const SILVER = new THREE.Color(0xc7d0dc);
-const WHITE = new THREE.Color(0xf5f5f5);
+const SANDSTONE = new THREE.Color(0xd1c0a6);
+const WHITE = new THREE.Color(0xe4d6c1);
 
 const SIZE = { core: 0.2, project: 0.15, neuron: 0.12 };
 
@@ -74,7 +75,7 @@ export function createNetwork({ graph, layout }) {
       const angle = (i / 160) * Math.PI * 2;
       points.push(new THREE.Vector3(geometry.x, Math.cos(angle) * geometry.radius, Math.sin(angle) * geometry.radius));
     }
-    const material = new THREE.LineBasicMaterial({ color: SILVER, transparent: true, opacity: 0, depthWrite: false });
+    const material = new THREE.LineBasicMaterial({ color: SANDSTONE, transparent: true, opacity: 0, depthWrite: false });
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), material);
     group.add(line);
 
@@ -105,7 +106,7 @@ export function createNetwork({ graph, layout }) {
       curve = new THREE.LineCurve3(a, b);
     }
 
-    const material = new THREE.LineBasicMaterial({ color: SILVER.clone(), transparent: true, opacity: 0, depthWrite: false });
+    const material = new THREE.LineBasicMaterial({ color: SANDSTONE.clone(), transparent: true, opacity: 0, depthWrite: false });
     const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(span > 1 ? 48 : 1)), material);
     group.add(line);
 
@@ -225,7 +226,7 @@ export function createNetwork({ graph, layout }) {
       edge.opacity += (edge.target.opacity - edge.opacity) * k;
       edge.white += (edge.target.white - edge.white) * k;
       edge.material.opacity = edge.opacity * intro.edges;
-      edge.material.color.copy(SILVER).lerp(WHITE, edge.white);
+      edge.material.color.copy(SANDSTONE).lerp(WHITE, edge.white);
     });
 
     rings.forEach((ring) => {
