@@ -1,0 +1,183 @@
+// Page behaviour that isn't rooms, 3D or music: the mobile menu, the loader,
+// expandable experiences, the curved experience path, the constellation
+// lines between achievements, and the contact form.
+
+import { bus } from '../universe/bus.js';
+
+const root = document.documentElement;
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ── Loader: shown only until the universe is ready (or known unavailable) ──
+const loader = document.querySelector('.loader');
+function dismissLoader() {
+  if (!loader || loader.classList.contains('is-done')) return;
+  loader.classList.add('is-done');
+  setTimeout(() => loader.remove(), 700);
+}
+bus.on('universe:ready', () => setTimeout(dismissLoader, reducedMotion ? 0 : 250));
+bus.on('universe:unavailable', dismissLoader);
+setTimeout(dismissLoader, 3500); // never hold the content back for long
+if (root.classList.contains('webgl-ready') || root.classList.contains('no-webgl')) dismissLoader();
+
+// ── Menu (below the desktop breakpoint) ────────────────────────────────────
+const toggle = document.querySelector('.menu-toggle');
+const nav = document.getElementById('site-nav');
+if (toggle && nav) {
+  const label = toggle.querySelector('.menu-toggle-label');
+  const set = (open) => {
+    toggle.setAttribute('aria-expanded', String(open));
+    root.classList.toggle('menu-open', open);
+    if (label) label.textContent = open ? 'Close' : 'Menu';
+  };
+  toggle.addEventListener('click', () => {
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    set(open);
+    if (open) nav.querySelector('a')?.focus({ preventScroll: true });
+  });
+  nav.addEventListener('click', (event) => {
+    if (event.target.closest('a')) set(false);
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && root.classList.contains('menu-open')) {
+      set(false);
+      toggle.focus();
+    }
+  });
+  window.matchMedia('(min-width: 1201px)').addEventListener('change', (event) => {
+    if (event.matches) set(false);
+  });
+}
+
+// ── Experiences: expandable entries and the curved path through them ───────
+document.querySelectorAll('.xp-toggle').forEach((button) => {
+  const panel = document.getElementById(button.getAttribute('aria-controls'));
+  button.addEventListener('click', () => {
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    button.querySelector('span').textContent = open ? 'Less' : 'Details';
+    panel.hidden = !open;
+    button.closest('.xp-entry').classList.toggle('is-open', open);
+    requestAnimationFrame(drawAll);
+  });
+});
+
+function smoothPath(points) {
+  if (!points.length) return '';
+  let d = `M ${points[0].x} ${points[0].y}`;
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1];
+    const b = points[i];
+    const my = (a.y + b.y) / 2;
+    d += ` C ${a.x} ${my}, ${b.x} ${my}, ${b.x} ${b.y}`;
+  }
+  return d;
+}
+
+// Layout positions (offsets), so room transitions' transforms don't skew them.
+function nodeCentres(container, selector) {
+  return Array.from(container.querySelectorAll(selector))
+    .filter((node) => node.offsetParent !== null)
+    .map((node) => {
+      let x = node.offsetWidth / 2;
+      let y = node.offsetHeight / 2;
+      for (let n = node; n && n !== container; n = n.offsetParent) {
+        x += n.offsetLeft;
+        y += n.offsetTop;
+      }
+      return { x: Math.round(x), y: Math.round(y) };
+    });
+}
+
+function drawExperiences() {
+  const xp = document.querySelector('.xp');
+  if (!xp) return;
+  const svg = xp.querySelector('.xp-path');
+  const points = nodeCentres(xp, '.xp-node');
+  if (points.length < 2) return;
+  svg.setAttribute('width', xp.offsetWidth);
+  svg.setAttribute('height', xp.offsetHeight);
+  // Extend the orbit a little beyond the first and last stations.
+  const first = { x: points[0].x - 30, y: Math.max(0, points[0].y - 80) };
+  const last = points[points.length - 1];
+  const tail = { x: last.x - 40, y: last.y + 90 };
+  svg.querySelector('path').setAttribute('d', smoothPath([first, ...points, tail]));
+}
+
+function drawConstellation() {
+  const box = document.querySelector('.constellation');
+  if (!box) return;
+  const svg = box.querySelector('.constellation-lines');
+  const points = nodeCentres(box, '.star-node');
+  svg.setAttribute('width', box.offsetWidth);
+  svg.setAttribute('height', box.offsetHeight);
+  svg.innerHTML = '';
+  for (let i = 1; i < points.length; i++) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', points[i - 1].x);
+    line.setAttribute('y1', points[i - 1].y);
+    line.setAttribute('x2', points[i].x);
+    line.setAttribute('y2', points[i].y);
+    line.style.setProperty('--i', i);
+    svg.appendChild(line);
+  }
+}
+
+function drawAll() {
+  drawExperiences();
+  drawConstellation();
+}
+
+let drawPending = false;
+function scheduleDraw() {
+  if (drawPending) return;
+  drawPending = true;
+  requestAnimationFrame(() => {
+    drawPending = false;
+    drawAll();
+  });
+}
+window.addEventListener('resize', scheduleDraw);
+window.addEventListener('room:change', () => setTimeout(scheduleDraw, 50));
+window.addEventListener('load', scheduleDraw);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleDraw);
+if ('ResizeObserver' in window) {
+  const observer = new ResizeObserver(scheduleDraw);
+  document.querySelectorAll('.xp, .constellation').forEach((el) => observer.observe(el));
+}
+scheduleDraw();
+
+// ── Contact form ───────────────────────────────────────────────────────────
+const form = document.getElementById('contact-form');
+const status = document.getElementById('form-status');
+if (form && status) {
+  const submit = form.querySelector('button[type="submit"]');
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    status.textContent = '';
+    status.removeAttribute('data-state');
+    if (form.action.includes('your-form-id')) {
+      status.textContent = 'The form isn’t connected yet. Please email me directly in the meantime.';
+      status.dataset.state = 'error';
+      return;
+    }
+    submit.disabled = true;
+    submit.firstElementChild.textContent = 'Sending…';
+    try {
+      const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!response.ok) throw new Error('Form service returned HTTP ' + response.status);
+      form.reset();
+      status.textContent = 'Your message was sent. Thank you for reaching out.';
+      status.dataset.state = 'success';
+    } catch (error) {
+      console.error('Contact form submission failed:', error);
+      status.textContent = 'Your message could not be sent. Please try again or email me directly.';
+      status.dataset.state = 'error';
+    } finally {
+      submit.disabled = false;
+      submit.firstElementChild.textContent = 'Send a message';
+    }
+  });
+}
+
+const year = document.getElementById('year');
+if (year) year.textContent = String(new Date().getFullYear());

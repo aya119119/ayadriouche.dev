@@ -1,211 +1,144 @@
-// Toolkit content: the single source of truth for the neural-universe section.
-// Every technology and project here appears elsewhere on the portfolio
-// (the previous toolkit list, the experiences timeline or the project list).
-// Connections are either factual library/language relationships or links
-// backed by a project's own technology tags.
+// Toolkit content: the single source of truth for both the 3D orbit system
+// and the editorial grid.
+//
+// Every technology comes from the portfolio itself: the previous toolkit
+// list, the experiences timeline or a project's own stack. "uses" describes
+// only what the case studies say; where there is no project evidence yet the
+// text is left as a visible placeholder for Aya to fill in.
+// No proficiency levels, by design.
+//
+// projects: case-study slugs (#projects/<slug>). Body size in the 3D view
+// grows with the number of projects, so evidence is visible at a glance.
 
-export const layers = [
-  {
-    id: 'foundations',
-    number: '01',
-    name: 'Foundations',
-    role: 'Input layer',
-    summary: 'The instruments underneath the work: version control, the editor, testing, numerical computing and hardware.',
-    core: null,
-    nodes: ['git', 'vscode', 'pytest', 'matlab', 'arduino']
-  },
-  {
-    id: 'programming',
-    number: '02',
-    name: 'Programming',
-    role: 'Hidden layer',
-    summary: 'The languages ideas are written in, with Python at the centre of the AI work.',
-    core: 'python',
-    nodes: ['python', 'c', 'cpp', 'java', 'dart', 'sql', 'javascript']
-  },
-  {
-    id: 'intelligence',
-    number: '03',
-    name: 'Intelligence',
-    role: 'Hidden layer',
-    summary: 'Learning systems: classical machine learning, deep learning, embeddings and language models.',
-    core: 'pytorch',
-    nodes: ['pytorch', 'tensorflow', 'sklearn', 'cnn', 'word2vec', 'llms']
-  },
-  {
-    id: 'perception',
-    number: '04',
-    name: 'Perception',
-    role: 'Hidden layer',
-    summary: 'Models and libraries that let systems see and listen: computer vision and speech.',
-    core: 'opencv',
-    nodes: ['opencv', 'mediapipe', 'mlkit', 'whisper', 'speechbrain']
-  },
-  {
-    id: 'engineering',
-    number: '05',
-    name: 'Engineering',
-    role: 'Hidden layer',
-    summary: 'Frameworks and libraries that turn models into usable systems: APIs, apps, interfaces and analysis.',
-    core: 'flask',
-    nodes: ['flask', 'flutter', 'streamlit', 'javafx', 'web', 'scipy', 'folium']
-  },
-  {
-    id: 'applications',
-    number: '06',
-    name: 'Applications',
-    role: 'Output layer',
-    summary: 'Where the layers before become real work: internships, hackathons, research and products in progress.',
-    core: null,
-    nodes: ['tigr', 'nood', 'brainconnect', 'pinkops', 'astrea', 'shifai', 'mosquito', 'moodscope']
-  }
-];
-
-export const nodes = {
-  // 01 · Foundations
-  git: { name: 'Git & GitHub', description: 'Version control and collaboration: where projects are tracked, shared and published.' },
-  vscode: { name: 'VS Code', description: 'The everyday editor for writing, running and debugging code.' },
-  pytest: { name: 'Pytest', description: 'Python’s testing framework, for checking that code behaves as intended.' },
-  matlab: { name: 'MATLAB', description: 'Numerical computing and matrix-based experimentation.' },
-  arduino: { name: 'Arduino', description: 'Microcontroller prototyping, programmed in C/C++, where code meets physical hardware.' },
-
-  // 02 · Programming
-  python: { name: 'Python', description: 'The language the rest of the AI stack is reached through: the learning frameworks, vision tools and web frameworks in this network all live in its ecosystem.' },
-  c: { name: 'C', description: 'Low-level programming, close to memory and hardware.' },
-  cpp: { name: 'C++', description: 'Performance-oriented programming, and the language behind Arduino sketches.' },
-  java: { name: 'Java', description: 'Object-oriented programming, and the base for JavaFX desktop interfaces.' },
-  dart: { name: 'Dart', description: 'The language behind Flutter, for cross-platform mobile apps.' },
-  sql: { name: 'SQL', description: 'Querying and structuring relational data.' },
-  javascript: { name: 'JavaScript', description: 'The language of the web, for interactive behaviour in the browser.' },
-
-  // 03 · Intelligence
-  pytorch: { name: 'PyTorch', description: 'Deep learning framework for building and training neural networks. Whisper and SpeechBrain are both built on it.' },
-  tensorflow: { name: 'TensorFlow', description: 'Deep learning framework for building, training and deploying neural networks.' },
-  sklearn: { name: 'Scikit-learn', description: 'Classical machine learning in Python: classification, regression and clustering.' },
-  cnn: { name: 'CNN', description: 'Convolutional neural networks, the architecture behind modern image classification.' },
-  word2vec: { name: 'Word2Vec', description: 'Word embeddings that turn text into vectors, used for extractive summarization at Tig’R.' },
-  llms: { name: 'LLMs', description: 'Large language models, and the systems that can be built around them.' },
-
-  // 04 · Perception
-  opencv: { name: 'OpenCV', description: 'Image processing and computer-vision building blocks.' },
-  mediapipe: { name: 'MediaPipe', description: 'Perception pipelines for pose, face and hand tracking, part of NOOD’s body-language analysis.' },
-  mlkit: { name: 'Google ML Kit', description: 'Google’s on-device machine learning APIs for mobile apps, used in ShifAI.' },
-  whisper: { name: 'Whisper', description: 'A speech-recognition model, part of NOOD’s voice analysis.' },
-  speechbrain: { name: 'SpeechBrain', description: 'An open-source speech toolkit built on PyTorch, part of NOOD’s voice analysis.' },
-
-  // 05 · Engineering
-  flask: { name: 'Flask', description: 'A lightweight Python web framework: the REST API behind the Tig’R summarization pipeline.' },
-  flutter: { name: 'Flutter', description: 'Cross-platform UI toolkit in Dart, the base of the ShifAI mobile app concept.' },
-  streamlit: { name: 'Streamlit', description: 'A Python framework for turning data and model scripts into interactive apps.' },
-  javafx: { name: 'JavaFX', description: 'A Java toolkit for desktop interfaces.' },
-  web: { name: 'HTML & CSS', description: 'Structure and style for the web, including this portfolio.' },
-  scipy: { name: 'SciPy', description: 'Scientific computing in Python, used for signal analysis in PINKOPS.' },
-  folium: { name: 'Folium', description: 'Interactive maps from Python, used for PINKOPS’s geospatial signal mapping.' },
-
-  // 06 · Applications
-  tigr: {
-    kind: 'project',
-    name: 'AI Document Summarizer',
-    meta: 'AI Development Intern · Tig’R · 2026',
-    description: 'Extractive summaries of PDF, DOCX and TXT files: sentences are embedded with document-specific Word2Vec vectors, clustered with K-Means, and the most representative sentences form the summary.',
-    builtWith: ['Flask', 'NLTK', 'Word2Vec', 'K-Means'],
-    href: '#project-summarizer'
-  },
-  nood: {
-    kind: 'project',
-    name: 'NOOD',
-    meta: 'AI Presentation Coach · STARTECH Incubator · 2026',
-    description: 'Analyses presentation videos for body language, speech delivery and tone–content alignment, and returns a score, a grade and coaching feedback.',
-    builtWith: ['MediaPipe', 'Whisper', 'wav2vec2', 'LLM tone analysis'],
-    href: '#project-nood'
-  },
-  brainconnect: {
-    kind: 'project',
-    name: 'BrainConnect',
-    meta: '3rd place · AMD Developer Hackathon Act II',
-    description: 'Extracts structured clinical information from medical PDF documents with vision-language models, returned as JSON.',
-    builtWith: ['Fireworks AI', 'FastAPI', 'PyMuPDF', 'React'],
-    href: '#project-brainconnect'
-  },
-  pinkops: {
-    kind: 'project',
-    name: 'PINKOPS',
-    meta: 'Wireless security · UEMF · Nov 2025',
-    description: 'A collaborative project that identifies suspicious wireless access points and maps potential threats with trilateration.',
-    builtWith: ['Airodump-ng', 'Folium', 'SciPy'],
-    href: '#project-pinkops'
-  },
-  astrea: {
-    kind: 'project',
-    name: 'Astrea',
-    meta: 'Space · ActInSpace 2026',
-    description: 'A satellite AI cyberdefense telemetry concept, developed by a team of three during a 48-hour sprint.',
-    builtWith: ['Satellite defense', 'PyTorch', 'Telemetry AI'],
-    href: '#community'
-  },
-  shifai: {
-    kind: 'project',
-    name: 'ShifAI',
-    meta: 'Mobile health · insulin resistance',
-    description: 'A multilingual health-awareness app estimating insulin-resistance and prediabetes risk indicators with logistic regression and a small neural network.',
-    builtWith: ['Flutter', 'Google ML Kit', 'Supabase'],
-    href: '#project-shifai'
-  },
-  mosquito: {
-    kind: 'project',
-    name: 'MosquitoVision AI',
-    meta: 'Computer vision · public-health surveillance',
-    description: 'Detects, segments and identifies mosquitoes from photographs, and maps environmental suitability to show where more surveillance could be informative.',
-    builtWith: ['YOLOv8n', 'U-Net', 'ConvNeXt-Tiny', 'Random Forest'],
-    href: '#project-mosquitovision'
-  },
-  moodscope: {
-    kind: 'project',
-    name: 'MoodScope',
-    meta: 'Machine learning research · music',
-    description: 'Sorts a listener’s liked songs into four moods with a custom K-Means and a NumPy neural network, with scikit-learn PCA and scaling.',
-    builtWith: ['NumPy', 'Scikit-learn', 'Streamlit'],
-    href: '#project-moodscope'
-  }
+export const PROJECT_NAMES = {
+  mosquitovision: 'MosquitoVision AI',
+  moodscope: 'MoodScope',
+  pinkops: 'PINKOPS',
+  brainconnect: 'BrainConnect',
+  nood: 'NOOD',
+  shifai: 'ShifAI',
+  summarizer: 'AI Document Summarizer'
 };
 
-// Undirected relationships; the graph orders each one from the earlier layer to the later one.
-export const connections = [
-  // Tooling → languages (factual)
-  ['arduino', 'cpp'],
-  ['pytest', 'python'],
+const ALL = ['mosquitovision', 'moodscope', 'pinkops', 'brainconnect', 'nood', 'shifai', 'summarizer'];
+const TODO = (what) => `[To add: ${what}]`;
 
-  // Languages → libraries and frameworks (factual)
-  ['python', 'pytorch'],
-  ['python', 'tensorflow'],
-  ['python', 'sklearn'],
-  ['python', 'opencv'],
-  ['python', 'flask'],
-  ['python', 'streamlit'],
-  ['python', 'scipy'],
-  ['dart', 'flutter'],
-  ['java', 'javafx'],
-  ['javascript', 'web'],
-
-  // Frameworks → models built on them (factual)
-  ['pytorch', 'whisper'],
-  ['pytorch', 'speechbrain'],
-
-  // Technologies → projects (from each project's own tags)
-  ['python', 'brainconnect'],
-  ['pytorch', 'astrea'],
-  ['cnn', 'mosquito'],
-  ['cnn', 'opencv'],
-  ['word2vec', 'tigr'],
-  ['flask', 'tigr'],
-  ['whisper', 'nood'],
-  ['speechbrain', 'nood'],
-  ['mediapipe', 'nood'],
-  ['flutter', 'shifai'],
-  ['mlkit', 'shifai'],
-  ['sklearn', 'tigr'],
-  ['sklearn', 'moodscope'],
-  ['streamlit', 'moodscope'],
-  ['scipy', 'pinkops'],
-  ['folium', 'pinkops']
+export const categories = [
+  {
+    id: 'languages',
+    number: '01',
+    name: 'Programming Languages',
+    short: 'Languages',
+    summary: 'The languages ideas are written in, with Python at the centre of the AI work.',
+    orbit: 'The innermost orbit: everything else is reached through these.',
+    techs: [
+      { id: 'python', name: 'Python', what: 'A general-purpose language and the centre of the machine-learning ecosystem.', uses: 'Used across every project here: model training, FastAPI and Flask backends, data analysis, and the PINKOPS analysis with SciPy.', projects: ALL },
+      { id: 'typescript', name: 'TypeScript', what: 'JavaScript with static types, for larger web applications.', uses: 'The MosquitoVision AI frontend, built with Next.js 15 and React 19.', projects: ['mosquitovision'] },
+      { id: 'javascript', name: 'JavaScript', what: 'The language of the web, for interactive behaviour in the browser.', uses: 'The AI Document Summarizer’s HTML, CSS and JavaScript frontend.', projects: ['summarizer'] },
+      { id: 'dart', name: 'Dart', what: 'The language behind Flutter, for cross-platform mobile apps.', uses: 'ShifAI, built with Flutter.', projects: ['shifai'] },
+      { id: 'sql', name: 'SQL', what: 'The language for querying and structuring relational data.', uses: TODO('where you used SQL'), projects: [] },
+      { id: 'c', name: 'C', what: 'Low-level programming, close to memory and hardware.', uses: TODO('where you used C'), projects: [] },
+      { id: 'cpp', name: 'C++', what: 'Performance-oriented programming, and the language behind Arduino sketches.', uses: TODO('where you used C++'), projects: [] },
+      { id: 'java', name: 'Java', what: 'Object-oriented programming, and the base for JavaFX desktop interfaces.', uses: TODO('where you used Java'), projects: [] }
+    ]
+  },
+  {
+    id: 'ml',
+    number: '02',
+    name: 'AI & Machine Learning',
+    short: 'AI & ML',
+    summary: 'Classical learning, clustering, embeddings and language models.',
+    orbit: 'A slightly elliptical orbit around the languages.',
+    techs: [
+      { id: 'sklearn', name: 'Scikit-learn', what: 'Classical machine learning in Python: preprocessing, clustering, classification.', uses: 'PCA and StandardScaler in MoodScope; K-Means sentence clustering in the AI Document Summarizer.', projects: ['moodscope', 'summarizer'] },
+      { id: 'kmeans', name: 'K-Means', what: 'A clustering algorithm that groups points around a set of centres.', uses: 'Written from scratch in NumPy for MoodScope’s mood clusters; used through scikit-learn in the Summarizer, where the most representative sentence of each cluster joins the summary.', projects: ['moodscope', 'summarizer'] },
+      { id: 'pca', name: 'PCA', what: 'Principal component analysis: projecting data onto the directions of greatest variance.', uses: 'MoodScope’s feature pipeline and mood visualisations.', projects: ['moodscope'] },
+      { id: 'mlp', name: 'Neural networks (MLP)', what: 'Fully connected networks that learn non-linear decision boundaries.', uses: 'A custom NumPy MLP (8 → 16 → 8 → 4) classifying moods in MoodScope; a small neural network for risk estimation in ShifAI.', projects: ['moodscope', 'shifai'] },
+      { id: 'logreg', name: 'Logistic regression', what: 'A linear model for probabilities of a binary outcome.', uses: 'One of ShifAI’s risk models, trained in Python.', projects: ['shifai'] },
+      { id: 'randomforest', name: 'Random Forest', what: 'An ensemble of decision trees, robust on tabular data.', uses: 'MosquitoVision AI’s environmental suitability model, built on GBIF records and NASA POWER data.', projects: ['mosquitovision'] },
+      { id: 'word2vec', name: 'Word2Vec', what: 'Word embeddings that turn text into vectors.', uses: 'Document-specific embeddings (Gensim) in the AI Document Summarizer.', projects: ['summarizer'] },
+      { id: 'nltk', name: 'NLTK', what: 'A Python toolkit for natural-language processing.', uses: 'Sentence tokenisation and Porter stemming in the AI Document Summarizer.', projects: ['summarizer'] },
+      { id: 'llms', name: 'LLMs', what: 'Large language models, and the systems built around them.', uses: 'LLM-based tone analysis in NOOD: whether the delivery matches what is being said.', projects: ['nood'] }
+    ]
+  },
+  {
+    id: 'dl',
+    number: '03',
+    name: 'Deep Learning, Computer Vision & Speech',
+    short: 'Deep learning',
+    summary: 'Models that see and listen, and the frameworks they run on.',
+    orbit: 'Bodies gather in three clusters: frameworks, vision and speech.',
+    clusters: [
+      ['pytorch', 'tensorflow'],
+      ['cnn', 'yolo', 'unet', 'convnext', 'gradcam', 'vlm', 'opencv', 'mlkit', 'mediapipe'],
+      ['whisper', 'wav2vec2', 'speechbrain', 'librosa']
+    ],
+    techs: [
+      { id: 'pytorch', name: 'PyTorch', what: 'A deep-learning framework for building and training neural networks.', uses: 'Part of the Astrea concept at ActInSpace 2026.', projects: [], links: [{ label: 'Astrea · ActInSpace 2026', href: '#community' }] },
+      { id: 'tensorflow', name: 'TensorFlow Lite', what: 'TensorFlow’s runtime for running trained models efficiently.', uses: 'NOOD’s emotion model.', projects: ['nood'] },
+      { id: 'cnn', name: 'CNNs', what: 'Convolutional neural networks, the architecture behind most image models.', uses: 'MosquitoVision AI’s detection, segmentation and classification stages are all convolutional networks.', projects: ['mosquitovision'] },
+      { id: 'yolo', name: 'YOLOv8n', what: 'A fast single-stage object detector.', uses: 'Finds mosquitoes in photographs in MosquitoVision AI (97.4% recall on the specified held-out set).', projects: ['mosquitovision'] },
+      { id: 'unet', name: 'U-Net', what: 'An encoder–decoder network for pixel-level segmentation.', uses: 'Segments the mosquito in MosquitoVision AI.', projects: ['mosquitovision'] },
+      { id: 'convnext', name: 'ConvNeXt-Tiny', what: 'A modern convolutional image classifier.', uses: 'Classifier V2: genus identification in MosquitoVision AI.', projects: ['mosquitovision'] },
+      { id: 'gradcam', name: 'Grad-CAM', what: 'A method that shows which image regions drove a CNN’s decision.', uses: 'Explains every MosquitoVision AI classification.', projects: ['mosquitovision'] },
+      { id: 'vlm', name: 'Vision-language models', what: 'Models that read images and text together.', uses: 'Extract structured clinical information from medical PDFs in BrainConnect, through Fireworks AI.', projects: ['brainconnect'] },
+      { id: 'opencv', name: 'OpenCV', what: 'Image processing and computer-vision building blocks.', uses: TODO('where you used OpenCV'), projects: [] },
+      { id: 'mlkit', name: 'Google ML Kit', what: 'Google’s on-device machine-learning APIs for mobile apps.', uses: 'Lab-report text recognition in ShifAI.', projects: ['shifai'] },
+      { id: 'mediapipe', name: 'MediaPipe', what: 'Perception pipelines for pose, face and hand tracking.', uses: 'Body-language analysis in NOOD.', projects: ['nood'] },
+      { id: 'whisper', name: 'Whisper', what: 'A speech-recognition model.', uses: 'Transcribes the speaker in NOOD.', projects: ['nood'] },
+      { id: 'wav2vec2', name: 'wav2vec2', what: 'A self-supervised speech model, fine-tuned for tasks such as emotion recognition.', uses: 'Emotion recognition from the voice in NOOD.', projects: ['nood'] },
+      { id: 'speechbrain', name: 'SpeechBrain', what: 'An open-source speech toolkit built on PyTorch.', uses: 'Named in NOOD’s vocal analysis work.', projects: ['nood'] },
+      { id: 'librosa', name: 'librosa · pYIN', what: 'Audio analysis in Python; pYIN estimates pitch.', uses: 'Prosody analysis of speech delivery in NOOD.', projects: ['nood'] }
+    ]
+  },
+  {
+    id: 'frameworks',
+    number: '04',
+    name: 'Frameworks & Development',
+    short: 'Frameworks',
+    summary: 'What turns models into usable systems: APIs, web and mobile apps.',
+    orbit: 'A wide, steeply inclined orbit.',
+    techs: [
+      { id: 'fastapi', name: 'FastAPI', what: 'A Python framework for typed web APIs.', uses: 'The backends of MosquitoVision AI, BrainConnect and NOOD.', projects: ['mosquitovision', 'brainconnect', 'nood'] },
+      { id: 'flask', name: 'Flask', what: 'A lightweight Python web framework.', uses: 'The AI Document Summarizer’s backend, with login, history and settings.', projects: ['summarizer'] },
+      { id: 'nextjs', name: 'Next.js', what: 'A React framework for web applications.', uses: 'MosquitoVision AI’s frontend (Next.js 15).', projects: ['mosquitovision'] },
+      { id: 'react', name: 'React', what: 'A library for component-based interfaces.', uses: 'The MosquitoVision AI (React 19) and BrainConnect interfaces.', projects: ['mosquitovision', 'brainconnect'] },
+      { id: 'vite', name: 'Vite', what: 'A fast build tool for web frontends.', uses: 'BrainConnect’s React frontend.', projects: ['brainconnect'] },
+      { id: 'tailwind', name: 'Tailwind CSS', what: 'Utility-first CSS.', uses: 'Styling for MosquitoVision AI.', projects: ['mosquitovision'] },
+      { id: 'flutter', name: 'Flutter', what: 'A cross-platform UI toolkit in Dart.', uses: 'The ShifAI app, in English, French and Arabic.', projects: ['shifai'] },
+      { id: 'streamlit', name: 'Streamlit', what: 'A Python framework for data apps.', uses: 'MoodScope’s research application.', projects: ['moodscope'] },
+      { id: 'supabase', name: 'Supabase', what: 'Hosted Postgres with authentication.', uses: 'Accounts and cloud synchronisation in ShifAI.', projects: ['shifai'] },
+      { id: 'web', name: 'HTML & CSS', what: 'Structure and style for the web.', uses: 'The AI Document Summarizer’s responsive frontend, and this portfolio.', projects: ['summarizer'] },
+      { id: 'deploy', name: 'Vercel · Hugging Face Spaces', what: 'Hosting for web frontends and ML demos.', uses: 'MosquitoVision AI’s deployment.', projects: ['mosquitovision'] },
+      { id: 'javafx', name: 'JavaFX', what: 'A Java toolkit for desktop interfaces.', uses: TODO('where you used JavaFX'), projects: [] },
+      { id: 'arduino', name: 'Arduino', what: 'Microcontroller prototyping, where code meets hardware.', uses: TODO('where you used Arduino'), projects: [] }
+    ]
+  },
+  {
+    id: 'data',
+    number: '05',
+    name: 'Data Science & Tools',
+    short: 'Data & tools',
+    summary: 'Numerical computing, data sources, visualisation and the everyday instruments.',
+    orbit: 'A loose outer belt.',
+    techs: [
+      { id: 'numpy', name: 'NumPy', what: 'Numerical arrays and linear algebra in Python.', uses: 'MoodScope’s K-Means and MLP are written in NumPy; also used in the Summarizer.', projects: ['moodscope', 'summarizer'] },
+      { id: 'scipy', name: 'SciPy', what: 'Scientific computing in Python.', uses: 'Part of the PINKOPS analysis.', projects: ['pinkops'] },
+      { id: 'plotly', name: 'Plotly', what: 'Interactive charts.', uses: 'MoodScope’s visualisations.', projects: ['moodscope'] },
+      { id: 'folium', name: 'Folium', what: 'Interactive maps from Python.', uses: 'The PINKOPS threat map.', projects: ['pinkops'] },
+      { id: 'pymupdf', name: 'PyMuPDF', what: 'Fast PDF reading and rendering.', uses: 'PDF processing in BrainConnect and the AI Document Summarizer.', projects: ['brainconnect', 'summarizer'] },
+      { id: 'sqlite', name: 'SQLite', what: 'An embedded SQL database.', uses: 'Storage in MosquitoVision AI and ShifAI.', projects: ['mosquitovision', 'shifai'] },
+      { id: 'musicapis', name: 'Spotify & Last.fm APIs', what: 'Music data through Spotipy and pylast.', uses: 'MoodScope’s liked songs (read-only OAuth) and mood tags.', projects: ['moodscope'] },
+      { id: 'geodata', name: 'GBIF · NASA POWER', what: 'Biodiversity occurrence records and climate data.', uses: 'MosquitoVision AI’s environmental suitability model.', projects: ['mosquitovision'] },
+      { id: 'airodump', name: 'Airodump-ng', what: '802.11 wireless capture.', uses: 'Wireless monitoring in PINKOPS.', projects: ['pinkops'] },
+      { id: 'kali', name: 'Kali Linux', what: 'A Linux distribution for security testing.', uses: 'The PINKOPS environment.', projects: ['pinkops'] },
+      { id: 'git', name: 'Git & GitHub', what: 'Version control and collaboration.', uses: 'Every project with a public repository.', projects: ['mosquitovision', 'moodscope', 'brainconnect', 'nood', 'shifai', 'summarizer'] },
+      { id: 'pytest', name: 'Pytest', what: 'Python’s testing framework.', uses: TODO('where you used Pytest'), projects: [] },
+      { id: 'matlab', name: 'MATLAB', what: 'Numerical computing and matrix-based experimentation.', uses: TODO('where you used MATLAB'), projects: [] },
+      { id: 'vscode', name: 'VS Code', what: 'The everyday editor.', uses: TODO('anything worth saying about your setup'), projects: [] }
+    ]
+  }
 ];
+
+export const techById = new Map();
+categories.forEach((cat) => cat.techs.forEach((tech) => techById.set(tech.id, Object.assign(tech, { category: cat.id }))));

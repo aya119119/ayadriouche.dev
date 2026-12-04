@@ -18,7 +18,7 @@ const LABELS = {
   experiences: 'Experiences',
   projects: 'Projects',
   toolkit: 'Toolkit',
-  community: 'Achievements',
+  community: 'Achievements & community',
   universe: 'My universe',
   contact: 'Contact'
 };
@@ -366,7 +366,7 @@ function init(mainEl) {
     const start = touch;
     touch = null;
     if (Math.abs(dy) < SWIPE_THRESHOLD || Math.abs(dy) < Math.abs(dx) * 1.4) return;
-    if (start.target.closest && start.target.closest('.music-panel, .nu-panel, .site-nav.is-open')) return;
+    if (start.target.closest && start.target.closest('.music-panel, .tk-detail, .tk-viewport, .menu-open .site-nav')) return;
     if (dy > 0 && start.bottom && atBottom(current.el)) step(1);
     else if (dy < 0 && start.top && atTop(current.el)) step(-1);
   }, { passive: true });

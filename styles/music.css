@@ -1,0 +1,556 @@
+/* ── The music moon ───────────────────────────────────────────────────────
+   One disc, 240px in layout, scaled onto whichever slot it occupies (the
+   header button or the My Universe disc). music/moon.js moves it; the chrome
+   orbit ring around it is drawn in WebGL (universe/hud.js). */
+
+.music-moon {
+  position: fixed;
+  z-index: 55;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 240px;
+  pointer-events: none;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.music-moon-body {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 50%;
+  background: #111317;
+  box-shadow:
+    0 0 0 6px rgba(237, 238, 240, 0.85),
+    0 0 0 9px rgba(0, 0, 0, 0.9),
+    0 16px 50px rgba(0, 0, 0, 0.7);
+}
+
+/* A chrome rim drawn over the art. */
+.music-moon-body::after {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 15%, rgba(0, 0, 0, 0.75) 16%, rgba(0, 0, 0, 0.75) 17.5%, transparent 18.5%),
+    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.3), transparent 42%);
+  box-shadow: inset 0 0 0 10px rgba(201, 204, 210, 0.35), inset -18px -24px 40px rgba(0, 0, 0, 0.55);
+  content: "";
+}
+
+.music-moon-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: moon-spin 14s linear infinite;
+  animation-play-state: paused;
+}
+
+.music-moon.is-playing .music-moon-art {
+  animation-play-state: running;
+}
+
+@keyframes moon-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Play / pause glyph, only when the moon is large. */
+.music-moon-glyph {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.music-moon.is-large .music-moon-glyph {
+  opacity: 1;
+}
+
+.music-moon-glyph::before,
+.music-moon-glyph::after {
+  position: absolute;
+  top: 14px;
+  height: 16px;
+  content: "";
+}
+
+.music-moon-glyph::before {
+  left: 17px;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-left: 13px solid var(--paper);
+}
+
+.music-moon.is-playing .music-moon-glyph::before,
+.music-moon.is-playing .music-moon-glyph::after {
+  top: 14px;
+  width: 4px;
+  border: 0;
+  background: var(--paper);
+}
+
+.music-moon.is-playing .music-moon-glyph::before {
+  left: 16px;
+}
+
+.music-moon.is-playing .music-moon-glyph::after {
+  left: 24px;
+}
+
+.no-js .music-moon,
+.menu-open .music-moon {
+  opacity: 0;
+}
+
+/* ── Header slot and compact panel ─────────────────────────────────────── */
+
+.music-mini {
+  position: relative;
+}
+
+.music-slot {
+  display: block;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.music-slot:focus-visible {
+  outline-offset: 7px;
+}
+
+.music-panel {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 1.1rem);
+  left: -0.6rem;
+  width: min(320px, calc(100vw - 2rem));
+  padding: 1.1rem 1.2rem 1rem;
+  border: 1px solid var(--line-strong);
+  background: rgba(8, 9, 11, 0.96);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 240ms ease, transform 300ms var(--ease-out);
+}
+
+.music-mini.is-open .music-panel {
+  opacity: 1;
+  transform: none;
+}
+
+.music-close {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--secondary);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.music-close:hover,
+.music-close:focus-visible {
+  color: var(--paper);
+}
+
+.music-eyebrow {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.music-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+}
+
+.music-artist {
+  margin: 0.15rem 0 0.9rem;
+  color: var(--secondary);
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  font-style: italic;
+}
+
+.music-controls,
+.mu-controls {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.music-btn {
+  display: inline-grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: transparent;
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.music-btn:hover,
+.music-btn:focus-visible {
+  border-color: var(--paper);
+  background: rgba(237, 238, 240, 0.06);
+}
+
+.music-btn--play {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #e6e8ec 44%, #a3a8b0 50%, #d9dce1 58%, #f7f8f9 100%);
+  color: #08090b;
+}
+
+.music-btn--play:hover,
+.music-btn--play:focus-visible {
+  border-color: transparent;
+  background: linear-gradient(180deg, #ffffff 0%, #f0f1f3 44%, #bcc0c6 50%, #e5e7ea 58%, #ffffff 100%);
+}
+
+.music-glyph {
+  position: relative;
+  width: 14px;
+  height: 16px;
+}
+
+.music-glyph::before,
+.music-glyph::after {
+  position: absolute;
+  top: 0;
+  content: "";
+}
+
+.music-glyph::before {
+  left: 2px;
+  border-top: 8px solid transparent;
+  border-bottom: 8px solid transparent;
+  border-left: 13px solid currentColor;
+}
+
+[aria-pressed="true"] > .music-glyph::before,
+[aria-pressed="true"] > .music-glyph::after {
+  width: 4px;
+  height: 16px;
+  border: 0;
+  background: currentColor;
+}
+
+[aria-pressed="true"] > .music-glyph::before {
+  left: 1px;
+}
+
+[aria-pressed="true"] > .music-glyph::after {
+  left: 9px;
+}
+
+.music-loading .music-btn--play {
+  cursor: progress;
+}
+
+.music-foot {
+  display: flex;
+  gap: 1rem;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.music-foot a {
+  color: var(--secondary);
+}
+
+.music-foot a:hover,
+.music-foot a:focus-visible {
+  color: var(--paper);
+}
+
+/* ── My Universe player ────────────────────────────────────────────────── */
+
+.mu-player {
+  display: grid;
+  grid-template-columns: minmax(200px, 300px) minmax(0, 1fr);
+  gap: clamp(2rem, 6vw, 6rem);
+  align-items: center;
+}
+
+.mu-disc-wrap {
+  display: grid;
+  place-items: center;
+  /* Room for the chrome orbit ring drawn around the moon. */
+  padding: clamp(2.4rem, 5vw, 3.6rem);
+}
+
+.mu-disc {
+  display: block;
+  width: clamp(170px, 20vw, 240px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mu-disc:focus-visible {
+  outline-offset: 14px;
+}
+
+.mu-title {
+  margin: 0.4rem 0 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 1;
+}
+
+.mu-artist {
+  margin: 0.4rem 0 1.4rem;
+  color: var(--secondary);
+  font-family: var(--serif);
+  font-size: clamp(1.3rem, 2vw, 1.7rem);
+  font-style: italic;
+}
+
+.mu-progress-row {
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) 3rem;
+  gap: 0.8rem;
+  align-items: center;
+  max-width: 34rem;
+  margin: 1.4rem 0 0.4rem;
+}
+
+.mu-time {
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.mu-time:last-child {
+  text-align: right;
+}
+
+.mu-progress {
+  --value: 0;
+  width: 100%;
+  height: 1.6rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.mu-progress:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.mu-progress::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(90deg, var(--paper) calc(var(--value) * 100%), var(--line-strong) calc(var(--value) * 100%));
+}
+
+.mu-progress::-moz-range-track {
+  height: 2px;
+  background: var(--line-strong);
+}
+
+.mu-progress::-moz-range-progress {
+  height: 2px;
+  background: var(--paper);
+}
+
+.mu-progress::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #a3a8b0);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.mu-progress::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: #edeef0;
+}
+
+.mu-status {
+  min-height: 1.4em;
+  margin: 0 0 0.6rem;
+  color: var(--secondary);
+  font-size: 0.9rem;
+}
+
+.mu-playlist {
+  max-width: 34rem;
+  padding: 0;
+  margin: 0 0 1.2rem;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.mu-track {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1.8rem 44px minmax(0, 1fr) 1.2rem;
+  gap: 0.9rem;
+  align-items: center;
+  padding: 0.6rem 0.4rem 0.6rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 200ms ease;
+}
+
+.mu-track:hover,
+.mu-track:focus-visible {
+  background: rgba(237, 238, 240, 0.04);
+}
+
+.mu-track img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.mu-track-num {
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.8rem;
+}
+
+.mu-track-text {
+  display: grid;
+  min-width: 0;
+}
+
+.mu-track-title {
+  overflow: hidden;
+  font-family: var(--display);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mu-track-artist {
+  overflow: hidden;
+  color: var(--secondary);
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mu-track[aria-current="true"] .mu-track-title {
+  color: var(--paper);
+}
+
+.mu-track[aria-current="true"] .mu-track-num {
+  color: var(--paper);
+}
+
+/* A small equaliser while the current track plays. */
+.mu-track-state {
+  height: 12px;
+  background:
+    linear-gradient(var(--paper), var(--paper)) 0 100% / 3px 40% no-repeat,
+    linear-gradient(var(--paper), var(--paper)) 50% 100% / 3px 80% no-repeat,
+    linear-gradient(var(--paper), var(--paper)) 100% 100% / 3px 55% no-repeat;
+  opacity: 0;
+}
+
+.mu-track.is-playing .mu-track-state {
+  opacity: 1;
+}
+
+.mu-embed {
+  max-width: 34rem;
+}
+
+.mu-player:not(.has-embed) .mu-embed {
+  height: 0;
+  overflow: hidden;
+}
+
+.mu-embed iframe {
+  display: block;
+  border-radius: 12px;
+}
+
+.mu-note {
+  max-width: 34rem;
+  margin: 0.8rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.mu-note a {
+  color: var(--secondary);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.mu-note a:hover,
+.mu-note a:focus-visible {
+  color: var(--paper);
+}
+
+@media (max-width: 760px) {
+  .mu-player {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .mu-disc-wrap {
+    padding: 2.6rem 0;
+  }
+
+  .mu-disc {
+    width: min(56vw, 220px);
+  }
+}
