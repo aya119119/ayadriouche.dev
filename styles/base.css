@@ -544,6 +544,12 @@ h2 em,
   background: #000;
   justify-items: center;
   transition: opacity 600ms ease, visibility 0s linear 600ms;
+  /* Safety net: even if no script dismisses it, the loader leaves after 4s. */
+  animation: loader-out 600ms ease 4s forwards;
+}
+
+@keyframes loader-out {
+  to { opacity: 0; visibility: hidden; }
 }
 
 .loader.is-done {
@@ -591,6 +597,10 @@ h2 em,
 
   .loader-line::after {
     animation: none;
+  }
+
+  .js .loader {
+    animation: loader-out 1ms linear 4s forwards !important;
   }
 
   *,

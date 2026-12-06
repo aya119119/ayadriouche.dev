@@ -810,7 +810,9 @@
   list-style: none;
 }
 
-/* Alternate entries drop by half a step, like stars rather than a table. */
+/* Alternate entries drop by half a step, like stars rather than a table.
+   Nodes sit on the inner edge of each column, so the constellation lines
+   run through the gutter between the columns and never across text. */
 .star:nth-child(even) {
   margin-top: clamp(3rem, 9vh, 7rem);
 }
@@ -821,6 +823,14 @@
   grid-template-columns: 1.2rem minmax(0, 1fr);
   gap: 1rem;
   align-content: start;
+}
+
+.star:nth-child(odd) {
+  grid-template-columns: minmax(0, 1fr) 1.2rem;
+}
+
+.star:nth-child(odd) .star-node {
+  order: 2;
 }
 
 .star-node {
@@ -978,6 +988,14 @@
 
   .star:nth-child(even) {
     margin-top: 0;
+  }
+
+  .star:nth-child(odd) {
+    grid-template-columns: 1.2rem minmax(0, 1fr);
+  }
+
+  .star:nth-child(odd) .star-node {
+    order: 0;
   }
 }
 

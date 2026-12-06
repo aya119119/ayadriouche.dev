@@ -38,14 +38,14 @@ const LANDSCAPE = {
   // A quarter planet rising from the bottom-right corner.
   universe: { pos: [-30, 10, 60], target: [0, 0, 0], sx: 0.5, sy: 0.46, fov: 32 },
   // The planet becomes a horizon below the contact details.
-  contact: { pos: [0, 13.6, 30], target: [0, 9.6, -30], sx: 0, sy: 0.1, fov: 36 },
+  contact: { pos: [0, 13.6, 30], target: [0, 9.6, -30], sx: 0, sy: 0.4, fov: 36 },
   default: { pos: [0, 30, 150], target: [0, 0, 0], sx: 0, sy: 0, fov: 30 }
 };
 
 // Narrow screens: text spans the width, so the planet keeps to the top band
 // (partly cropped) or to the bottom edge.
 const PORTRAIT = {
-  home: { pos: [14, 8, 74], target: [0, 1, 0], sx: 0.26, sy: -0.33, fov: 34 },
+  home: { pos: [16, 9, 112], target: [0, 1, 0], sx: 0.28, sy: -0.39, fov: 34 },
   about: { pos: [-60, 40, 175], target: [0, 0, 0], sx: 0.36, sy: -0.36, fov: 34 },
   experiences: { pos: [26, 6, 60], target: [0, 0, 0], sx: 0.52, sy: -0.34, fov: 36 },
   projects: { pos: [54, 8, 160], target: [0, 0, 0], sx: 0.34, sy: -0.37, fov: 34 },
@@ -53,7 +53,7 @@ const PORTRAIT = {
   toolkit: { toolkit: true, fov: 36 },
   community: { pos: [-120, -30, 260], target: [0, 0, 0], sx: 0.34, sy: -0.37, fov: 34 },
   universe: { pos: [-30, 10, 70], target: [0, 0, 0], sx: 0.5, sy: 0.5, fov: 36 },
-  contact: { pos: [0, 13.6, 32], target: [0, 9.2, -30], sx: 0, sy: 0.22, fov: 44 },
+  contact: { pos: [0, 13.6, 32], target: [0, 9.2, -30], sx: 0, sy: 0.46, fov: 44 },
   default: { pos: [0, 30, 150], target: [0, 0, 0], sx: 0, sy: 0, fov: 34 }
 };
 

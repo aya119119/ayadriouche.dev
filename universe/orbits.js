@@ -12,11 +12,12 @@
 import { chrome } from './materials.js';
 
 const SHAPES = {
-  languages: { radius: 5.2, tilt: [0.1, 0.0], squash: 1, speed: 0.1 },
-  ml: { radius: 8, tilt: [0.36, 0.24], squash: 0.82, speed: 0.075 },
-  dl: { radius: 11, tilt: [-0.26, -0.16], squash: 1, speed: 0.055 },
-  frameworks: { radius: 14, tilt: [0.48, -0.1], squash: 1, speed: 0.042 },
-  data: { radius: 17, tilt: [0.06, 0.3], squash: 1, speed: 0.032, belt: true }
+  // label: where on the orbit its name is pinned (radians), spread so names don't stack.
+  languages: { radius: 5.2, tilt: [0.1, 0.0], squash: 1, speed: 0.1, label: 1.75 },
+  ml: { radius: 8, tilt: [0.36, 0.24], squash: 0.82, speed: 0.075, label: 0.75 },
+  dl: { radius: 11, tilt: [-0.26, -0.16], squash: 1, speed: 0.055, label: -0.25 },
+  frameworks: { radius: 14, tilt: [0.48, -0.1], squash: 1, speed: 0.042, label: -1.1 },
+  data: { radius: 17, tilt: [0.06, 0.3], squash: 1, speed: 0.032, belt: true, label: 2.45 }
 };
 
 export function createOrbits(THREE, { origin, categories, reducedMotion, lowDetail }) {
@@ -180,7 +181,8 @@ export function createOrbits(THREE, { origin, categories, reducedMotion, lowDeta
         return Object.assign({ id: b.id, cat: b.cat, size: b.size }, toScreen(tmp));
       });
       const cats = orbits.map((o) => {
-        tmp.set(Math.cos(-1.1) * o.shape.radius, Math.sin(-1.1) * o.shape.radius * o.shape.squash, 0);
+        const a = o.shape.label ?? -1.1;
+        tmp.set(Math.cos(a) * o.shape.radius, Math.sin(a) * o.shape.radius * o.shape.squash, 0);
         o.tilt.localToWorld(tmp);
         return Object.assign({ id: o.id }, toScreen(tmp));
       });

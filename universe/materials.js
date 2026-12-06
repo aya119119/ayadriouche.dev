@@ -100,9 +100,10 @@ export function haze(THREE, seed, size = 256) {
   canvas.width = canvas.height = size;
   const ctx = canvas.getContext('2d');
   for (let i = 0; i < 26; i++) {
-    const x = size * (0.25 + random() * 0.5);
-    const y = size * (0.25 + random() * 0.5);
-    const r = size * (0.12 + random() * 0.3);
+    const x = size * (0.3 + random() * 0.4);
+    const y = size * (0.3 + random() * 0.4);
+    // Keep every blob inside the canvas so the sprite has no hard edges.
+    const r = Math.min(size * (0.12 + random() * 0.3), x, size - x, y, size - y);
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
     const a = 0.05 + random() * 0.08;
     g.addColorStop(0, `rgba(205,210,218,${a})`);

@@ -423,6 +423,7 @@
 
 .tk-detail-projects a {
   display: inline-flex;
+  gap: 0.45rem;
   min-height: 2.4rem;
   align-items: center;
   padding: 0.3rem 0.8rem;

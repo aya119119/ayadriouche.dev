@@ -60,7 +60,12 @@
 }
 
 .case-study h2 {
+  margin: 0;
+  font-family: var(--display);
   font-size: clamp(2.6rem, 6.4vw, 6.4rem);
+  font-weight: 500;
+  letter-spacing: -0.065em;
+  line-height: 0.95;
 }
 
 .cs-subtitle {

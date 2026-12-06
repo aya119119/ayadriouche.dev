@@ -200,8 +200,15 @@ async function start(canvasEl) {
     const s = stationFor(room, parent, { portrait });
     if (s && s.toolkit) {
       const stage = document.querySelector('.tk-viewport');
-      const rect = stage && stage.getBoundingClientRect();
+      let rect = stage && stage.getBoundingClientRect();
       const r = orbits ? orbits.radius : 18;
+      // While the detail panel floats over the stage, frame the system in the space beside it.
+      const panel = document.querySelector('.tk-stage > .tk-detail:not([hidden])');
+      if (rect && panel) {
+        const p = panel.getBoundingClientRect();
+        const free = p.left - rect.left - 12;
+        if (free > rect.width * 0.4) rect = { left: rect.left, top: rect.top, width: free, height: rect.height };
+      }
       if (rect && rect.width > 40) return toolkitStation(rect, { width, height }, s.fov, r);
       return toolkitStation({ left: width * 0.45, top: height * 0.2, width: width * 0.5, height: height * 0.7 }, { width, height }, s.fov, r);
     }
