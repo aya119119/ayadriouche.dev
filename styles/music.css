@@ -1,9 +1,12 @@
-/* ── The music moon ───────────────────────────────────────────────────────
-   One disc, 240px in layout, scaled onto whichever slot it occupies (the
-   header button or the My Universe disc). music/moon.js moves it; the chrome
-   orbit ring around it is drawn in WebGL (universe/hud.js). */
+/* ── The music disc ───────────────────────────────────────────────────────
+   One physical object (music/moon.js moves it). 240px in layout, scaled onto
+   whichever slot it rests on: the 34px slot beside the wordmark or the large
+   disc button in My Universe. --s is its current scale; --turn its rotation.
+   The chrome rim reflects the room's light (--accent / --accent-2). */
 
 .music-moon {
+  --s: 0.14;
+  --turn: 0deg;
   position: fixed;
   z-index: 55;
   top: 0;
@@ -15,107 +18,185 @@
   will-change: transform;
 }
 
-.music-moon-body {
+/* Soft light the disc casts into the room, stronger while music plays. */
+.moon-aura {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
+  inset: -30%;
   border-radius: 50%;
-  background: #111317;
-  box-shadow:
-    0 0 0 6px rgba(237, 238, 240, 0.85),
-    0 0 0 9px rgba(0, 0, 0, 0.9),
-    0 16px 50px rgba(0, 0, 0, 0.7);
+  background: radial-gradient(circle, color-mix(in srgb, var(--accent-2) 45%, transparent), transparent 62%);
+  opacity: 0.25;
+  transition: opacity 600ms ease;
 }
 
-/* A chrome rim drawn over the art. */
-.music-moon-body::after {
+.music-playing .moon-aura {
+  opacity: 0.6;
+  animation: moon-breathe 2.4s ease-in-out infinite;
+}
+
+@keyframes moon-breathe {
+  50% { transform: scale(1.06); opacity: 0.8; }
+}
+
+/* Chrome rim: a conic sweep of studio light tinted by the room. */
+.moon-rim {
+  position: absolute;
+  inset: 0;
+  display: block;
+  padding: 11px;
+  border-radius: 50%;
+  background: conic-gradient(from calc(210deg + var(--turn) * 0.25), #ffffff, var(--accent) 14%, #e7e8f0 28%, #1c1a3a 46%, var(--accent-2) 62%, #5c628f 80%, #ffffff);
+  box-shadow: 0 30px 70px rgba(8, 10, 22, 0.7), 0 0 0 1.5px rgba(255, 255, 255, 0.4) inset;
+  transition: background 1.2s ease;
+}
+
+.moon-face {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--graphite);
+  transform: rotate(var(--turn));
+}
+
+.moon-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+/* Record grooves and a spindle, so it reads as a disc, not a picture. */
+.moon-face::after {
   position: absolute;
   inset: 0;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 50% 50%, transparent 15%, rgba(0, 0, 0, 0.75) 16%, rgba(0, 0, 0, 0.75) 17.5%, transparent 18.5%),
-    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.3), transparent 42%);
-  box-shadow: inset 0 0 0 10px rgba(201, 204, 210, 0.35), inset -18px -24px 40px rgba(0, 0, 0, 0.55);
+    radial-gradient(circle, #e7e8f0 0 3.2%, #1a1d33 3.3% 7%, transparent 7.1%),
+    repeating-radial-gradient(circle, transparent 0 9px, rgba(8, 10, 22, 0.16) 9px 10px);
   content: "";
 }
 
-.music-moon-art {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  animation: moon-spin 14s linear infinite;
-  animation-play-state: paused;
+/* Light travelling across the surface. */
+.moon-sheen {
+  position: absolute;
+  inset: 11px;
+  border-radius: 50%;
+  background: conic-gradient(from calc(var(--turn) * -0.5), transparent 0 18%, rgba(255, 255, 255, 0.28) 24%, transparent 32% 68%, color-mix(in srgb, var(--accent) 35%, transparent) 75%, transparent 84%);
+  mix-blend-mode: screen;
 }
 
-.music-moon.is-playing .music-moon-art {
-  animation-play-state: running;
-}
-
-@keyframes moon-spin {
-  to { transform: rotate(360deg); }
-}
-
-/* Play / pause glyph, only when the moon is large. */
-.music-moon-glyph {
+.moon-glyph {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: 44px;
-  height: 44px;
-  margin: -22px 0 0 -22px;
+  display: grid;
+  width: 58px;
+  height: 58px;
+  margin: -29px 0 0 -29px;
+  place-items: center;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(8, 10, 22, 0.68);
+  color: var(--paper);
   opacity: 0;
   transition: opacity 300ms ease;
 }
 
-.music-moon.is-large .music-moon-glyph {
+.music-moon.is-large .moon-glyph {
   opacity: 1;
 }
 
-.music-moon-glyph::before,
-.music-moon-glyph::after {
-  position: absolute;
-  top: 14px;
-  height: 16px;
-  content: "";
-}
-
-.music-moon-glyph::before {
-  left: 17px;
-  border-top: 8px solid transparent;
-  border-bottom: 8px solid transparent;
-  border-left: 13px solid var(--paper);
-}
-
-.music-moon.is-playing .music-moon-glyph::before,
-.music-moon.is-playing .music-moon-glyph::after {
-  top: 14px;
+.music-playing .moon-glyph .music-glyph::before,
+.music-playing .moon-glyph .music-glyph::after {
   width: 4px;
+  height: 16px;
   border: 0;
-  background: var(--paper);
+  background: currentColor;
 }
 
-.music-moon.is-playing .music-moon-glyph::before {
-  left: 16px;
+.music-playing .moon-glyph .music-glyph::before {
+  left: 1px;
 }
 
-.music-moon.is-playing .music-moon-glyph::after {
-  left: 24px;
+.music-playing .moon-glyph .music-glyph::after {
+  left: 9px;
 }
 
-.no-js .music-moon,
-.menu-open .music-moon {
+.menu-open .music-moon,
+.music-moon[data-visible="false"] {
   opacity: 0;
 }
 
-/* ── Header slot and compact panel ─────────────────────────────────────── */
-
-.music-mini {
-  position: relative;
+/* Notes drifting out of the disc. Their size is counter-scaled so they stay
+   legible when the disc is small, and grow a little when it is large. */
+.music-moon .music-notes {
+  position: absolute;
+  top: 12%;
+  left: 86%;
+  width: 0;
+  height: 0;
 }
 
+.music-note {
+  position: absolute;
+  top: calc(-10px / var(--s));
+  left: calc(6px / var(--s));
+  width: max(calc(10px / var(--s)), 20px);
+  height: max(calc(13px / var(--s)), 26px);
+  fill: var(--violet);
+  opacity: 0;
+  animation: music-note-float 4.5s ease-out infinite;
+}
+
+.music-note:nth-child(2) {
+  --drift: 2.1;
+  fill: var(--silver);
+  animation-delay: 1.5s;
+}
+
+.music-note:nth-child(3) {
+  --drift: 1.1;
+  fill: var(--accent);
+  animation-delay: 3s;
+}
+
+.music-playing .music-note {
+  animation-duration: 2.8s;
+}
+
+.music-playing .music-note:nth-child(2) {
+  animation-delay: 0.95s;
+}
+
+.music-playing .music-note:nth-child(3) {
+  animation-delay: 1.9s;
+}
+
+@keyframes music-note-float {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) rotate(-12deg) scale(0.55);
+  }
+
+  18% {
+    opacity: 0.9;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--drift, 1.5) * 12px / var(--s)), calc(-24px / var(--s))) rotate(14deg) scale(1);
+  }
+}
+
+@keyframes music-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Landing places (the real buttons). */
 .music-slot {
   display: block;
   width: 34px;
@@ -131,6 +212,39 @@
   outline-offset: 7px;
 }
 
+.mu-disc {
+  display: block;
+  width: clamp(190px, 22vw, 280px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mu-disc:focus-visible {
+  outline-offset: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-note {
+    opacity: 0.55;
+    animation: none !important;
+    transform: translate(calc(14px / var(--s)), calc(-18px / var(--s))) rotate(10deg);
+  }
+
+  .music-playing .moon-aura {
+    animation: none;
+  }
+}
+
+/* ── Header panel ──────────────────────────────────────────────────────── */
+
+.music-mini {
+  position: relative;
+}
+
 .music-panel {
   position: absolute;
   z-index: 60;
@@ -140,7 +254,7 @@
   padding: 1.1rem 1.2rem 1rem;
   border: 1px solid var(--line-strong);
   background: rgba(8, 9, 11, 0.96);
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 20px 60px rgba(8, 10, 22, 0.7);
   opacity: 0;
   transform: translateY(-6px);
   transition: opacity 240ms ease, transform 300ms var(--ease-out);
@@ -221,7 +335,7 @@
 .music-btn:hover,
 .music-btn:focus-visible {
   border-color: var(--paper);
-  background: rgba(237, 238, 240, 0.06);
+  background: rgba(231, 232, 240, 0.06);
 }
 
 .music-btn--play {
@@ -313,23 +427,11 @@
 .mu-disc-wrap {
   display: grid;
   place-items: center;
-  /* Room for the chrome orbit ring drawn around the moon. */
-  padding: clamp(2.4rem, 5vw, 3.6rem);
-}
-
-.mu-disc {
-  display: block;
-  width: clamp(170px, 20vw, 240px);
-  aspect-ratio: 1;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  cursor: pointer;
+  padding: clamp(1.5rem, 4vw, 3rem);
 }
 
 .mu-disc:focus-visible {
-  outline-offset: 14px;
+  outline-offset: 10px;
 }
 
 .mu-title {
@@ -450,7 +552,7 @@
 
 .mu-track:hover,
 .mu-track:focus-visible {
-  background: rgba(237, 238, 240, 0.04);
+  background: rgba(231, 232, 240, 0.04);
 }
 
 .mu-track img {
@@ -551,6 +653,6 @@
   }
 
   .mu-disc {
-    width: min(56vw, 220px);
+    width: min(58vw, 230px);
   }
 }

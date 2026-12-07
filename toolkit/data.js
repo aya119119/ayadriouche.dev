@@ -140,5 +140,15 @@ export const categories = [
   }
 ];
 
+// Monochrome logos (images/icons/<name>.svg, from Simple Icons) for the
+// technologies that have a recognisable mark.
+export const LOGOS = {
+  python: 'python', typescript: 'typescript', javascript: 'javascript', dart: 'dart', c: 'c', cpp: 'cplusplus', java: 'openjdk',
+  sklearn: 'scikitlearn', pytorch: 'pytorch', tensorflow: 'tensorflow', opencv: 'opencv',
+  fastapi: 'fastapi', flask: 'flask', nextjs: 'nextdotjs', react: 'react', vite: 'vite', tailwind: 'tailwindcss',
+  flutter: 'flutter', streamlit: 'streamlit', supabase: 'supabase', deploy: 'vercel', arduino: 'arduino',
+  numpy: 'numpy', scipy: 'scipy', plotly: 'plotly', sqlite: 'sqlite', kali: 'kalilinux', git: 'github', pytest: 'pytest', vscode: 'visualstudiocode'
+};
+
 export const techById = new Map();
-categories.forEach((cat) => cat.techs.forEach((tech) => techById.set(tech.id, Object.assign(tech, { category: cat.id }))));
+categories.forEach((cat) => cat.techs.forEach((tech) => techById.set(tech.id, Object.assign(tech, { category: cat.id, logo: LOGOS[tech.id] || null }))));

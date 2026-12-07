@@ -179,5 +179,43 @@ if (form && status) {
   });
 }
 
+// ── Media: show images and demo videos once their files exist ─────────────
+// tools/build_case_studies.py writes media.json, the list of slot files that
+// are present; each listed slot's placeholder is replaced by the real file.
+fetch('media.json', { cache: 'no-cache' })
+  .then((response) => (response.ok ? response.json() : []))
+  .then((present) => {
+    const have = new Set(present);
+    document.querySelectorAll('[data-src]').forEach((figure) => {
+      const src = figure.dataset.src;
+      if (!have.has(src)) return;
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = figure.dataset.alt || '';
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      figure.replaceChildren(img);
+      figure.classList.add('has-media');
+    });
+    document.querySelectorAll('[data-video]').forEach((figure) => {
+      const src = figure.dataset.video;
+      if (!have.has(src)) return;
+      const video = document.createElement('video');
+      video.src = src;
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      video.setAttribute('aria-label', figure.dataset.alt || 'Demo video');
+      figure.replaceChildren(video);
+      figure.classList.add('has-media');
+    });
+  })
+  .catch(() => {});
+
+// Monochrome logos in the markup: <span class="icon" data-icon="github">.
+document.querySelectorAll('[data-icon]').forEach((icon) => {
+  icon.style.setProperty('--icon', `url("${new URL(`images/icons/${icon.dataset.icon}.svg`, document.baseURI).href}")`);
+});
+
 const year = document.getElementById('year');
 if (year) year.textContent = String(new Date().getFullYear());

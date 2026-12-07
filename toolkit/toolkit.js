@@ -21,6 +21,14 @@ function el(tag, className, text) {
   return node;
 }
 
+function logo(name) {
+  const span = el('span', 'icon');
+  // Absolute URL: a relative url() in a custom property would resolve against the stylesheet.
+  span.style.setProperty('--icon', `url("${new URL(`images/icons/${name}.svg`, document.baseURI).href}")`);
+  span.setAttribute('aria-hidden', 'true');
+  return span;
+}
+
 function projectName(slug) {
   const section = document.getElementById('project-' + slug);
   return (section && section.dataset.roomLabel) || PROJECT_NAMES[slug] || slug;
@@ -70,6 +78,7 @@ function init(root) {
       b.dataset.tech = tech.id;
       b.setAttribute('aria-pressed', 'false');
       b.setAttribute('aria-controls', 'tk-detail');
+      if (tech.logo) b.appendChild(logo(tech.logo));
       b.appendChild(el('span', 'tk-tech-name', tech.name));
       if (tech.projects.length) b.appendChild(el('span', 'tk-tech-count', tech.projects.length + (tech.projects.length === 1 ? ' project' : ' projects')));
       b.addEventListener('click', () => selectTech(state.tech === tech.id ? null : tech.id, { focusPanel: false }));
@@ -83,6 +92,29 @@ function init(root) {
     list.appendChild(group);
     groups.set(cat.id, group);
   });
+
+  // ── Logo wall: the tools behind the projects, most-used first ─────────────
+  const wall = root.querySelector('.tk-wall-list');
+  if (wall) {
+    const used = categories.flatMap((cat) => cat.techs).filter((tech) => tech.logo && (tech.projects.length || ['git', 'vscode'].includes(tech.id)));
+    used.sort((a, b) => b.projects.length - a.projects.length);
+    used.forEach((tech) => {
+      const li = el('li');
+      const b = el('button', 'tk-logo');
+      b.type = 'button';
+      b.dataset.tech = tech.id;
+      b.setAttribute('aria-controls', 'tk-detail');
+      b.append(logo(tech.logo), el('span', 'tk-logo-name', tech.name));
+      b.addEventListener('click', () => {
+        selectTech(tech.id);
+        // Bring the stage (and its detail panel) into view.
+        const target = mobile.matches || bus.state.webgl === false ? panel : stage;
+        target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+      });
+      li.append(b);
+      wall.append(li);
+    });
+  }
 
   // ── Detail panel ───────────────────────────────────────────────────────
   function renderPanel() {
@@ -102,7 +134,13 @@ function init(root) {
     });
     const title = el('h3', 'tk-detail-title', tech.name);
     title.id = 'tk-detail-title';
-    panel.append(close, el('p', 'tk-detail-cat', cat.number + ' · ' + cat.name), title);
+    if (tech.logo) {
+      const mark = logo(tech.logo);
+      mark.classList.add('tk-detail-logo');
+      panel.append(close, el('p', 'tk-detail-cat', cat.number + ' · ' + cat.name), mark, title);
+    } else {
+      panel.append(close, el('p', 'tk-detail-cat', cat.number + ' · ' + cat.name), title);
+    }
 
     const dl = el('dl', 'tk-detail-list');
     const row = (label, node) => {

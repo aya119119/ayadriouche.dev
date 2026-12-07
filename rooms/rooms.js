@@ -366,7 +366,7 @@ function init(mainEl) {
     const start = touch;
     touch = null;
     if (Math.abs(dy) < SWIPE_THRESHOLD || Math.abs(dy) < Math.abs(dx) * 1.4) return;
-    if (start.target.closest && start.target.closest('.music-panel, .tk-detail, .tk-viewport, .menu-open .site-nav')) return;
+    if (start.target.closest && start.target.closest('.music-panel, .tk-detail, .tk-viewport, .lately-stage, .menu-open .site-nav')) return;
     if (dy > 0 && start.bottom && atBottom(current.el)) step(1);
     else if (dy < 0 && start.top && atTop(current.el)) step(-1);
   }, { passive: true });
@@ -374,7 +374,7 @@ function init(mainEl) {
   document.addEventListener('keydown', (event) => {
     if (!current || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target;
-    if (target.closest && target.closest('input, textarea, select, [contenteditable], canvas, .music-panel')) return;
+    if (target.closest && target.closest('input, textarea, select, [contenteditable], canvas, .music-panel, .lately-stage')) return;
     const down = event.key === 'PageDown' || event.key === 'ArrowDown' || (event.key === ' ' && !event.shiftKey);
     const up = event.key === 'PageUp' || event.key === 'ArrowUp' || (event.key === ' ' && event.shiftKey);
     if (!down && !up) return;

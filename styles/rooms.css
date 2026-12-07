@@ -48,8 +48,8 @@
   position: absolute;
   inset: -10%;
   background-image:
-    radial-gradient(rgba(237, 238, 240, 0.85) 0.7px, transparent 1.1px),
-    radial-gradient(rgba(237, 238, 240, 0.5) 0.55px, transparent 0.95px),
+    radial-gradient(rgba(231, 232, 240, 0.85) 0.7px, transparent 1.1px),
+    radial-gradient(rgba(231, 232, 240, 0.5) 0.55px, transparent 0.95px),
     radial-gradient(rgba(201, 204, 210, 0.35) 0.5px, transparent 0.9px);
   background-position: 17px 41px, 63px 9px, 101px 77px;
   background-size: 211px 197px, 137px 149px, 89px 83px;
@@ -88,16 +88,16 @@
   height: 44vmin;
   border-radius: 50%;
   background:
-    linear-gradient(180deg, transparent 47%, rgba(0, 0, 0, 0.55) 50%, transparent 54%),
+    linear-gradient(180deg, transparent 47%, rgba(8, 10, 22, 0.55) 50%, transparent 54%),
     radial-gradient(circle at 34% 26%, #ffffff 0%, #e6e8ec 12%, #9da2aa 32%, #3a3d43 52%, #0d0e10 74%, #000 100%);
-  box-shadow: inset -2vmin -2vmin 5vmin rgba(0, 0, 0, 0.8), 0 0 6vmin rgba(201, 204, 210, 0.08);
+  box-shadow: inset -2vmin -2vmin 5vmin rgba(8, 10, 22, 0.8), 0 0 6vmin rgba(201, 204, 210, 0.08);
   transform: translate3d(calc(var(--px) - 22vmin), calc(var(--py) - 22vmin), 0) scale(var(--ps));
 }
 
 .no-webgl .sky-orbit {
   width: 78vmin;
   height: 78vmin;
-  border: 1px solid rgba(237, 238, 240, 0.18);
+  border: 1px solid rgba(231, 232, 240, 0.18);
   border-radius: 50%;
   transform: translate3d(calc(var(--px) - 39vmin), calc(var(--py) - 39vmin), 0) scale(var(--ps)) rotate(-16deg) scaleY(0.24);
 }
@@ -105,10 +105,10 @@
 .no-webgl body[data-room="about"] .sky { --px: 8vw; --py: 88vh; --ps: 1.1; }
 .no-webgl body[data-room="experiences"] .sky { --px: 96vw; --py: 80vh; --ps: 0.8; }
 .no-webgl body[data-room="projects"] .sky { --px: 90vw; --py: 12vh; --ps: 0.45; }
-.no-webgl body[data-room="toolkit"] .sky { --px: 8vw; --py: 8vh; --ps: 0.25; }
+.no-webgl body[data-room="toolkit"] .sky { --px: 94vw; --py: 10vh; --ps: 0.25; }
 .no-webgl body[data-room="community"] .sky { --px: 6vw; --py: 14vh; --ps: 0.4; }
 .no-webgl body[data-room="universe"] .sky { --px: 90vw; --py: 24vh; --ps: 0.6; }
-.no-webgl body[data-room="contact"] .sky { --px: 50vw; --py: calc(100vh + 30vmin); --ps: 3.2; }
+.no-webgl body[data-room="contact"] .sky { --px: 50vw; --py: calc(100vh + 44vmin); --ps: 3.2; }
 .no-webgl body[data-case] .sky-planet,
 .no-webgl body[data-case] .sky-orbit { opacity: 0; }
 
@@ -143,7 +143,7 @@ main {
   position: absolute;
   z-index: -1;
   inset: 0 0 -1.5rem;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0.45) 60%, transparent);
+  background: linear-gradient(180deg, rgba(8, 10, 22, 0.78), rgba(8, 10, 22, 0.45) 60%, transparent);
   content: "";
   pointer-events: none;
 }
@@ -157,7 +157,7 @@ main {
   opacity: 0;
   overscroll-behavior: contain;
   scroll-behavior: auto;
-  scrollbar-color: rgba(237, 238, 240, 0.22) transparent;
+  scrollbar-color: rgba(231, 232, 240, 0.22) transparent;
   scrollbar-width: thin;
   transform: translate3d(0, 5vh, 0) scale(0.99);
   transition:
@@ -306,7 +306,7 @@ main {
   position: absolute;
   right: 3.2rem;
   padding: 0.2rem 0.5rem;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(8, 10, 22, 0.7);
   color: var(--paper);
   font-family: var(--display);
   font-size: 0.75rem;

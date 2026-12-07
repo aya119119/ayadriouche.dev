@@ -1,10 +1,9 @@
-// Music controls: the compact panel opened from the moon beside the
-// wordmark, and the full player in My Universe. Both drive the one shared
-// player (player.js); the moon itself is positioned by moon.js.
+// Music controls: the small disc beside the wordmark opens a compact panel;
+// My Universe has the full player. Both drive the one shared player (player.js).
 
 import { bus } from '../universe/bus.js';
-import { state, subscribe, current, toggle, select, next, prev, seek, setEmbedSlot, trackUrl, tracks } from './player.js';
 import './moon.js';
+import { state, subscribe, current, toggle, select, next, prev, seek, setEmbedSlot, trackUrl, tracks } from './player.js';
 
 const pad = (n) => String(n).padStart(2, '0');
 const time = (ms) => {
@@ -14,7 +13,7 @@ const time = (ms) => {
 
 const mini = document.querySelector('[data-music-mini]');
 const player = document.querySelector('[data-music-player]');
-const moon = document.querySelector('.music-moon');
+
 
 if (player) setEmbedSlot(player.querySelector('[data-music-embed]'));
 if (mini) initMini(mini);
@@ -45,7 +44,7 @@ subscribe((s) => {
   document.documentElement.classList.toggle('music-playing', s.playing);
   document.documentElement.classList.toggle('music-loading', s.loading);
   document.documentElement.classList.toggle('music-unavailable', s.unavailable);
-  if (moon) moon.classList.toggle('is-playing', s.playing);
+
   if (s.playing !== lastPlaying) {
     lastPlaying = s.playing;
     bus.emit('music:playing', s.playing);
@@ -98,10 +97,6 @@ function initMini(container) {
   panel.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', close));
   window.addEventListener('room:change', () => {
     if (container.classList.contains('is-open')) close();
-  });
-  // The opener is the moon's slot: hide the "open" affordance while the moon is away.
-  bus.on('moon:place', ({ where }) => {
-    container.classList.toggle('moon-away', where !== 'header');
   });
 }
 

@@ -10,7 +10,9 @@
 // everything else keeps working.
 
 import { bus } from './bus.js';
-import { studioEnvironment, chrome, planetNormalMap, softDot, haze, seeded } from './materials.js';
+import { studioEnvironment, chrome, planetNormalMap, softDot, seeded } from './materials.js';
+import { createAtmosphere } from './atmosphere.js';
+import { createWorlds } from './worlds.js';
 import { stationFor, toolkitStation, TOOLKIT_ORIGIN } from './stations.js';
 import { createHud } from './hud.js';
 
@@ -61,7 +63,7 @@ async function start(canvasEl) {
 
   const renderer = new THREE.WebGLRenderer({ canvas: canvasEl, antialias: !low, alpha: false, powerPreference: low ? 'low-power' : 'high-performance' });
   renderer.setPixelRatio(pixelRatio);
-  renderer.setClearColor(0x000000, 1);
+  renderer.setClearColor(0x080a16, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
@@ -75,7 +77,7 @@ async function start(canvasEl) {
   // ── Planet ─────────────────────────────────────────────────────────────
   const planetGroup = new THREE.Group();
   scene.add(planetGroup);
-  const planetMaterial = chrome(THREE, { roughness: 0.16, clearcoat: 0.35, normalMap: planetNormalMap(THREE, low ? 512 : 1024, low ? 256 : 512), normalScale: 0.22, envMapIntensity: 0.9 });
+  const planetMaterial = chrome(THREE, { roughness: 0.16, clearcoat: 0.35, normalMap: planetNormalMap(THREE, low ? 512 : 1024, low ? 256 : 512), normalScale: 0.22, envMapIntensity: 0.95, iridescence: 0.35, tint: 0xe9eaff });
   const planet = new THREE.Mesh(new THREE.SphereGeometry(10, low ? 64 : 128, low ? 48 : 96), planetMaterial);
   planet.rotation.z = 0.32;
   planetGroup.add(planet);
@@ -90,7 +92,7 @@ async function start(canvasEl) {
       blending: THREE.AdditiveBlending,
       uniforms: { uStrength: { value: 0.5 } },
       vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'uniform float uStrength; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.2); gl_FragColor = vec4(vec3(0.78,0.8,0.84) * f * uStrength, 1.0); }'
+      fragmentShader: 'uniform float uStrength; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.2); gl_FragColor = vec4(mix(vec3(0.27,0.36,1.0), vec3(0.65,0.55,0.98), f) * f * uStrength * 1.4, 1.0); }'
     })
   );
   planetGroup.add(atmosphere);
@@ -99,13 +101,13 @@ async function start(canvasEl) {
   const ringTilt = new THREE.Group();
   ringTilt.rotation.set(1.32, 0, -0.32);
   planetGroup.add(ringTilt);
-  const ringMaterial = chrome(THREE, { roughness: 0.1, clearcoat: 0.3 });
+  const ringMaterial = chrome(THREE, { roughness: 0.1, clearcoat: 0.3, iridescence: 0.5 });
   const ringA = new THREE.Mesh(new THREE.TorusGeometry(15.5, 0.06, 12, low ? 200 : 360), ringMaterial);
   const ringB = new THREE.Mesh(new THREE.TorusGeometry(18, 0.035, 10, low ? 200 : 360), ringMaterial);
   ringTilt.add(ringA, ringB);
   const guide = new THREE.LineLoop(
     new THREE.BufferGeometry().setFromPoints(new THREE.EllipseCurve(0, 0, 26, 26, 0, Math.PI * 2).getPoints(360)),
-    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false })
+    new THREE.LineBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.2, depthWrite: false })
   );
   ringTilt.add(guide);
 
@@ -130,7 +132,10 @@ async function start(canvasEl) {
       const s = Math.sqrt(1 - u * u);
       positions.set([Math.cos(t) * s * r, u * r, Math.sin(t) * s * r], i * 3);
       const g = 0.55 + random() * 0.45;
-      shades.set([g, g, g * 1.02], i * 3);
+      const tint = random();
+      if (tint < 0.12) shades.set([g * 0.55, g * 0.65, g], i * 3);
+      else if (tint < 0.2) shades.set([g * 0.8, g * 0.68, g], i * 3);
+      else shades.set([g * 0.94, g * 0.95, g], i * 3);
     }
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -147,15 +152,17 @@ async function start(canvasEl) {
   );
   scene.add(stars);
 
-  // Distant grey haze for depth (no colour, per the palette).
-  const hazeGroup = new THREE.Group();
-  [[-260, 80, -520, 420, 3], [320, -60, -600, 520, 5], [-80, 220, 520, 460, 11], [-420, 10, 80, 380, 17]].forEach(([x, y, z, s, seed]) => {
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: haze(THREE, seed), transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }));
-    sprite.position.set(x, y, z);
-    sprite.scale.set(s, s, 1);
-    hazeGroup.add(sprite);
+  // Atmosphere: nebula sky, cloud banks at several depths, light trails.
+  const atmo = createAtmosphere(THREE, { low, reducedMotion });
+  scene.add(atmo.group);
+
+  // The project constellation (one world per project).
+  const worlds = createWorlds(THREE, { reducedMotion, lowDetail: low });
+  scene.add(worlds.group);
+  bus.on('project:hover', (slug) => {
+    worlds.setHover(slug);
+    wake(1);
   });
-  scene.add(hazeGroup);
 
   // ── Toolkit orbit system (lazy) ────────────────────────────────────────
   let orbits = null;
@@ -173,6 +180,8 @@ async function start(canvasEl) {
   // ── Camera ─────────────────────────────────────────────────────────────
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 3000);
   const cam = {
+    dolly: new THREE.Vector3(),
+    dollyTarget: new THREE.Vector3(),
     pos: new THREE.Vector3(0, 30, 150),
     target: new THREE.Vector3(),
     sx: 0,
@@ -184,6 +193,13 @@ async function start(canvasEl) {
     duration: 1.8
   };
   const parallax = { x: 0, y: 0, sx: 0, sy: 0 };
+  // The music disc's journey: the camera leans gently towards it.
+  const nudge = { x: 0, y: 0, tx: 0, ty: 0 };
+  bus.on('moon:travel', ({ x, y, active }) => {
+    nudge.tx = active ? ((x / width) * 2 - 1) * 0.9 : 0;
+    nudge.ty = active ? ((y / height) * 2 - 1) * 0.6 : 0;
+    wake(0.6);
+  });
   const reading = { target: 0, value: 0 };
   function readScroll(el) {
     if (!el) return;
@@ -197,7 +213,7 @@ async function start(canvasEl) {
   let portrait = false;
 
   function resolveStation(room, parent) {
-    const s = stationFor(room, parent, { portrait });
+    const s = stationFor(room, parent, { portrait, slug: document.body.dataset.case });
     if (s && s.toolkit) {
       const stage = document.querySelector('.tk-viewport');
       let rect = stage && stage.getBoundingClientRect();
@@ -225,25 +241,33 @@ async function start(canvasEl) {
       target: new THREE.Vector3(...station.target),
       sx: station.sx || 0,
       sy: station.sy || 0,
-      fov: station.fov || 30
+      fov: station.fov || 30,
+      dolly: new THREE.Vector3(...(station.dolly || [0, 0, 0]))
     };
   }
 
   // The toolkit system is only drawn in its room and on journeys to or from it.
   let toolkitUntil = 0;
+  let worldsUntil = 0;
   let lastRoom = null;
   function travel(room, parent, { instant = false } = {}) {
     const station = resolveStation(room, parent);
     if (!station) return;
-    if (room === 'toolkit' || lastRoom === 'toolkit') toolkitUntil = performance.now() + 3200;
-    lastRoom = room;
+    const key = parent || room;
+    if (key === 'toolkit' || lastRoom === 'toolkit') toolkitUntil = performance.now() + 3200;
+    if (key === 'projects' || lastRoom === 'projects') worldsUntil = performance.now() + 3200;
+    lastRoom = key;
+    atmo.setRoom(key);
+    worlds.setFocus(parent === 'projects' ? document.body.dataset.case : null);
     const to = toVec(station);
+    cam.dollyTarget.copy(to.dolly);
     if (instant || reducedMotion) {
       cam.pos.copy(to.pos);
       cam.target.copy(to.target);
       cam.sx = to.sx;
       cam.sy = to.sy;
       cam.fov = to.fov;
+      cam.dolly.copy(to.dolly);
       cam.t = 1;
       cam.from = cam.to = null;
     } else {
@@ -286,8 +310,10 @@ async function start(canvasEl) {
     camera.fov = cam.fov;
     camera.aspect = width / height;
     camera.position.copy(cam.pos);
-    camera.position.x += parallax.sx * 1.6;
-    camera.position.y += parallax.sy * 1.0;
+    // Scroll moves the camera through space (dolly), not a backdrop.
+    camera.position.addScaledVector(cam.dolly, reading.value);
+    camera.position.x += (parallax.sx + nudge.x) * 1.6;
+    camera.position.y += (parallax.sy + nudge.y) * 1.0;
     camera.lookAt(cam.target);
     // Screen shift: draw the target at (sx, sy) of the viewport from centre;
     // while reading, the planet slides further out towards its edge.
@@ -298,7 +324,7 @@ async function start(canvasEl) {
     camera.updateProjectionMatrix();
   }
 
-  // ── HUD (wordmark, music ring) ─────────────────────────────────────────
+  // ── HUD (wordmark) ─────────────────────────────────────────
   const hud = createHud(THREE, { env, reducedMotion });
 
   // ── Sizing ─────────────────────────────────────────────────────────────
@@ -377,8 +403,12 @@ async function start(canvasEl) {
     reading.value += (reading.target - reading.value) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 4));
     if (Math.abs(reading.target - reading.value) < 0.002) reading.value = reading.target;
     if (reading.value !== before) busy = true;
-    const dim = 1 - reading.value * 0.8;
-    planetMaterial.envMapIntensity = 0.9 * dim;
+    const dim = 1 - reading.value * 0.72;
+    cam.dolly.lerp(cam.dollyTarget, reducedMotion ? 1 : 1 - Math.exp(-dt * 3));
+    nudge.x += (nudge.tx - nudge.x) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 2));
+    nudge.y += (nudge.ty - nudge.y) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 2));
+    busy = atmo.update(dt, { dim: 0.55 + 0.45 * dim }) || busy;
+    planetMaterial.envMapIntensity = 0.95 * dim;
     ringMaterial.envMapIntensity = dim;
     moon.material.envMapIntensity = dim;
     atmosphere.material.uniforms.uStrength.value = 0.5 * dim;
@@ -399,6 +429,9 @@ async function start(canvasEl) {
     }
     applyCamera();
 
+    const projectsRoom = bus.state.room === 'projects' || bus.state.parent === 'projects';
+    worlds.group.visible = projectsRoom || performance.now() < worldsUntil;
+    if (worlds.group.visible) busy = worlds.update(dt) || busy;
     if (orbits) {
       orbits.group.visible = toolkitRoom || performance.now() < toolkitUntil;
     }
@@ -455,17 +488,12 @@ async function start(canvasEl) {
     },
     ensureOrbits,
     wake,
-    setPlaying(value) {
-      hud.setPlaying(value);
-      wake(value ? 1 : 0.5);
-    },
     pick(clientX, clientY) {
       if (!orbits) return null;
       return orbits.pick((clientX / width) * 2 - 1, -(clientY / height) * 2 + 1, camera);
     }
   };
   bus.universe = api;
-  bus.on('music:playing', (value) => api.setPlaying(value));
 
   resize();
   if (bus.state.room === 'toolkit') await ensureOrbits();

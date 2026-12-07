@@ -1,5 +1,5 @@
 // Chrome elements that belong to the page layout rather than to space:
-// the AYA wordmark in the entrance and the orbit ring around the music moon.
+// the AYA wordmark in the entrance.
 // They are drawn by the same renderer in a second, orthographic pass whose
 // coordinates are CSS pixels, so each one sits exactly over its DOM slot.
 
@@ -191,48 +191,6 @@ export function createHud(THREE, { env, reducedMotion }) {
     return Math.abs(before - wordmark.opacity) > 0.001;
   }
 
-  // ── Music moon ring ────────────────────────────────────────────────────
-  const ring = { group: new THREE.Group(), torus: null, bead: null, radius: 0, spin: 0, playing: false, opacity: 0 };
-  ring.tilt = new THREE.Group();
-  ring.tilt.rotation.set(0.62, 0.28, 0);
-  ring.group.add(ring.tilt);
-  scene.add(ring.group);
-  const ringMaterial = new THREE.MeshPhysicalMaterial({ color: 0xeef0f3, metalness: 1, roughness: 0.12, clearcoat: 0.5, transparent: true });
-  ring.bead = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), ringMaterial);
-  ring.tilt.add(ring.bead);
-
-  function placeRing(dt) {
-    const moon = document.querySelector('.music-moon');
-    if (!moon) {
-      ring.group.visible = false;
-      return false;
-    }
-    const rect = moon.getBoundingClientRect();
-    const radius = (rect.width / 2) * 1.42;
-    if (!ring.torus || Math.abs(radius - ring.radius) / Math.max(1, ring.radius) > 0.2) {
-      if (ring.torus) {
-        ring.tilt.remove(ring.torus);
-        ring.torus.geometry.dispose();
-      }
-      const tubePx = radius > 60 ? 1.6 : 0.9;
-      ring.torus = new THREE.Mesh(new THREE.TorusGeometry(1, tubePx / radius, 12, 160), ringMaterial);
-      ring.tilt.add(ring.torus);
-      ring.radius = radius;
-    }
-    const scale = radius;
-    ring.group.position.set(rect.left + rect.width / 2, -(rect.top + rect.height / 2), 50);
-    ring.tilt.scale.setScalar(scale);
-    const beadPx = Math.max(2.4, radius * 0.04);
-    ring.bead.scale.setScalar(beadPx / scale);
-    if (ring.playing && !reducedMotion) ring.spin += dt * 0.9;
-    ring.bead.position.set(Math.cos(ring.spin), Math.sin(ring.spin), 0);
-    const visible = moon.dataset.visible !== 'false' && rect.width > 4;
-    ring.opacity += ((visible ? 1 : 0) - ring.opacity) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 6));
-    ringMaterial.opacity = ring.opacity;
-    ring.group.visible = ring.opacity > 0.01;
-    return ring.playing && !reducedMotion;
-  }
-
   // ── API ────────────────────────────────────────────────────────────────
   return {
     scene,
@@ -256,17 +214,13 @@ export function createHud(THREE, { env, reducedMotion }) {
       pointer.x = x;
       pointer.y = y;
     },
-    setPlaying(value) {
-      ring.playing = value;
-    },
     // Returns true while something is still moving.
     update(dt, { homeVisible }) {
       const k = reducedMotion ? 1 : 1 - Math.exp(-dt * 4);
       pointer.sx += (pointer.x - pointer.sx) * k;
       pointer.sy += (pointer.y - pointer.sy) * k;
       const a = placeWordmark(dt, homeVisible);
-      const b = placeRing(dt);
-      return a || b || Math.abs(pointer.x - pointer.sx) > 0.001 || Math.abs(pointer.y - pointer.sy) > 0.001;
+      return a || Math.abs(pointer.x - pointer.sx) > 0.001 || Math.abs(pointer.y - pointer.sy) > 0.001;
     }
   };
 }
