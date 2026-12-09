@@ -236,3 +236,19 @@ window.addEventListener('room:change', () => {
   hovered = null;
   bus.emit('project:hover', null);
 });
+
+// ── Copy-to-clipboard links (Discord has no profile URL by username) ────────
+document.querySelectorAll('[data-copy]').forEach((button) => {
+  const hint = button.querySelector('.contact-copy-hint');
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(button.dataset.copy);
+      if (hint) hint.textContent = 'Copied';
+    } catch (error) {
+      if (hint) hint.textContent = 'Select to copy';
+    }
+    setTimeout(() => {
+      if (hint) hint.textContent = 'Copy';
+    }, 2000);
+  });
+});

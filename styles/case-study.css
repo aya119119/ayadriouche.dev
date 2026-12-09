@@ -1078,3 +1078,13 @@ details[open] > summary .cs-deep-icon::after {
     position: static;
   }
 }
+
+/* Demo first, then the measured numbers as a band. */
+.case-study > .cs-demo {
+  margin-bottom: 0;
+}
+
+.cs-metrics--band {
+  margin: 0 0 clamp(2.5rem, 6vw, 5rem);
+  border-top: 0;
+}

@@ -1812,3 +1812,116 @@
   z-index: 1;
   background: rgba(8, 10, 22, 0.6);
 }
+
+/* ── Project frames: empty until the real demo recordings arrive ─────────── */
+
+.pw-art {
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+}
+
+.pw-art canvas {
+  display: none;
+}
+
+.pw-demo {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+.pw-play {
+  position: relative;
+  width: 4.2rem;
+  height: 4.2rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: rgba(8, 10, 22, 0.5);
+  transition: border-color 300ms ease, background-color 300ms ease, transform 500ms var(--ease-out);
+}
+
+.pw-play::after {
+  position: absolute;
+  top: 50%;
+  left: 54%;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-left: 14px solid var(--paper);
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.pw-demo-label {
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.pw-demo small {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.pw-art:hover .pw-play,
+.pw-art:focus-visible .pw-play {
+  border-color: var(--violet);
+  background: rgba(167, 139, 250, 0.15);
+  transform: scale(1.06);
+}
+
+.pw-art:hover,
+.pw-art:focus-visible {
+  border-color: rgba(167, 139, 250, 0.6);
+}
+
+.pw-text:hover .pw-name,
+.pw-text:focus-visible .pw-name {
+  color: var(--paper);
+}
+
+.pw-text:hover .pi-cta,
+.pw-text:focus-visible .pi-cta {
+  color: var(--violet);
+  transform: translateX(0.4rem);
+}
+
+.contact-copy {
+  display: grid;
+  width: 100%;
+  gap: 0.3rem;
+  padding: 1rem 1rem 1rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.contact-copy > span:last-child {
+  color: var(--secondary);
+  font-size: 0.95rem;
+}
+
+.contact-copy-text {
+  user-select: all;
+}
+
+.contact-copy-hint {
+  margin-left: 0.5rem;
+  color: var(--violet);
+  font-family: var(--display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.contact-copy:hover,
+.contact-copy:focus-visible {
+  color: var(--violet);
+}

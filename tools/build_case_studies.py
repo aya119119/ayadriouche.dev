@@ -423,8 +423,8 @@ def media(p, key, label, ratio, kind):
 def demo(p):
     """A demo-video slot: site/site.js shows videos/<slug>-demo.mp4 as soon as that file exists."""
     src = f'videos/{p["slug"]}-demo.mp4'
-    fig = slot((' cs-media--video', f'data-video="{src}"'), 'Demo video', f'{p["name"]} — demo video', src, '16 / 9')
-    return f'      <div class="cs-demo reveal">\n        {fig}\n      </div>'
+    fig = slot((' cs-media--video', f'data-video="{src}"'), 'Demo · screen recording', f'{p["name"]} — demo video, coming soon', src, '16 / 9')
+    return f'      <div class="cs-demo reveal" id="demo-{p["slug"]}">\n        {fig}\n      </div>'
 
 
 def block(label, body, extra='', kicker=''):
@@ -479,15 +479,11 @@ def case(i, p):
         </div>
       </header>""")
 
-    # ── The project's world, with its numbers on top ──
-    metrics = ''
+    # ── The demo first (a screen recording, once provided), numbers beneath ──
+    out.append(demo(p))
     if p['metrics']:
         ms = ''.join(f'<div class="cs-metric"><b>{v}</b><span class="cs-metric-name">{k}</span><span class="cs-metric-context">{c}</span></div>' for v, k, c in p['metrics'])
-        metrics = f'\n        <div class="cs-metrics" aria-label="{p.get("metrics_label", "Measured results")}">{ms}</div>'
-    out.append(f"""      <div class="cs-sigil reveal">
-        <canvas data-art="{p["slug"]}" aria-hidden="true"></canvas>
-        <span class="cs-sigil-note" aria-hidden="true">Illustration</span>{metrics}
-      </div>""")
+        out.append(f'      <div class="cs-metrics cs-metrics--band reveal" aria-label="{p.get("metrics_label", "Measured results")}">{ms}</div>')
 
     # ── The problem, in one statement ──
     out.append(block('The problem', f'          <p class="cs-statement">{p["problem"]}</p>', ' cs-block--statement', 'Why this exists'))
@@ -510,7 +506,7 @@ def case(i, p):
     hero = [m for m in p['media'] if m[3] == 'wide']
     rest = [m for m in p['media'] if m[3] != 'wide']
     figs = ''.join('\n        ' + media(p, *m) for m in hero)
-    out.append(f'      <div class="cs-reel reveal">{figs}\n{demo(p)}\n      </div>')
+    out.append(f'      <div class="cs-reel reveal">{figs}\n      </div>')
     if rest:
         figs = '\n        '.join(media(p, *m) for m in rest)
         kinds = ' cs-gallery--phones' if all(m[3] == 'phone' for m in rest) else ''
@@ -586,16 +582,19 @@ def index():
         sub = f' <span class="pi-sub">{p["subtitle"]}</span>' if p.get('subtitle') else ''
         keys = ''.join(f'<span class="pw-key">{k}</span>' for k in p['keys'])
         rows.append(f"""        <li class="pw reveal">
-          <a class="pw-link" href="#projects/{p["slug"]}" data-project="{p["slug"]}">
-            <span class="pw-art"><canvas data-art="{p["slug"]}" aria-hidden="true"></canvas><span class="pw-num" aria-hidden="true">{i + 1:02d}</span></span>
-            <span class="pw-text">
+          <div class="pw-link">
+            <a class="pw-art" href="#demo-{p["slug"]}" data-project="{p["slug"]}" aria-label="Watch the {p["name"]} demo">
+              <span class="pw-num" aria-hidden="true">{i + 1:02d}</span>
+              <span class="pw-demo"><span class="pw-play" aria-hidden="true"></span><span class="pw-demo-label">Watch the demo</span><small>Screen recording · coming soon</small></span>
+            </a>
+            <a class="pw-text" href="#projects/{p["slug"]}" data-project="{p["slug"]}">
               <span class="pi-domain">{p["domain"]}</span>
               <h3 class="pw-name">{p["name"]}{sub}</h3>
               <span class="pw-problem">{p["problem_line"]}</span>
               <span class="pw-keys">{keys}</span>
-              <span class="pw-end">{award}<span class="pi-cta">Enter this world <span aria-hidden="true">→</span></span></span>
-            </span>
-          </a>
+              <span class="pw-end">{award}<span class="pi-cta">Read the case study <span aria-hidden="true">→</span></span></span>
+            </a>
+          </div>
         </li>""")
     return ('      <ol class="project-worlds">\n' + '\n'.join(rows) + '\n      </ol>')
 
