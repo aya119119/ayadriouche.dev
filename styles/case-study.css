@@ -739,3 +739,342 @@
 .cs-demo {
   margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
 }
+
+/* ══ Case study: a world to explore ═══════════════════════════════════════ */
+
+.cs-index {
+  font-family: var(--display);
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.cs-index b {
+  display: block;
+  background: var(--chrome-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-size: clamp(3.5rem, 7vw, 6.5rem);
+  font-weight: 700;
+  letter-spacing: -0.08em;
+  line-height: 0.9;
+}
+
+.cs-domain {
+  color: var(--violet) !important;
+}
+
+.case-study h2 {
+  font-size: clamp(3rem, 8vw, 8rem);
+  letter-spacing: -0.075em;
+  line-height: 0.88;
+}
+
+.cs-lede {
+  max-width: 40rem;
+  color: var(--silver);
+}
+
+.cs-header-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  align-items: end;
+}
+
+.cs-header-foot .cs-facts,
+.cs-header-foot .cs-repo {
+  margin-top: 1.6rem;
+}
+
+.cs-repo {
+  border-color: var(--line-strong);
+}
+
+.cs-repo:hover,
+.cs-repo:focus-visible {
+  border-color: var(--violet);
+}
+
+/* The world band: the project's illustration, its numbers on top. */
+.cs-sigil {
+  position: relative;
+  aspect-ratio: 21 / 9;
+  min-height: 260px;
+  margin-bottom: clamp(2.5rem, 6vw, 5rem);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse at 20% 10%, rgba(70, 92, 255, 0.18), transparent 55%),
+    radial-gradient(ellipse at 90% 100%, rgba(167, 139, 250, 0.18), transparent 55%),
+    linear-gradient(160deg, var(--ink-2), var(--ink));
+}
+
+.cs-sigil canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.cs-sigil-note {
+  position: absolute;
+  z-index: 1;
+  top: 0.7rem;
+  left: 0.8rem;
+  padding: 0.15rem 0.5rem;
+  background: rgba(8, 10, 22, 0.75);
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.cs-sigil .cs-metrics {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+}
+
+.cs-sigil .cs-metric {
+  background: linear-gradient(180deg, rgba(8, 10, 22, 0.5), rgba(8, 10, 22, 0.88));
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.cs-metric b {
+  background: var(--chrome-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  font-size: clamp(2.2rem, 4.4vw, 3.8rem) !important;
+}
+
+/* Blocks: a label column and a body, with a small kicker above labels. */
+.cs-kicker {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: var(--violet);
+  font-size: 0.72rem;
+}
+
+.cs-label {
+  display: block !important;
+}
+
+.cs-block--statement .cs-statement {
+  font-size: clamp(1.4rem, 2.6vw, 2.2rem) !important;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+}
+
+.cs-block--wide .cs-body {
+  max-width: none;
+}
+
+.cs-intro {
+  color: var(--secondary);
+}
+
+/* What I built: tiles rather than a list. */
+.cs-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px;
+  padding: 0;
+  margin: 1rem 0 0;
+  border: 1px solid var(--line);
+  background: var(--line);
+  list-style: none;
+}
+
+.cs-tiles li {
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+  padding: 1.2rem 1.2rem 1.4rem;
+  background: var(--ink);
+  transition: background-color 300ms ease;
+}
+
+.cs-tiles li:hover {
+  background: var(--ink-2);
+}
+
+.cs-tile-n {
+  color: var(--violet);
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.cs-tiles .cs-feature-name {
+  font-size: 1.25rem;
+}
+
+.cs-feature-text {
+  color: var(--secondary);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.cs-flow-stage {
+  background: linear-gradient(180deg, rgba(33, 21, 47, 0.55), rgba(13, 16, 32, 0.8)) !important;
+}
+
+.cs-flow-step {
+  color: var(--violet) !important;
+}
+
+.cs-flow-arrow::after {
+  border-color: var(--violet) !important;
+}
+
+/* The reel: screenshot and demo video side by side. */
+.cs-reel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.5rem);
+  padding: clamp(2rem, 4vw, 3.2rem) 0;
+  border-top: 1px solid var(--line);
+}
+
+.cs-reel .cs-demo {
+  margin: 0;
+}
+
+.cs-placeholder {
+  border-color: rgba(167, 139, 250, 0.3) !important;
+  background:
+    linear-gradient(135deg, transparent 49.85%, rgba(167, 139, 250, 0.08) 50%, transparent 50.15%),
+    linear-gradient(45deg, transparent 49.85%, rgba(167, 139, 250, 0.08) 50%, transparent 50.15%),
+    linear-gradient(160deg, rgba(33, 21, 47, 0.5), rgba(8, 10, 22, 0.8)) !important;
+}
+
+/* Technical deep-dive: expandable chapters. */
+.cs-deep {
+  padding: clamp(2rem, 4vw, 3.2rem) 0;
+  border-top: 1px solid var(--line);
+}
+
+.cs-deep > .cs-label {
+  margin-bottom: 1rem;
+}
+
+.cs-deep-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.cs-deep-item:first-of-type {
+  border-top: 1px solid var(--line);
+}
+
+.cs-deep-item > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 0;
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  cursor: pointer;
+  list-style: none;
+  transition: color 200ms ease, padding 300ms var(--ease-out);
+}
+
+.cs-deep-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.cs-deep-item > summary:hover,
+.cs-deep-item > summary:focus-visible {
+  padding-left: 0.5rem;
+  color: var(--violet);
+}
+
+.cs-deep-icon {
+  position: relative;
+  width: 0.9rem;
+  height: 0.9rem;
+  flex: none;
+}
+
+.cs-deep-icon::before,
+.cs-deep-icon::after {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  transition: transform 300ms var(--ease-out);
+}
+
+.cs-deep-icon::after {
+  transform: rotate(90deg);
+}
+
+details[open] > summary .cs-deep-icon::after {
+  transform: rotate(0);
+}
+
+.cs-deep-body {
+  max-width: 880px;
+  padding: 0 0 1.6rem;
+  animation: xp-open 450ms var(--ease-out);
+}
+
+.cs-deep-body > p {
+  margin: 0 0 1rem;
+  color: var(--secondary);
+}
+
+.cs-code-link .icon {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+.cs-pager-name {
+  font-size: clamp(1.6rem, 3vw, 2.6rem) !important;
+}
+
+.cs-pager-link:hover .cs-pager-name,
+.cs-pager-link:focus-visible .cs-pager-name {
+  color: var(--violet) !important;
+}
+
+/* Text sits on a quiet veil; the world band and media stay vivid. */
+.case-study::before {
+  background: linear-gradient(90deg, rgba(8, 10, 22, 0.7), rgba(8, 10, 22, 0.35) 70%, rgba(8, 10, 22, 0)) !important;
+}
+
+@media (max-width: 900px) {
+  .cs-reel {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-sigil {
+    aspect-ratio: auto;
+    min-height: 0;
+    display: grid;
+  }
+
+  .cs-sigil canvas {
+    position: relative;
+    height: 220px;
+  }
+
+  .cs-sigil .cs-metrics {
+    position: static;
+  }
+}

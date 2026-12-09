@@ -149,6 +149,18 @@ function init(mainEl) {
     });
   }
 
+  // Whatever is already on screen when a room opens is revealed straight
+  // away (the observer above handles everything that scrolls in later).
+  function revealInView(room) {
+    requestAnimationFrame(() => {
+      const limit = window.innerHeight * 0.92;
+      room.el.querySelectorAll('.reveal:not(.is-visible)').forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.top < limit && r.bottom > 0) el.classList.add('is-visible');
+      });
+    });
+  }
+
   // ── Navigation ────────────────────────────────────────────────────────
   function roomFor(element) {
     const el = element && element.closest('.room');
@@ -226,6 +238,7 @@ function init(mainEl) {
     syncIndicators();
     syncMedia();
     if (focus) next.el.focus({ preventScroll: true });
+    revealInView(next);
     window.dispatchEvent(new CustomEvent('room:change', { detail: { id: next.id } }));
   }
 

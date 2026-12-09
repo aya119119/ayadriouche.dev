@@ -53,24 +53,38 @@ const ART = {
       state.dots = Array.from({ length: 26 }, () => [r(), r(), r()]);
     }
     const n = state.noise;
-    const cell = Math.max(6, Math.round(w / 70));
-    for (let level = 1; level < 7; level++) {
-      const iso = level / 7;
-      ctx.strokeStyle = level % 3 === 0 ? 'rgba(70,92,255,0.55)' : 'rgba(167,139,250,0.22)';
-      ctx.lineWidth = level % 3 === 0 ? 1.2 : 0.8;
-      ctx.beginPath();
-      for (let y = 0; y < h; y += cell) {
-        for (let x = 0; x < w; x += cell) {
-          const f = (px, py) => n(px / w * 5 + t * 0.03, py / h * 3.4) * 0.7 + n(px / w * 11, py / h * 7) * 0.3;
-          const a = f(x, y) > iso;
-          const b = f(x + cell, y) > iso;
-          const c = f(x, y + cell) > iso;
-          if (a !== b) { ctx.moveTo(x + cell / 2, y); ctx.lineTo(x + cell / 2, y + cell * 0.5); }
-          if (a !== c) { ctx.moveTo(x, y + cell / 2); ctx.lineTo(x + cell * 0.5, y + cell / 2); }
-        }
-      }
-      ctx.stroke();
+    if (!state.layer || state.lw !== w || state.lh !== h) {
+      state.layer = document.createElement('canvas');
+      state.layer.width = Math.round(w);
+      state.layer.height = Math.round(h);
+      state.lw = w;
+      state.lh = h;
+      drawContours(state.layer.getContext('2d'), w, h, n);
     }
+    ctx.drawImage(state.layer, 0, 0, w, h);
+    drawSightings(ctx, w, h, t, state);
+  }
+};
+
+// A halftone elevation map: dot size follows the terrain, and the dots that
+// fall on a contour level glow, so the contours read without hard lines.
+function drawContours(ctx, w, h, n) {
+  const step = Math.max(7, Math.round(w / 64));
+  for (let y = step / 2; y < h; y += step) {
+    for (let x = step / 2; x < w; x += step) {
+      const v = n((x / w) * 4.2, (y / h) * 3) * 0.72 + n((x / w) * 10, (y / h) * 7) * 0.28;
+      const band = Math.abs(((v * 7) % 1) - 0.5);
+      const onContour = band > 0.4;
+      const r = (0.4 + v * 1.9) * (step / 10);
+      ctx.fillStyle = onContour ? 'rgba(167,139,250,0.85)' : `rgba(70,92,255,${0.12 + v * 0.35})`;
+      ctx.beginPath();
+      ctx.arc(x, y, onContour ? r * 1.15 : r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+}
+
+function drawSightings(ctx, w, h, t, state) {
     state.dots.forEach(([x, y, p]) => {
       const pulse = 0.5 + 0.5 * Math.sin(t * 2 + p * 6);
       ctx.fillStyle = C.silver;
@@ -91,8 +105,9 @@ const ART = {
     corner(dx * w + s / 2, dy * h - s / 2, -1, 1);
     corner(dx * w - s / 2, dy * h + s / 2, 1, -1);
     corner(dx * w + s / 2, dy * h + s / 2, -1, -1);
-  },
+}
 
+Object.assign(ART, {
   // Four mood clusters drifting around their centroids, over a waveform.
   moodscope(ctx, w, h, t, state) {
     if (!state.pts) {
@@ -348,7 +363,7 @@ const ART = {
     ctx.font = `600 ${Math.max(10, w * 0.02)}px "Space Grotesk", sans-serif`;
     ctx.fillText('SUMMARY', w * 0.6, h * 0.24 - 6);
   }
-};
+});
 
 function setup(canvas) {
   const draw = ART[canvas.dataset.art];
@@ -364,11 +379,16 @@ function setup(canvas) {
   function size() {
     const r = canvas.getBoundingClientRect();
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    w = Math.max(1, r.width);
-    h = Math.max(1, r.height);
+    const nw = Math.max(1, Math.round(r.width));
+    const nh = Math.max(1, Math.round(r.height));
+    // Only touch the backing store when the size really changed (no feedback loops).
+    if (nw === w && nh === h) return false;
+    w = nw;
+    h = nh;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return true;
   }
 
   function paint(now) {
@@ -377,19 +397,30 @@ function setup(canvas) {
     draw(ctx, w, h, reducedMotion ? 4 : (now - start) / 1000, state);
   }
 
+  const room = canvas.closest('.room');
+  const inOpenRoom = () => !room || room.classList.contains('is-active');
+  let lastPaint = 0;
   function loop(now) {
-    if (!visible) {
+    if (!visible || !inOpenRoom() || document.hidden) {
       raf = 0;
       return;
     }
-    paint(now);
+    if (now - lastPaint > 33) {
+      paint(now);
+      lastPaint = now;
+    }
     raf = requestAnimationFrame(loop);
   }
+  window.addEventListener('room:change', () => {
+    if (visible && inOpenRoom() && !raf) raf = requestAnimationFrame(loop);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (visible && inOpenRoom() && !raf && !document.hidden) raf = requestAnimationFrame(loop);
+  });
 
   new ResizeObserver(() => {
-    size();
-    paint(performance.now());
-  }).observe(canvas);
+    if (size()) paint(performance.now());
+  }).observe(canvas.parentElement);
 
   new IntersectionObserver((entries) => {
     visible = entries[0].isIntersecting && !reducedMotion;

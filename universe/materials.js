@@ -19,10 +19,10 @@ export function studioEnvironment(THREE, renderer) {
         void main(){
           float y = vP.y;
           vec3 zenith = vec3(0.93, 0.94, 1.0);
-          vec3 violet = vec3(0.42, 0.33, 0.78);
+          vec3 violet = vec3(0.34, 0.31, 0.52);
           vec3 sky = mix(violet, zenith, smoothstep(0.08, 0.85, y));
           // A blue wash on one side of the sky, violet on the other.
-          sky = mix(sky, vec3(0.24, 0.32, 1.0), smoothstep(0.2, 1.0, -vP.x) * (1.0 - smoothstep(0.5, 0.95, y)) * 0.65);
+          sky = mix(sky, vec3(0.26, 0.33, 0.95), smoothstep(0.2, 1.0, -vP.x) * (1.0 - smoothstep(0.5, 0.95, y)) * 0.45);
           vec3 band = vec3(0.07, 0.04, 0.1);
           vec3 ground = mix(vec3(0.02, 0.02, 0.06), vec3(0.12, 0.14, 0.34), smoothstep(-0.03, -0.7, y));
           vec3 c = y > 0.0 ? mix(band, sky, smoothstep(0.0, 0.12, y)) : ground;
@@ -42,8 +42,8 @@ export function studioEnvironment(THREE, renderer) {
     env.add(mesh);
   };
   box(14, 4, 0xffffff, 2.6, [0, 9, 0], [Math.PI / 2, 0, 0]); // overhead softbox
-  box(2.2, 12, 0x465cff, 3.2, [-9, 2, 2], [0, Math.PI / 2, 0]); // electric-blue strip, left
-  box(1.4, 10, 0xa78bfa, 2.6, [9, 1, -3], [0, -Math.PI / 2, 0]); // ultraviolet strip, right
+  box(2.2, 12, 0x465cff, 2.1, [-9, 2, 2], [0, Math.PI / 2, 0]); // electric-blue strip, left
+  box(1.4, 10, 0xa78bfa, 1.5, [9, 1, -3], [0, -Math.PI / 2, 0]); // ultraviolet strip, right
   box(5, 1.2, 0xe7e8f0, 1.0, [3, 1, -10], [0, 0, 0]); // back kicker
   box(0.5, 0.5, 0xd7f36a, 1.4, [-4, 0.6, -9], [0, 0.3, 0]); // a tiny lime glint
 

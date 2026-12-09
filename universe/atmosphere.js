@@ -7,7 +7,7 @@ import { seeded } from './materials.js';
 
 // Colours are light, not paint: [deep, glow, highlight, density 0–1].
 export const ATMOSPHERES = {
-  home: { deep: 0x21152f, glow: 0x465cff, hi: 0xa78bfa, density: 1.0 },
+  home: { deep: 0x1a1230, glow: 0x465cff, hi: 0xa78bfa, density: 0.8 },
   about: { deep: 0x21152f, glow: 0x6b4fd6, hi: 0xe7c9ff, density: 0.55 },
   experiences: { deep: 0x0b1030, glow: 0x2f45d9, hi: 0x9fb0ff, density: 0.7 },
   projects: { deep: 0x1a1240, glow: 0x7a5cf0, hi: 0x465cff, density: 0.9 },
@@ -20,34 +20,67 @@ export const ATMOSPHERES = {
 const NEBULA_VERT = `varying vec3 vDir;
 void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 
-// fbm noise on the view direction: soft, layered clouds of light.
-const NEBULA_FRAG = `precision highp float;
-varying vec3 vDir;
-uniform vec3 uDeep; uniform vec3 uGlow; uniform vec3 uHi;
-uniform float uDensity; uniform float uTime; uniform float uDim; uniform vec3 uFocus;
+// Baked once: fbm clouds and filaments over the whole sky, stored in an
+// equirectangular texture (r = clouds, g = filaments).
+const BAKE_FRAG = `precision highp float;
+varying vec2 vUv;
 float hash(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x){
   vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
 }
-float fbm(vec3 p){ float v = 0.0; float a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
+float fbm(vec3 p){ float v = 0.0; float a = 0.5; for (int i = 0; i < 6; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; } return v; }
 void main(){
-  vec3 d = normalize(vDir);
-  vec3 q = d * 2.2 + vec3(0.0, uTime * 0.004, uTime * 0.002);
+  float lon = (vUv.x - 0.5) * 6.2831853;
+  float lat = (vUv.y - 0.5) * 3.1415926;
+  vec3 d = vec3(cos(lat) * sin(lon), sin(lat), cos(lat) * cos(lon));
+  vec3 q = d * 2.2;
   float warp = fbm(q + fbm(q * 1.7) * 1.3);
   float clouds = smoothstep(0.42, 0.95, warp);
   float filaments = pow(smoothstep(0.55, 0.9, fbm(q * 3.1 + 4.0)), 2.0);
-  // Light pools around a focus direction that follows the room.
-  float pool = pow(max(dot(d, normalize(uFocus)), 0.0), 3.0);
-  vec3 col = uDeep * (0.35 + 0.65 * clouds);
-  col += uGlow * clouds * (0.25 + 0.9 * pool) * uDensity;
-  col += uHi * filaments * 0.35 * uDensity * (0.4 + pool);
-  col *= uDim;
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(clouds, filaments, 0.0, 1.0);
 }`;
 
-export function createAtmosphere(THREE, { low, reducedMotion }) {
+// Per frame: one texture lookup, tinted by the room's light.
+const NEBULA_FRAG = `precision highp float;
+varying vec3 vDir;
+uniform sampler2D uField;
+uniform vec3 uDeep; uniform vec3 uGlow; uniform vec3 uHi;
+uniform float uDensity; uniform float uDim; uniform vec3 uFocus;
+void main(){
+  vec3 d = normalize(vDir);
+  vec2 uv = vec2(atan(d.x, d.z) / 6.2831853 + 0.5, asin(clamp(d.y, -1.0, 1.0)) / 3.1415926 + 0.5);
+  vec2 f = texture2D(uField, uv).rg;
+  float pool = pow(max(dot(d, normalize(uFocus)), 0.0), 3.0);
+  vec3 col = uDeep * (0.25 + 0.55 * f.r);
+  col += uGlow * f.r * (0.12 + 0.55 * pool) * uDensity;
+  col += uHi * f.g * 0.35 * uDensity * (0.4 + pool);
+  gl_FragColor = vec4(col * uDim, 1.0);
+}`;
+
+function bakeField(THREE, renderer, low) {
+  const w = low ? 512 : 1024;
+  const target = new THREE.WebGLRenderTarget(w, w / 2, { depthBuffer: false, wrapS: THREE.RepeatWrapping });
+  target.texture.wrapS = THREE.RepeatWrapping;
+  target.texture.colorSpace = THREE.NoColorSpace;
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  const quad = new THREE.Mesh(
+    new THREE.PlaneGeometry(2, 2),
+    new THREE.ShaderMaterial({ vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }', fragmentShader: BAKE_FRAG })
+  );
+  scene.add(quad);
+  const previous = renderer.getRenderTarget();
+  renderer.setRenderTarget(target);
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(previous);
+  quad.geometry.dispose();
+  quad.material.dispose();
+  return target.texture;
+}
+
+export function createAtmosphere(THREE, { low, reducedMotion, renderer }) {
   const group = new THREE.Group();
   const random = seeded(31);
   const current = { deep: new THREE.Color(), glow: new THREE.Color(), hi: new THREE.Color(), density: 1 };
@@ -63,11 +96,11 @@ export function createAtmosphere(THREE, { low, reducedMotion }) {
 
   // ── Nebula sky ─────────────────────────────────────────────────────────
   const uniforms = {
+    uField: { value: bakeField(THREE, renderer, low) },
     uDeep: { value: current.deep.clone() },
     uGlow: { value: current.glow.clone() },
     uHi: { value: current.hi.clone() },
     uDensity: { value: 1 },
-    uTime: { value: 0 },
     uDim: { value: 1 },
     uFocus: { value: new THREE.Vector3(0.4, 0.2, 1) }
   };
@@ -102,7 +135,7 @@ export function createAtmosphere(THREE, { low, reducedMotion }) {
   }
   const textures = [cloudTexture(3), cloudTexture(8), cloudTexture(21)];
   const banks = [];
-  const count = low ? 14 : 34;
+  const count = low ? 10 : 20;
   for (let i = 0; i < count; i++) {
     // Clouds gather along the camera's journeys: around the planet, the
     // project constellation, the toolkit lab and the deep field behind.
@@ -115,7 +148,7 @@ export function createAtmosphere(THREE, { low, reducedMotion }) {
     sprite.scale.set(s, s * (0.5 + random() * 0.4), 1);
     sprite.material.rotation = random() * Math.PI;
     group.add(sprite);
-    banks.push({ sprite, base: 0.18 + random() * 0.3, hue: random(), drift: (random() - 0.5) * 0.02 });
+    banks.push({ sprite, base: 0.1 + random() * 0.18, hue: random(), drift: (random() - 0.5) * 0.02 });
   }
 
   // ── Orbital light trails: comets on long inclined ellipses ─────────────
@@ -170,8 +203,9 @@ export function createAtmosphere(THREE, { low, reducedMotion }) {
       uniforms.uGlow.value.copy(current.glow);
       uniforms.uHi.value.copy(current.hi);
       uniforms.uDensity.value = current.density;
-      uniforms.uTime.value = time;
       uniforms.uDim.value = dim;
+      // The sky drifts very slowly, so the clouds are never quite still.
+      sky.rotation.y = time * 0.002;
 
       banks.forEach((b) => {
         b.sprite.material.color.copy(current.glow).lerp(current.hi, b.hue * 0.6);

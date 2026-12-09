@@ -22,7 +22,8 @@
 }
 
 .hero-kicker {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   gap: 0.7rem;
   align-items: center;
   margin: 0 0 1.2rem;
@@ -223,6 +224,10 @@
     left: var(--gutter);
     right: auto;
     width: min(30vw, 130px);
+  }
+
+  .hero-portrait figcaption span:last-child {
+    display: none;
   }
 
   .hero-signals {
@@ -673,8 +678,8 @@
 
 .xp-year {
   position: absolute;
-  right: -0.1em;
-  bottom: -0.35em;
+  right: 0.2em;
+  bottom: 0.3em;
   background: var(--chrome-text);
   -webkit-background-clip: text;
   background-clip: text;
@@ -891,7 +896,10 @@
   transition: border-color 400ms ease, transform 700ms var(--ease-out);
 }
 
+/* Absolutely positioned so the canvas can never size its own frame. */
 .pw-art canvas {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;

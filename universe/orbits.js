@@ -24,7 +24,9 @@ export function createOrbits(THREE, { origin, categories, reducedMotion, lowDeta
   const group = new THREE.Group();
   group.position.set(...origin);
 
-  const core = new THREE.Mesh(new THREE.SphereGeometry(2.3, lowDetail ? 48 : 96, lowDetail ? 32 : 64), chrome(THREE, { roughness: 0.06 }));
+  const core = new THREE.Mesh(new THREE.SphereGeometry(2.3, lowDetail ? 48 : 96, lowDetail ? 32 : 64), chrome(THREE, { roughness: 0.06, iridescence: 1 }));
+  // Each orbit has its own light, from electric blue (foundations) to ultraviolet (tools).
+  const HUES = [0x7d8cff, 0x8f7bff, 0xa78bfa, 0x6f9bff, 0xc8b8ff];
   group.add(core);
 
   const bodyGeo = new THREE.SphereGeometry(1, lowDetail ? 20 : 32, lowDetail ? 14 : 22);
@@ -42,7 +44,7 @@ export function createOrbits(THREE, { origin, categories, reducedMotion, lowDeta
     tilt.add(spin);
     group.add(tilt);
 
-    const lineMaterial = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2, depthWrite: false });
+    const lineMaterial = new THREE.LineBasicMaterial({ color: HUES[ci % HUES.length], transparent: true, opacity: 0.2, depthWrite: false });
     const curve = new THREE.EllipseCurve(0, 0, shape.radius, shape.radius * shape.squash, 0, Math.PI * 2);
     const points = curve.getPoints(240);
     const line = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(points), lineMaterial);
@@ -52,7 +54,7 @@ export function createOrbits(THREE, { origin, categories, reducedMotion, lowDeta
       tilt.add(inner);
     }
 
-    const material = chrome(THREE, { roughness: 0.12, clearcoat: 0.4 });
+    const material = chrome(THREE, { roughness: 0.12, clearcoat: 0.4, tint: new THREE.Color(HUES[ci % HUES.length]).lerp(new THREE.Color(0xffffff), 0.65).getHex() });
     material.transparent = true;
 
     const clusters = cat.clusters || null;
@@ -139,7 +141,7 @@ export function createOrbits(THREE, { origin, categories, reducedMotion, lowDeta
         if (!reducedMotion) o.spin.rotation.z += dt * o.shape.speed * (quiet ? 0.25 : 1);
         o.tilt.quaternion.slerp(presented === o.id ? presentQ : o.base, k);
         const active = !focus || focus === o.id;
-        const lineTarget = !focus ? 0.22 : active ? 0.7 : 0.05;
+        const lineTarget = !focus ? 0.32 : active ? 0.9 : 0.05;
         const bodyTarget = !focus ? 1 : active ? 1 : 0.14;
         o.lineOpacity += (lineTarget - o.lineOpacity) * k;
         o.lineMaterial.opacity = o.lineOpacity;

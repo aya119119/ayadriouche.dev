@@ -7,9 +7,6 @@ import { shelves } from './data.js';
 import { tracks } from '../music/tracks.js';
 import { select, state } from '../music/player.js';
 
-const root = document.querySelector('.archive');
-if (root) init(root);
-
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -112,3 +109,6 @@ function init(section) {
 
   show(current, false);
 }
+
+const root = document.querySelector('.archive');
+if (root) init(root);

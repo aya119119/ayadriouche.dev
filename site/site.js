@@ -219,3 +219,20 @@ document.querySelectorAll('[data-icon]').forEach((icon) => {
 
 const year = document.getElementById('year');
 if (year) year.textContent = String(new Date().getFullYear());
+
+// ── Project worlds: hovering or focusing a project lights its world in 3D ──
+let hovered = null;
+function projectFrom(event) {
+  const link = event.target.closest && event.target.closest('[data-project]');
+  const slug = link ? link.dataset.project : null;
+  if (slug !== hovered) {
+    hovered = slug;
+    bus.emit('project:hover', slug);
+  }
+}
+document.addEventListener('pointerover', projectFrom);
+document.addEventListener('focusin', projectFrom);
+window.addEventListener('room:change', () => {
+  hovered = null;
+  bus.emit('project:hover', null);
+});

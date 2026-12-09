@@ -30,9 +30,9 @@ const LANDSCAPE = {
   // Above the planet's pole, looking down across the rings.
   about: { pos: [-40, 70, 120], target: [0, 0, 0], sx: 0.3, sy: -0.19, fov: 30, dolly: [-20, 30, 60] },
   // Skimming the rings: a cinematic low pass beside the planet's limb.
-  experiences: { pos: [26, 6, 52], target: [0, 0, 0], sx: 0.52, sy: 0.04, fov: 32, dolly: [20, -4, 40] },
+  experiences: { pos: [26, 6, 52], target: [0, 0, 0], sx: 0.55, sy: 0.62, fov: 32, dolly: [20, -4, 40] },
   // Entering the constellation of project worlds.
-  projects: { pos: [P[0] - 10, P[1] + 18, P[2] + 110], target: [P[0] + 2, P[1] + 2, P[2]], sx: 0.26, sy: -0.2, fov: 34, dolly: [0, 10, 60] },
+  projects: { pos: [P[0] - 16, P[1] + 26, P[2] + 167], target: [P[0] + 2, P[1] + 2, P[2]], sx: 0.3, sy: -0.24, fov: 34, dolly: [0, 14, 80] },
   toolkit: { toolkit: true, fov: 32 },
   // The exhibition: far out, the planet small, the deep field around it.
   community: { pos: [-120, -30, 260], target: [0, 0, 0], sx: 0.38, sy: -0.31, fov: 30, dolly: [-40, 0, 80] },
@@ -47,7 +47,7 @@ const PORTRAIT = {
   home: { pos: [16, 9, 112], target: [0, 1, 0], sx: 0.28, sy: -0.39, fov: 34, dolly: [0, 6, 30] },
   about: { pos: [-40, 70, 120], target: [0, 0, 0], sx: 0.36, sy: -0.36, fov: 34, dolly: [-20, 30, 60] },
   experiences: { pos: [26, 6, 60], target: [0, 0, 0], sx: 0.52, sy: -0.34, fov: 36, dolly: [20, -4, 40] },
-  projects: { pos: [P[0] - 10, P[1] + 18, P[2] + 150], target: [P[0] + 2, P[1] + 2, P[2]], sx: 0.2, sy: -0.34, fov: 38, dolly: [0, 10, 60] },
+  projects: { pos: [P[0] - 14, P[1] + 24, P[2] + 215], target: [P[0] + 2, P[1] + 2, P[2]], sx: 0.16, sy: -0.36, fov: 38, dolly: [0, 10, 60] },
   toolkit: { toolkit: true, fov: 36 },
   community: { pos: [-120, -30, 260], target: [0, 0, 0], sx: 0.34, sy: -0.37, fov: 34, dolly: [-40, 0, 80] },
   universe: { pos: [-30, 10, 70], target: [0, 0, 0], sx: 0.5, sy: 0.5, fov: 36, dolly: [-10, 6, 30] },
@@ -60,9 +60,9 @@ const PORTRAIT = {
 function caseStation(slug, portrait) {
   const w = worldPosition(slug);
   return {
-    pos: [w[0] - 8, w[1] + 5, w[2] + (portrait ? 34 : 26)],
+    pos: [w[0] - 8, w[1] + 5, w[2] + (portrait ? 38 : 33)],
     target: w,
-    sx: portrait ? 0.3 : 0.34,
+    sx: portrait ? 0.32 : 0.39,
     sy: portrait ? -0.36 : -0.24,
     fov: portrait ? 38 : 32,
     dolly: [-6, 8, 40]

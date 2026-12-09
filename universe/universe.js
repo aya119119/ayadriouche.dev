@@ -77,7 +77,7 @@ async function start(canvasEl) {
   // ── Planet ─────────────────────────────────────────────────────────────
   const planetGroup = new THREE.Group();
   scene.add(planetGroup);
-  const planetMaterial = chrome(THREE, { roughness: 0.16, clearcoat: 0.35, normalMap: planetNormalMap(THREE, low ? 512 : 1024, low ? 256 : 512), normalScale: 0.22, envMapIntensity: 0.95, iridescence: 0.35, tint: 0xe9eaff });
+  const planetMaterial = chrome(THREE, { roughness: 0.16, clearcoat: 0.35, normalMap: planetNormalMap(THREE, low ? 512 : 1024, low ? 256 : 512), normalScale: 0.22, envMapIntensity: 0.95, iridescence: 0.25, tint: 0xeef0fb });
   const planet = new THREE.Mesh(new THREE.SphereGeometry(10, low ? 64 : 128, low ? 48 : 96), planetMaterial);
   planet.rotation.z = 0.32;
   planetGroup.add(planet);
@@ -90,7 +90,7 @@ async function start(canvasEl) {
       depthWrite: false,
       side: THREE.BackSide,
       blending: THREE.AdditiveBlending,
-      uniforms: { uStrength: { value: 0.5 } },
+      uniforms: { uStrength: { value: 0.3 } },
       vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
       fragmentShader: 'uniform float uStrength; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.2); gl_FragColor = vec4(mix(vec3(0.27,0.36,1.0), vec3(0.65,0.55,0.98), f) * f * uStrength * 1.4, 1.0); }'
     })
@@ -153,7 +153,7 @@ async function start(canvasEl) {
   scene.add(stars);
 
   // Atmosphere: nebula sky, cloud banks at several depths, light trails.
-  const atmo = createAtmosphere(THREE, { low, reducedMotion });
+  const atmo = createAtmosphere(THREE, { low, reducedMotion, renderer });
   scene.add(atmo.group);
 
   // The project constellation (one world per project).
@@ -411,7 +411,7 @@ async function start(canvasEl) {
     planetMaterial.envMapIntensity = 0.95 * dim;
     ringMaterial.envMapIntensity = dim;
     moon.material.envMapIntensity = dim;
-    atmosphere.material.uniforms.uStrength.value = 0.5 * dim;
+    atmosphere.material.uniforms.uStrength.value = 0.3 * dim;
     guide.material.opacity = 0.16 * dim;
     // Pointer-responsive reflections: turn the studio around the chrome.
     scene.environmentRotation.set(parallax.sy * 0.25, parallax.sx * 0.6 + clock.now * (reducedMotion ? 0 : 0.01), 0);
