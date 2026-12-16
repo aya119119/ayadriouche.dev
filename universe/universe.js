@@ -77,7 +77,7 @@ async function start(canvasEl) {
   // ── Planet ─────────────────────────────────────────────────────────────
   const planetGroup = new THREE.Group();
   scene.add(planetGroup);
-  const planetMaterial = chrome(THREE, { roughness: 0.16, clearcoat: 0.35, normalMap: planetNormalMap(THREE, low ? 512 : 1024, low ? 256 : 512), normalScale: 0.22, envMapIntensity: 0.95, iridescence: 0.25, tint: 0xeef0fb });
+  const planetMaterial = chrome(THREE, { roughness: 0.16, clearcoat: 0.35, normalMap: planetNormalMap(THREE, low ? 512 : 1024, low ? 256 : 512), normalScale: 0.22, envMapIntensity: 0.95, tint: 0xf2f3f6 });
   const planet = new THREE.Mesh(new THREE.SphereGeometry(10, low ? 64 : 128, low ? 48 : 96), planetMaterial);
   planet.rotation.z = 0.32;
   planetGroup.add(planet);
@@ -92,7 +92,7 @@ async function start(canvasEl) {
       blending: THREE.AdditiveBlending,
       uniforms: { uStrength: { value: 0.3 } },
       vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-      fragmentShader: 'uniform float uStrength; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.2); gl_FragColor = vec4(mix(vec3(0.27,0.36,1.0), vec3(0.65,0.55,0.98), f) * f * uStrength * 1.4, 1.0); }'
+      fragmentShader: 'uniform float uStrength; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(vN, vV)), 3.2); gl_FragColor = vec4(mix(vec3(0.45,0.5,0.62), vec3(0.8,0.83,0.9), f) * f * uStrength * 1.4, 1.0); }'
     })
   );
   planetGroup.add(atmosphere);
@@ -101,13 +101,13 @@ async function start(canvasEl) {
   const ringTilt = new THREE.Group();
   ringTilt.rotation.set(1.32, 0, -0.32);
   planetGroup.add(ringTilt);
-  const ringMaterial = chrome(THREE, { roughness: 0.1, clearcoat: 0.3, iridescence: 0.5 });
+  const ringMaterial = chrome(THREE, { roughness: 0.1, clearcoat: 0.3 });
   const ringA = new THREE.Mesh(new THREE.TorusGeometry(15.5, 0.06, 12, low ? 200 : 360), ringMaterial);
   const ringB = new THREE.Mesh(new THREE.TorusGeometry(18, 0.035, 10, low ? 200 : 360), ringMaterial);
   ringTilt.add(ringA, ringB);
   const guide = new THREE.LineLoop(
     new THREE.BufferGeometry().setFromPoints(new THREE.EllipseCurve(0, 0, 26, 26, 0, Math.PI * 2).getPoints(360)),
-    new THREE.LineBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.2, depthWrite: false })
+    new THREE.LineBasicMaterial({ color: 0x9fb0cc, transparent: true, opacity: 0.2, depthWrite: false })
   );
   ringTilt.add(guide);
 
@@ -275,7 +275,7 @@ async function start(canvasEl) {
       cam.to = to;
       cam.t = 0;
       const distance = cam.from.pos.distanceTo(to.pos);
-      cam.duration = Math.min(2.6, 1.3 + distance / 420);
+      cam.duration = Math.min(1.9, 1.0 + distance / 500);
     }
     wake(cam.duration + 0.4);
   }

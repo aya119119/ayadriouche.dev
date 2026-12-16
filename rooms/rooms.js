@@ -23,10 +23,10 @@ const LABELS = {
   contact: 'Contact'
 };
 
-const SWITCH_LOCK_MS = 1150; // matches the CSS room transition
+const SWITCH_LOCK_MS = 750; // matches the CSS room transition
 const WHEEL_GESTURE_GAP_MS = 220; // a pause this long starts a new wheel gesture
-const WHEEL_THRESHOLD = 40;
-const SWIPE_THRESHOLD = 60;
+const WHEEL_THRESHOLD = 28;
+const SWIPE_THRESHOLD = 50;
 
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const main = document.querySelector('main');

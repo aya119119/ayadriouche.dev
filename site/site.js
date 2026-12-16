@@ -252,3 +252,23 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
     }, 2000);
   });
 });
+
+// ── Résumé: downloads once resume/Aya-Driouche-Resume.pdf is in media.json ──
+fetch('media.json', { cache: 'no-cache' })
+  .then((response) => (response.ok ? response.json() : []))
+  .catch(() => [])
+  .then((present) => {
+    const note = document.querySelector('.resume-note');
+    document.querySelectorAll('[data-resume]').forEach((link) => {
+      if (present.includes(link.dataset.resume)) return;
+      link.classList.add('is-pending');
+      link.setAttribute('aria-disabled', 'true');
+      link.removeAttribute('download');
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        if (note) note.textContent = 'My résumé is on its way — email me in the meantime and I’ll send it.';
+        if (!link.classList.contains('contact-resume')) link.dataset.tip = 'Coming soon';
+        setTimeout(() => delete link.dataset.tip, 2200);
+      });
+    });
+  });

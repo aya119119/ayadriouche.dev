@@ -63,13 +63,13 @@
 .tk-cat:hover,
 .tk-cat:focus-visible {
   color: var(--paper);
-  background: rgba(231, 232, 240, 0.035);
+  background: rgba(237, 238, 240, 0.035);
 }
 
 .tk-cat[aria-pressed="true"] {
   padding-left: 0.8rem;
   color: var(--paper);
-  background: linear-gradient(90deg, rgba(231, 232, 240, 0.08), transparent);
+  background: linear-gradient(90deg, rgba(237, 238, 240, 0.08), transparent);
 }
 
 .tk-cat[aria-pressed="true"]::before {
@@ -184,7 +184,7 @@
   padding: 0.45rem 0.8rem;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: rgba(8, 10, 22, 0.45);
+  background: rgba(5, 6, 8, 0.45);
   color: var(--paper);
   font-size: 0.95rem;
   line-height: 1.35;
@@ -201,14 +201,14 @@
 .tk-tech:hover,
 .tk-tech:focus-visible {
   border-color: var(--line-strong);
-  background: rgba(231, 232, 240, 0.06);
+  background: rgba(237, 238, 240, 0.06);
 }
 
 /* Silver selection: the same white ring as in 3D. */
 .tk-tech[aria-pressed="true"] {
   border-color: #ffffff;
-  background: rgba(231, 232, 240, 0.1);
-  box-shadow: 0 0 0 3px rgba(231, 232, 240, 0.14);
+  background: rgba(237, 238, 240, 0.1);
+  box-shadow: 0 0 0 3px rgba(237, 238, 240, 0.14);
 }
 
 .tk-tech[aria-pressed="true"] .tk-tech-count {
@@ -269,7 +269,7 @@
   top: 0;
   left: 0;
   padding: 0.12rem 0.45rem;
-  background: rgba(8, 10, 22, 0.62);
+  background: rgba(5, 6, 8, 0.62);
   color: var(--secondary);
   font-family: var(--display);
   font-size: 0.78rem;
@@ -385,7 +385,7 @@
   font-family: var(--display);
   font-size: 1.7rem;
   font-weight: 500;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.022em;
   line-height: 1.1;
 }
 
@@ -436,7 +436,7 @@
 .tk-detail-projects a:hover,
 .tk-detail-projects a:focus-visible {
   border-color: var(--paper);
-  background: rgba(231, 232, 240, 0.06);
+  background: rgba(237, 238, 240, 0.06);
 }
 
 /* Without 3D the grid is the whole interface. */

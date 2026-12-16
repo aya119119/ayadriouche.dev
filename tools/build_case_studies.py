@@ -616,7 +616,7 @@ if __name__ == '__main__':
     # media.json lists the image/video slots whose files exist, so the page
     # shows them (site/site.js) without requesting files that aren't there.
     import json
-    wanted = sorted(set(re.findall(r'data-(?:src|video)="([^"]+)"', html)))
+    wanted = sorted(set(re.findall(r'data-(?:src|video|resume)="([^"]+)"', html)))
     present = [f for f in wanted if (ROOT / f).is_file()]
     (ROOT / 'media.json').write_text(json.dumps(present, indent=1) + '\n', encoding='utf-8', newline='\n')
     print(f'{len(present)} of {len(wanted)} media files present (media.json)')

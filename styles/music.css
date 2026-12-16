@@ -44,8 +44,8 @@
   display: block;
   padding: 11px;
   border-radius: 50%;
-  background: conic-gradient(from calc(210deg + var(--turn) * 0.25), #ffffff, var(--accent) 14%, #e7e8f0 28%, #1c1a3a 46%, var(--accent-2) 62%, #5c628f 80%, #ffffff);
-  box-shadow: 0 30px 70px rgba(8, 10, 22, 0.7), 0 0 0 1.5px rgba(255, 255, 255, 0.4) inset;
+  background: conic-gradient(from calc(210deg + var(--turn) * 0.25), #ffffff, var(--accent) 14%, #e7e8f0 28%, #15181f 46%, var(--accent-2) 62%, #5c628f 80%, #ffffff);
+  box-shadow: 0 30px 70px rgba(5, 6, 8, 0.7), 0 0 0 1.5px rgba(255, 255, 255, 0.4) inset;
   transition: background 1.2s ease;
 }
 
@@ -75,7 +75,7 @@
   border-radius: 50%;
   background:
     radial-gradient(circle, #e7e8f0 0 3.2%, #1a1d33 3.3% 7%, transparent 7.1%),
-    repeating-radial-gradient(circle, transparent 0 9px, rgba(8, 10, 22, 0.16) 9px 10px);
+    repeating-radial-gradient(circle, transparent 0 9px, rgba(5, 6, 8, 0.16) 9px 10px);
   content: "";
 }
 
@@ -98,7 +98,7 @@
   margin: -29px 0 0 -29px;
   place-items: center;
   border-radius: 50%;
-  background: rgba(8, 10, 22, 0.68);
+  background: rgba(5, 6, 8, 0.68);
   color: var(--paper);
   opacity: 0;
   transition: opacity 300ms ease;
@@ -254,7 +254,7 @@
   padding: 1.1rem 1.2rem 1rem;
   border: 1px solid var(--line-strong);
   background: rgba(8, 9, 11, 0.96);
-  box-shadow: 0 20px 60px rgba(8, 10, 22, 0.7);
+  box-shadow: 0 20px 60px rgba(5, 6, 8, 0.7);
   opacity: 0;
   transform: translateY(-6px);
   transition: opacity 240ms ease, transform 300ms var(--ease-out);
@@ -298,7 +298,7 @@
   font-family: var(--display);
   font-size: 1.35rem;
   font-weight: 500;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.017em;
   line-height: 1.15;
 }
 
@@ -335,7 +335,7 @@
 .music-btn:hover,
 .music-btn:focus-visible {
   border-color: var(--paper);
-  background: rgba(231, 232, 240, 0.06);
+  background: rgba(237, 238, 240, 0.06);
 }
 
 .music-btn--play {
@@ -439,7 +439,7 @@
   font-family: var(--display);
   font-size: clamp(2rem, 4vw, 3.4rem);
   font-weight: 500;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.03em;
   line-height: 1;
 }
 
@@ -552,7 +552,7 @@
 
 .mu-track:hover,
 .mu-track:focus-visible {
-  background: rgba(231, 232, 240, 0.04);
+  background: rgba(237, 238, 240, 0.04);
 }
 
 .mu-track img {
@@ -654,5 +654,67 @@
 
   .mu-disc {
     width: min(58vw, 230px);
+  }
+}
+
+/* ── The song's cover, where you can see it ───────────────────────────── */
+
+.music-panel {
+  width: min(380px, calc(100vw - 2rem));
+}
+
+.music-panel-head {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  margin-right: 1.6rem;
+}
+
+.music-panel-art {
+  display: block;
+  width: 112px;
+  height: 112px;
+  border-radius: 6px;
+  object-fit: cover;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+}
+
+.music-panel-head .music-artist {
+  margin-bottom: 0;
+}
+
+.music-controls {
+  margin-top: 1rem;
+}
+
+/* My Universe: the cover glows softly behind the player. */
+.mu-player {
+  position: relative;
+  isolation: isolate;
+}
+
+.mu-backdrop {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 12%;
+  width: min(520px, 60vw);
+  aspect-ratio: 1;
+  object-fit: cover;
+  opacity: 0.32;
+  filter: blur(70px) saturate(1.2);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+@media (max-width: 520px) {
+  .music-panel-head {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .music-panel-art {
+    width: 84px;
+    height: 84px;
   }
 }

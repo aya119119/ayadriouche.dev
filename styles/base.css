@@ -7,31 +7,31 @@
 
 :root {
   color-scheme: dark;
-  --ink: #080a16;
-  --ink-2: #0d1020;
-  --aubergine: #21152f;
+  --ink: #050608;
+  --ink-2: #0b0d11;
+  --aubergine: #12141a;
   --blue: #465cff;
-  --violet: #a78bfa;
+  --violet: #9fb0cc; /* steel silver-blue (the name is historical) */
   --lime: #d7f36a;
-  --paper: #e7e8f0;
-  --silver: #c8cadb;
-  --secondary: #9ea2bd;
-  --muted: #6c7092;
-  --graphite: #121528;
-  --graphite-2: #1a1d33;
+  --paper: #edeef0;
+  --silver: #c9cdd4;
+  --secondary: #a2a7b0;
+  --muted: #6e737c;
+  --graphite: #111317;
+  --graphite-2: #181b20;
   --red: var(--lime);
-  --line: rgba(231, 232, 240, 0.11);
-  --line-strong: rgba(231, 232, 240, 0.24);
+  --line: rgba(237, 238, 240, 0.11);
+  --line-strong: rgba(237, 238, 240, 0.24);
   --line-metal: var(--line);
   --surface: rgba(13, 16, 32, 0.72);
   /* Room accent: shifted per room (rooms.css) and picked up by chrome. */
   --accent: var(--blue);
   --accent-2: var(--violet);
-  --chrome-text: linear-gradient(180deg, #ffffff 0%, #eef0fb 28%, #a7a9d6 45%, #1c1a3a 51%, #5a5fa8 58%, #d9dbf3 80%, #ffffff 100%);
-  --iris: linear-gradient(120deg, var(--blue), var(--violet) 55%, #e7e8f0);
-  --sans: "Manrope", system-ui, sans-serif;
-  --display: "Space Grotesk", system-ui, sans-serif;
-  --serif: "Cormorant Garamond", Georgia, serif;
+  --chrome-text: linear-gradient(180deg, #ffffff 0%, #eff1f4 28%, #b3b8c4 45%, #15181f 51%, #6a7282 58%, #dde0e6 80%, #ffffff 100%);
+  --iris: linear-gradient(120deg, #ffffff, #c9cdd4 45%, #7d8cff);
+  --sans: "Inter", system-ui, sans-serif;
+  --display: "Sora", system-ui, sans-serif;
+  --serif: "Instrument Serif", Georgia, serif;
   --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
   --gutter: clamp(1.25rem, 6vw, 6.5rem);
   --header-height: 5rem;
@@ -181,7 +181,7 @@ p {
   font-family: var(--display);
   font-size: clamp(2.8rem, 6.6vw, 6.4rem);
   font-weight: 500;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.036em;
   line-height: 0.94;
 }
 
@@ -191,7 +191,7 @@ h2 em,
   font-family: var(--serif);
   font-style: italic;
   font-weight: 400;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.019em;
 }
 
 .placeholder {
@@ -272,17 +272,17 @@ h2 em,
 .button--primary {
   border-color: transparent;
   background:
-    linear-gradient(180deg, #ffffff 0%, #e9eafb 40%, #8f95e8 49%, #c9b8fb 57%, #f6f6ff 100%);
+    linear-gradient(180deg, #ffffff 0%, #eceef2 40%, #9aa2b2 49%, #c8cfdc 57%, #f7f8fa 100%);
   color: #0a0b1a;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(33, 21, 47, 0.35), 0 10px 34px rgba(70, 92, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 -1px 0 rgba(18, 20, 26, 0.35), 0 10px 34px rgba(70, 92, 255, 0.28);
 }
 
 .button--primary:hover,
 .button--primary:focus-visible {
   border-color: transparent;
   background:
-    linear-gradient(180deg, #ffffff 0%, #f1f1ff 38%, #a6acf3 49%, #d9ccfd 58%, #ffffff 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 40px rgba(167, 139, 250, 0.35);
+    linear-gradient(180deg, #ffffff 0%, #f3f4f6 38%, #aab0bc 49%, #dcdfe6 58%, #ffffff 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 40px rgba(159, 176, 204, 0.35);
 }
 
 .button:disabled {
@@ -312,7 +312,7 @@ h2 em,
   justify-content: space-between;
   gap: 2rem;
   padding: 0 var(--gutter);
-  background: rgba(8, 10, 22, 0.8);
+  background: rgba(5, 6, 8, 0.8);
 }
 
 .brand {
@@ -329,7 +329,7 @@ h2 em,
   font-family: var(--display);
   font-size: 1.35rem;
   font-weight: 700;
-  letter-spacing: -0.08em;
+  letter-spacing: -0.044em;
 }
 
 .site-nav {
@@ -457,7 +457,7 @@ h2 em,
     justify-content: center;
     gap: 0;
     padding: calc(var(--header-height) + 1rem) var(--gutter) 2rem;
-    background: radial-gradient(ellipse at 80% 0%, rgba(70, 92, 255, 0.18), transparent 60%), rgba(8, 10, 22, 0.97);
+    background: radial-gradient(ellipse at 80% 0%, rgba(70, 92, 255, 0.18), transparent 60%), rgba(5, 6, 8, 0.97);
     opacity: 0;
     pointer-events: none;
     transition: opacity 280ms ease, visibility 0s linear 280ms;
@@ -481,7 +481,7 @@ h2 em,
     color: var(--secondary);
     font-size: clamp(1.6rem, 6vw, 2.6rem);
     font-weight: 500;
-    letter-spacing: -0.04em;
+    letter-spacing: -0.022em;
     text-transform: none;
   }
 
@@ -581,7 +581,7 @@ h2 em,
   font-family: var(--display);
   font-size: 2rem;
   font-weight: 700;
-  letter-spacing: -0.08em;
+  letter-spacing: -0.044em;
 }
 
 .loader-line {
@@ -641,4 +641,58 @@ h2 em,
 
 .icon--mail {
   --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 5h20v14H2z' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3Cpath d='m2.5 5.5 9.5 7.5 9.5-7.5' fill='none' stroke='%23000' stroke-width='1.8'/%3E%3C/svg%3E");
+}
+
+/* ── Résumé links, with a tiny spiral galaxy as their mark ──────────────── */
+
+.galaxy-glyph {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, #fff 0 10%, rgba(255, 244, 222, 0.8) 16%, transparent 34%),
+    conic-gradient(from 0deg, transparent 0 8%, rgba(200, 214, 255, 0.85) 14%, transparent 30% 58%, rgba(200, 214, 255, 0.85) 64%, transparent 80%);
+  -webkit-mask: radial-gradient(circle, #000 55%, transparent 72%);
+  mask: radial-gradient(circle, #000 55%, transparent 72%);
+  animation: galaxy-turn 14s linear infinite;
+}
+
+@keyframes galaxy-turn {
+  to { transform: rotate(360deg); }
+}
+
+.resume-link {
+  position: relative;
+  gap: 0.6rem;
+}
+
+.resume-link[data-tip]::after {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: 50%;
+  padding: 0.3rem 0.6rem;
+  background: var(--paper);
+  color: var(--ink);
+  content: attr(data-tip);
+  font-family: var(--display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.site-nav .nav-resume {
+  display: inline-flex;
+  align-items: center;
+}
+
+@media (max-width: 1200px) {
+  .site-nav .nav-resume {
+    display: flex;
+  }
 }

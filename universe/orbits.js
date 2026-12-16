@@ -24,9 +24,9 @@ export function createOrbits(THREE, { origin, categories, reducedMotion, lowDeta
   const group = new THREE.Group();
   group.position.set(...origin);
 
-  const core = new THREE.Mesh(new THREE.SphereGeometry(2.3, lowDetail ? 48 : 96, lowDetail ? 32 : 64), chrome(THREE, { roughness: 0.06, iridescence: 1 }));
+  const core = new THREE.Mesh(new THREE.SphereGeometry(2.3, lowDetail ? 48 : 96, lowDetail ? 32 : 64), chrome(THREE, { roughness: 0.06 }));
   // Each orbit has its own light, from electric blue (foundations) to ultraviolet (tools).
-  const HUES = [0x7d8cff, 0x8f7bff, 0xa78bfa, 0x6f9bff, 0xc8b8ff];
+  const HUES = [0x7d8cff, 0x7d8cff, 0x9fb0cc, 0x6f9bff, 0xc8cfdc];
   group.add(core);
 
   const bodyGeo = new THREE.SphereGeometry(1, lowDetail ? 20 : 32, lowDetail ? 14 : 22);
