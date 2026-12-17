@@ -420,183 +420,182 @@ def media(p, key, label, ratio, kind):
     return slot((extra, f'data-image-slot="projects/{p["slug"]}/{key}" data-src="{src}"'), 'Image placeholder', label, src, ratio)
 
 
-def demo(p):
-    """A demo-video slot: site/site.js shows videos/<slug>-demo.mp4 as soon as that file exists."""
-    src = f'videos/{p["slug"]}-demo.mp4'
-    fig = slot((' cs-media--video', f'data-video="{src}"'), 'Demo · screen recording', f'{p["name"]} — demo video, coming soon', src, '16 / 9')
-    return f'      <div class="cs-demo reveal" id="demo-{p["slug"]}">\n        {fig}\n      </div>'
+TAGLINES = {
+    'mosquitovision': 'Identifying mosquitoes from photographs, and mapping where to look.',
+    'moodscope': 'Sorting a listener’s liked songs into four moods.',
+    'pinkops': 'Finding suspicious Wi-Fi access points — and where they are.',
+    'brainconnect': 'Structured clinical information from medical PDFs.',
+    'nood': 'Coaching feedback on presentation videos.',
+    'shifai': 'Insulin-resistance and prediabetes awareness, in three languages.',
+    'summarizer': 'Extractive summaries of PDF, DOCX and TXT files.',
+}
 
 
-def block(label, body, extra='', kicker=''):
-    k = f'<span class="cs-kicker">{kicker}</span>' if kicker else ''
-    return (f'      <div class="cs-block{extra} reveal">\n'
-            f'        <h3 class="cs-label">{k}{label}</h3>\n'
-            f'        <div class="cs-body">\n{body}\n        </div>\n'
-            f'      </div>')
+def year_of(p):
+    """The year, only when the project's own facts state it."""
+    for f in p['facts']:
+        m = re.search(r'(20\d\d)', f[1])
+        if f[0] == 'When' and m:
+            return m.group(1)
+    return ''
 
 
-def paras(items):
-    return '\n'.join(f'          <p>{t}</p>' for t in items)
+def chapter(p, key, title, body):
+    return (f'        <section class="cs-chapter" id="{p["slug"]}-{key}" aria-labelledby="{p["slug"]}-{key}-title">\n'
+            f'          <h3 id="{p["slug"]}-{key}-title">{title}</h3>\n'
+            f'{body}\n'
+            f'        </section>')
 
 
-def deep(label, body):
-    """One expandable chapter of the technical deep-dive."""
-    return (f'        <details class="cs-deep-item">\n'
-            f'          <summary><span>{label}</span><span class="cs-deep-icon" aria-hidden="true"></span></summary>\n'
-            f'          <div class="cs-deep-body">\n{body}\n          </div>\n'
-            f'        </details>')
+def paras(items, indent='          '):
+    return '\n'.join(f'{indent}<p>{t}</p>' for t in items)
 
 
 def case(i, p):
-    num = f'{i + 1:02d}'
+    """A case study in the shape of an editorial project page: a sticky
+    chapter index on the left, one calm reading column on the right."""
+    s = p['slug']
     prev_p = projects[i - 1] if i > 0 else None
     next_p = projects[i + 1] if i < N - 1 else None
-    title = p['name']
-    out = []
-    out.append(f'    <section class="section wrap case-study" id="project-{p["slug"]}" data-room-label="{title}" data-room-parent="projects" data-world="{p["slug"]}" aria-labelledby="project-{p["slug"]}-title">')
-
-    # ── Introduction ──
-    facts = ''.join(
-        f'<div class="cs-fact"><dt>{f[0]}</dt><dd>{"<span class=\"cs-award-dot\" aria-hidden=\"true\"></span>" if len(f) > 2 else ""}{f[1]}</dd></div>'
-        for f in p['facts'])
-    repo = (f'<a class="cs-repo" href="{p["repo"]}" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>'
-            if p['repo'] else '')
-    sub = f'<p class="cs-subtitle">{p["subtitle"]}</p>' if p.get('subtitle') else ''
-    out.append(f"""      <header class="cs-header">
-        <div class="cs-header-meta">
-          <a class="cs-back" href="#projects"><span aria-hidden="true">←</span> All projects</a>
-          <span class="cs-index"><b>{num}</b>/{N:02d}</span>
-        </div>
-        <div class="cs-title">
-          <p class="cs-domain">{p["domain"]}</p>
-          <h2 id="project-{p["slug"]}-title">{title}</h2>
-          {sub}
-          <p class="cs-lede">{p["lede"]}</p>
-          <div class="cs-header-foot">
-            {"<dl class=\"cs-facts\">" + facts + "</dl>" if facts else ""}
-            {repo}
-          </div>
-        </div>
-      </header>""")
-
-    # ── The demo first (a screen recording, once provided), numbers beneath ──
-    out.append(demo(p))
-    if p['metrics']:
-        ms = ''.join(f'<div class="cs-metric"><b>{v}</b><span class="cs-metric-name">{k}</span><span class="cs-metric-context">{c}</span></div>' for v, k, c in p['metrics'])
-        out.append(f'      <div class="cs-metrics cs-metrics--band reveal" aria-label="{p.get("metrics_label", "Measured results")}">{ms}</div>')
-
-    # ── The problem, in one statement ──
-    out.append(block('The problem', f'          <p class="cs-statement">{p["problem"]}</p>', ' cs-block--statement', 'Why this exists'))
-
-    # ── What I built: tiles ──
-    tiles = '\n'.join(f'            <li><span class="cs-tile-n">{k + 1:02d}</span><span class="cs-feature-name">{a}</span><span class="cs-feature-text">{b}</span></li>' for k, (a, b) in enumerate(p['built']))
-    out.append(block('What I built', f'          <p class="cs-intro">{p["built_intro"]}</p>\n          <ul class="cs-tiles">\n{tiles}\n          </ul>', ' cs-block--wide'))
-
-    # ── Architecture ──
-    stages = f'\n            {ARROW}\n'.join(
-        f'            <li class="cs-flow-stage"><span class="cs-flow-step">{k + 1:02d}</span><span class="cs-flow-name">{name}</span>' + ''.join(f'<span class="cs-flow-item">{it}</span>' for it in its) + '</li>'
-        for k, (name, its) in enumerate(p['pipeline']))
-    arch = f'          <ol class="cs-flow" aria-label="{title} pipeline">\n{stages}\n          </ol>'
-    if p.get('weights'):
-        w = ''.join(f'<div class="cs-weight" style="--w: {v}"><span>{k}</span><b>{v}%</b></div>' for k, v in p['weights'])
-        arch += f'\n          <p class="cs-sublabel">Overall score weighting</p>\n          <div class="cs-weights">{w}</div>'
-    out.append(block('How it works', arch, ' cs-block--wide', 'Architecture &amp; pipeline'))
-
-    # ── Real media: screenshot, demo, gallery ──
+    year = year_of(p)
     hero = [m for m in p['media'] if m[3] == 'wide']
     rest = [m for m in p['media'] if m[3] != 'wide']
-    figs = ''.join('\n        ' + media(p, *m) for m in hero)
-    out.append(f'      <div class="cs-reel reveal">{figs}\n      </div>')
+
+    chapters = []  # (key, title, body)
+
+    # Overview: the facts and the main screenshot.
+    facts = ''.join(f'<div><dt>{f[0]}</dt><dd>{"<span class=\"cs-award-dot\" aria-hidden=\"true\"></span>" if len(f) > 2 else ""}{f[1]}</dd></div>' for f in p['facts'])
+    body = f'          <p class="cs-lede">{p["lede"]}</p>'
+    if facts:
+        body += f'\n          <dl class="cs-facts">{facts}</dl>'
+    chapters.append(('overview', 'Overview', body))
+
+    chapters.append(('problem', 'The problem', f'          <p>{p["problem"]}</p>\n          <p class="cs-quiet"><b>Why it matters.</b> {p["why"]}</p>'))
+
+    items = '\n'.join(f'            <li><b>{a}</b> {b}</li>' for a, b in p['built'])
+    body = f'          <p>{p["built_intro"]}</p>\n          <ul class="cs-list">\n{items}\n          </ul>'
     if rest:
-        figs = '\n        '.join(media(p, *m) for m in rest)
         kinds = ' cs-gallery--phones' if all(m[3] == 'phone' for m in rest) else ''
-        out.append(f'      <div class="cs-gallery{kinds} reveal">\n        {figs}\n      </div>')
+        figs = '\n          '.join(media(p, *m) for m in rest)
+        body += f'\n          <div class="cs-gallery{kinds}">\n          {figs}\n          </div>'
+    chapters.append(('built', 'What I built', body))
 
-    # ── Results (metrics are in the world band above) ──
-    body = paras(p['results_text']) if p['results_text'] else ('' if p['metrics'] else f'          <p>{todo("results or evaluation")}</p>')
-    if body:
-        out.append(block('Results &amp; evaluation', body))
+    stages = '\n'.join(
+        f'            <li><span class="cs-step">{k + 1:02d}</span><span class="cs-step-name">{name}</span><span class="cs-step-items">{" · ".join(its)}</span></li>'
+        for k, (name, its) in enumerate(p['pipeline']))
+    body = paras(p['approach']) + f'\n          <ol class="cs-pipeline" aria-label="{p["name"]} pipeline">\n{stages}\n          </ol>'
+    if p.get('weights'):
+        body += '\n          <p class="cs-quiet">Overall score: ' + ', '.join(f'{k} {v}%' for k, v in p['weights']) + '.</p>'
+    if p.get('provenance'):
+        rows = '\n'.join(f'              <tr><th scope="row">{a}</th><td>{b}</td><td>{c}</td></tr>' for a, b, c in p['provenance'])
+        body += (f'\n          <table class="cs-provenance">\n            <thead><tr><th scope="col">Source</th><th scope="col">Type</th><th scope="col">What it provides</th></tr></thead>\n'
+                 f'            <tbody>\n{rows}\n            </tbody>\n          </table>')
+    chapters.append(('how', 'How it works', body))
 
-    # ── My contribution ──
+    if p['decisions']:
+        ds = '\n'.join(f'            <li><b>{a}</b> {b}</li>' for a, b in p['decisions'])
+        chapters.append(('decisions', 'Decisions', f'          <ol class="cs-list cs-list--numbered">\n{ds}\n          </ol>'))
+    else:
+        chapters.append(('decisions', 'Decisions', f'          <p>{todo("the key engineering decisions and why you made them")}</p>'))
+
+    body = ''
+    if p['metrics']:
+        ms = ''.join(f'<div class="cs-metric"><b>{v}</b><span>{k}</span><small>{c}</small></div>' for v, k, c in p['metrics'])
+        body += f'          <div class="cs-metrics" aria-label="{p.get("metrics_label", "Measured results")}">{ms}</div>\n'
+    body += paras(p['results_text']) if p['results_text'] else ('' if p['metrics'] else f'          <p>{todo("results or evaluation")}</p>')
+    chapters.append(('results', 'Results', body.rstrip('\n')))
+
     body = f'          <p>{p["contribution"]}</p>'
     if p.get('team'):
-        names = ''.join(f'<li>{t}</li>' for t in p['team'])
-        body += f'\n          <p>A collaborative project by a team of {len(p["team"])}:</p>\n          <ul class="cs-team">{names}</ul>'
-    out.append(block('My contribution', body))
+        body += f'\n          <p class="cs-quiet">A collaborative project by a team of {len(p["team"])}: {", ".join(p["team"])}.</p>'
+    chapters.append(('contribution', 'My contribution', body))
 
-    # ── Limitations ──
     if p['limits']:
         ls = '\n'.join(f'            <li>{t}</li>' for t in p['limits'])
-        out.append(block('Limitations', f'          <ul class="cs-limits">\n{ls}\n          </ul>'))
+        chapters.append(('limits', 'Limitations', f'          <ul class="cs-list">\n{ls}\n          </ul>'))
     else:
-        out.append(block('Limitations', f'          <p>{todo("known limitations and what you would improve")}</p>'))
+        chapters.append(('limits', 'Limitations', f'          <p>{todo("known limitations and what you would improve")}</p>'))
 
-    # ── Technical deep-dive (expandable) ──
-    items = []
-    items.append(deep('Why it matters', f'            <p>{p["why"]}</p>'))
-    items.append(deep('Technical approach', '\n'.join(f'            <p>{x}</p>' for x in p['approach'])))
-    if p['decisions']:
-        ds = '\n'.join(f'              <li><b>{a}</b> {b}</li>' for a, b in p['decisions'])
-        items.append(deep('Engineering decisions', f'            <ol class="cs-decisions">\n{ds}\n            </ol>'))
-    else:
-        items.append(deep('Engineering decisions', f'            <p>{todo("the key engineering decisions and why you made them")}</p>'))
-    if p.get('provenance'):
-        rows = '\n'.join(f'                <tr><th scope="row">{a}</th><td><span class="cs-prov cs-prov--{"synthetic" if "ynthetic" in b else "real"}">{b}</span></td><td>{c}</td></tr>' for a, b, c in p['provenance'])
-        items.append(deep('Where the data comes from', f'            <table class="cs-provenance">\n              <thead><tr><th scope="col">Source</th><th scope="col">Type</th><th scope="col">What it provides</th></tr></thead>\n              <tbody>\n{rows}\n              </tbody>\n            </table>'))
-    stack = '\n'.join(
-        f'              <div><dt>{g}</dt><dd>' + ''.join(f'<span class="cs-chip">{t}</span>' for t in ts) + '</dd></div>'
-        for g, ts in p['stack'])
-    items.append(deep('Technology stack', f'            <dl class="cs-stack">\n{stack}\n            </dl>'))
-    out.append('      <div class="cs-deep reveal">\n        <h3 class="cs-label"><span class="cs-kicker">For the curious</span>Technical deep-dive</h3>\n' + '\n'.join(items) + '\n      </div>')
-
-    # ── Code ──
+    stack = '\n'.join(f'            <div><dt>{g}</dt><dd>{" · ".join(ts)}</dd></div>' for g, ts in p['stack'])
+    body = f'          <dl class="cs-stack">\n{stack}\n          </dl>'
     if p['repo']:
         short = p['repo'].replace(GH, 'github.com/')
-        code = f'          <a class="cs-code-link" href="{p["repo"]}" target="_blank" rel="noopener"><span class="icon" data-icon="github" aria-hidden="true"></span><span>{short}</span><span aria-hidden="true">↗</span></a>'
+        body += f'\n          <a class="cs-code-link" href="{p["repo"]}" target="_blank" rel="noopener"><span class="icon" data-icon="github" aria-hidden="true"></span>{short} <span aria-hidden="true">↗</span></a>'
     else:
-        code = f'          <p>No public repository. {todo("a repository link, if one becomes public")}</p>'
-    out.append(block('Code', code))
+        body += f'\n          <p class="cs-quiet">No public repository. {todo("a repository link, if one becomes public")}</p>'
+    chapters.append(('stack', 'Stack &amp; code', body))
 
-    # ── Previous / next ──
+    toc = '\n'.join(f'            <li><a href="#{s}-{k}">{t}</a></li>' for k, t, _ in chapters)
+    tags = [d.strip() for d in p['domain'].split('·')]
+    pills = ''.join(f'<span class="cs-pill{" cs-pill--on" if j == 0 else ""}">{t}</span>' for j, t in enumerate(tags))
+    sub = f' <span class="cs-sub">{p["subtitle"]}</span>' if p.get('subtitle') else ''
+    shot = ''.join('\n        ' + media(p, *m) for m in hero)
+
     def pager(q, rel, label):
         if not q:
             return '<a class="cs-pager-link cs-pager-link--' + rel + '" href="#projects"><span class="cs-pager-dir">' + label + '</span><span class="cs-pager-name">All projects</span></a>'
-        return (f'<a class="cs-pager-link cs-pager-link--{rel}" href="#projects/{q["slug"]}" rel="{rel}" data-project="{q["slug"]}">'
+        return (f'<a class="cs-pager-link cs-pager-link--{rel}" href="#projects/{q["slug"]}" rel="{rel}">'
                 f'<span class="cs-pager-dir">{label}</span><span class="cs-pager-name">{q["name"]}</span></a>')
-    out.append(f"""      <nav class="cs-pager" aria-label="More projects">
-        {pager(prev_p, "prev", "← Previous world")}
-        <a class="cs-pager-all" href="#projects">Index</a>
-        {pager(next_p, "next", "Next world →")}
-      </nav>""")
-    out.append('    </section>')
-    return '\n'.join(out)
+
+    year_html = f'<span class="cs-year">· {year}</span>' if year else ''
+    return f"""    <section class="section wrap case-study" id="project-{s}" data-room-label="{p["name"]}" data-room-parent="projects" aria-labelledby="project-{s}-title">
+      <div class="cs-layout">
+        <nav class="cs-toc" aria-label="{p["name"]} chapters">
+          <a class="cs-toc-back" href="#projects"><span aria-hidden="true">↩</span> Index</a>
+          <ol>
+{toc}
+          </ol>
+        </nav>
+        <article class="cs-read">
+          <header class="cs-head" id="{s}-top">
+            <h2 id="project-{s}-title">{p["name"]} {year_html}</h2>
+            <p class="cs-tagline">{TAGLINES.get(s, "")}{sub}</p>
+            <p class="cs-pills">{pills}</p>
+          </header>{shot}
+{chr(10).join(chapter(p, k, t, b) for k, t, b in chapters)}
+          <nav class="cs-pager" aria-label="More projects">
+            {pager(prev_p, "prev", "← Previous")}
+            {pager(next_p, "next", "Next →")}
+          </nav>
+        </article>
+      </div>
+      <a class="cs-top" href="#{s}-top"><span aria-hidden="true">↑</span> Back to top</a>
+    </section>"""
 
 
 def index():
-    rows = []
+    """Projects, one at a time: a card between two arrows with only the
+    essentials, and a small list of all seven. Details live in the case study."""
+    n = len(projects)
+    cards = []
+    items = []
     for i, p in enumerate(projects):
-        award = ''
-        if p.get('award'):
-            dot = '' if p.get('award_neutral') else '<span class="cs-award-dot" aria-hidden="true"></span>'
-            award = f'<span class="pi-award">{dot}{p["award"]}</span>'
-        sub = f' <span class="pi-sub">{p["subtitle"]}</span>' if p.get('subtitle') else ''
-        keys = ''.join(f'<span class="pw-key">{k}</span>' for k in p['keys'])
-        rows.append(f"""        <li class="pw reveal">
-          <div class="pw-link">
-            <a class="pw-art" href="#demo-{p["slug"]}" data-project="{p["slug"]}" aria-label="Watch the {p["name"]} demo">
-              <span class="pw-num" aria-hidden="true">{i + 1:02d}</span>
-              <span class="pw-demo"><span class="pw-play" aria-hidden="true"></span><span class="pw-demo-label">Watch the demo</span><small>Screen recording · coming soon</small></span>
-            </a>
-            <a class="pw-text" href="#projects/{p["slug"]}" data-project="{p["slug"]}">
-              <span class="pi-domain">{p["domain"]}</span>
-              <h3 class="pw-name">{p["name"]}{sub}</h3>
-              <span class="pw-problem">{p["problem_line"]}</span>
-              <span class="pw-keys">{keys}</span>
-              <span class="pw-end">{award}<span class="pi-cta">Read the case study <span aria-hidden="true">→</span></span></span>
-            </a>
+        year = year_of(p)
+        tag = p['domain'].split('·')[0].strip()
+        award = f'<span class="lab-award">{p["award"]}</span>' if p.get('award') and not p.get('award_neutral') else ''
+        cards.append(f"""          <article class="lab-card" data-slug="{p["slug"]}" aria-labelledby="lab-{p["slug"]}">
+            <p class="lab-meta"><span class="lab-num">{i + 1:02d}</span><span class="lab-of">/ {n:02d}</span>{f'<span class="lab-year">{year}</span>' if year else ''}</p>
+            <h3 class="lab-name" id="lab-{p["slug"]}">{p["name"]}</h3>
+            <p class="lab-line">{TAGLINES.get(p["slug"], "")}</p>
+            <p class="lab-tags"><span class="cs-pill cs-pill--on">{tag}</span>{award}</p>
+            <a class="lab-view" href="#projects/{p["slug"]}" data-project="{p["slug"]}">Read case study <span aria-hidden="true">→</span></a>
+          </article>""")
+        items.append(f'            <li><button type="button" data-slug="{p["slug"]}"><span>{i + 1:02d}</span>{p["name"]}</button></li>')
+    return (f"""      <div class="lab" data-lab>
+        <div class="lab-stage">
+          <button class="lab-arrow lab-arrow--prev" type="button" aria-label="Previous project"><span aria-hidden="true">‹</span></button>
+          <button class="lab-arrow lab-arrow--next" type="button" aria-label="Next project"><span aria-hidden="true">›</span></button>
+          <div class="lab-cards" aria-live="polite">
+{chr(10).join(cards)}
           </div>
-        </li>""")
-    return ('      <ol class="project-worlds">\n' + '\n'.join(rows) + '\n      </ol>')
+        </div>
+        <nav class="lab-list" aria-label="All projects">
+          <p class="lab-list-title">All projects</p>
+          <ol>
+{chr(10).join(items)}
+          </ol>
+        </nav>
+      </div>""")
 
 
 def replace_region(text, name, content):

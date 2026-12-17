@@ -696,3 +696,290 @@ h2 em,
     display: flex;
   }
 }
+
+/* ══ Organised header: name · email · five words ══════════════════════════ */
+
+.site-header {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+
+.brand {
+  justify-self: start;
+}
+
+.header-mail {
+  justify-self: center;
+  color: var(--paper);
+  font-family: var(--display);
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  transition: color 200ms ease;
+}
+
+.header-mail:hover,
+.header-mail:focus-visible {
+  color: var(--blue);
+}
+
+.site-nav {
+  justify-self: end;
+  gap: clamp(1.4rem, 2.6vw, 3rem);
+}
+
+.site-nav a {
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+}
+
+.site-nav .nav-extra {
+  display: none;
+}
+
+.site-nav .nav-resume {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--line-strong);
+}
+
+.site-nav .nav-resume:hover,
+.site-nav .nav-resume:focus-visible {
+  border-color: var(--paper);
+}
+
+@media (max-width: 1200px) {
+  .site-header {
+    display: flex;
+  }
+
+  .header-mail {
+    display: none;
+  }
+
+  .site-nav .nav-extra {
+    display: flex;
+  }
+
+  .site-nav .nav-resume {
+    margin-top: 1rem;
+    justify-content: center;
+    border: 1px solid var(--line-strong);
+    font-size: 1rem;
+  }
+}
+
+/* ══ Social rail (bottom-left, large screens) ═════════════════════════════ */
+
+.social-rail {
+  display: none;
+}
+
+@media (min-width: 1100px) {
+  .social-rail {
+    position: fixed;
+    z-index: 40;
+    bottom: 2rem;
+    left: clamp(1rem, 2vw, 2rem);
+    display: grid;
+    gap: 1.4rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .social-rail a,
+  .social-rail button {
+    position: relative;
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--secondary);
+    cursor: pointer;
+    transition: color 200ms ease, transform 300ms var(--ease-out);
+  }
+
+  .social-rail .icon {
+    width: 1.35rem;
+    height: 1.35rem;
+  }
+
+  .social-rail a:hover,
+  .social-rail a:focus-visible,
+  .social-rail button:hover,
+  .social-rail button:focus-visible {
+    color: var(--paper);
+    transform: translateX(3px);
+  }
+
+  .rail-tip {
+    position: absolute;
+    left: calc(100% + 0.6rem);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  .menu-open .social-rail {
+    display: none;
+  }
+}
+
+/* ══ The way in: hold to enter ════════════════════════════════════════════ */
+
+.intro {
+  --p: 0;
+  position: fixed;
+  z-index: 160;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.4rem;
+  background: radial-gradient(ellipse at 50% 55%, rgba(5, 6, 8, 0.15), rgba(5, 6, 8, 0.75) 75%);
+  transition: opacity 900ms ease, visibility 0s linear 900ms;
+}
+
+.intro.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* A small wireframe cube, turning slowly. */
+.intro-cube {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 1rem;
+  transform-style: preserve-3d;
+  animation: cube-turn 9s linear infinite;
+}
+
+.intro-cube span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(237, 238, 240, 0.55);
+}
+
+.intro-cube span:nth-child(1) { transform: translateZ(23px); }
+.intro-cube span:nth-child(2) { transform: rotateY(180deg) translateZ(23px); }
+.intro-cube span:nth-child(3) { transform: rotateY(90deg) translateZ(23px); }
+.intro-cube span:nth-child(4) { transform: rotateY(-90deg) translateZ(23px); }
+.intro-cube span:nth-child(5) { transform: rotateX(90deg) translateZ(23px); }
+.intro-cube span:nth-child(6) { transform: rotateX(-90deg) translateZ(23px); }
+
+@keyframes cube-turn {
+  from { transform: rotateX(-22deg) rotateY(0deg); }
+  to { transform: rotateX(-22deg) rotateY(360deg); }
+}
+
+.intro.is-holding .intro-cube {
+  animation-duration: 2s;
+}
+
+.intro-hold {
+  position: relative;
+  display: grid;
+  width: 9.5rem;
+  height: 9.5rem;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--paper);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.intro-ring {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.intro-ring circle {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: calc(1 - var(--p));
+}
+
+.intro-hold::before {
+  position: absolute;
+  inset: 4%;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  content: "";
+}
+
+.intro-label {
+  font-family: var(--display);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.intro-help {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.intro-skip {
+  position: absolute;
+  right: clamp(1rem, 4vw, 3rem);
+  bottom: clamp(1rem, 4vh, 2.5rem);
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  background: none;
+  color: var(--secondary);
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.intro-skip:hover,
+.intro-skip:focus-visible {
+  color: var(--paper);
+}
+
+.intro-open .site-header,
+.intro-open .social-rail,
+.intro-open .room-index,
+.intro-open .music-moon {
+  opacity: 0;
+}
+
+.site-header,
+.social-rail,
+.room-index {
+  transition: opacity 900ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-cube {
+    animation: none;
+    transform: rotateX(-22deg) rotateY(35deg);
+  }
+}
+
+/* While the intro is open, only the sky and the wireframe planet are visible. */
+main {
+  transition: opacity 900ms ease 200ms;
+}
+
+.intro-open main {
+  opacity: 0;
+}

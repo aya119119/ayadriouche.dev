@@ -12,8 +12,7 @@
 import { bus } from './bus.js';
 import { studioEnvironment, chrome, planetNormalMap, softDot, seeded } from './materials.js';
 import { createAtmosphere } from './atmosphere.js';
-import { createWorlds } from './worlds.js';
-import { stationFor, toolkitStation, TOOLKIT_ORIGIN } from './stations.js';
+import { stationFor, toolkitStation, frameStation, TOOLKIT_ORIGIN } from './stations.js';
 import { createHud } from './hud.js';
 
 const root = document.documentElement;
@@ -117,6 +116,27 @@ async function start(canvasEl) {
   const moon = new THREE.Mesh(new THREE.SphereGeometry(1.15, 48, 32), chrome(THREE, { roughness: 0.12 }));
   moon.position.set(26, 0, 0);
   moonPivot.add(moon);
+
+  // ── Reveal: the planet is first drawn as a white wireframe, then becomes
+  // chrome (after "Hold to enter", or straight away for direct visits).
+  const wireMaterial = new THREE.LineBasicMaterial({ color: 0xe8ecf4, transparent: true, opacity: 0, depthWrite: false });
+  const wire = new THREE.LineSegments(new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(10.05, 3)), wireMaterial);
+  planetGroup.add(wire);
+  const wireRings = new THREE.Group();
+  [15.5, 18].forEach((r) => {
+    wireRings.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(new THREE.EllipseCurve(0, 0, r, r, 0, Math.PI * 2).getPoints(180)), wireMaterial));
+  });
+  ringTilt.add(wireRings);
+  const chromeParts = [planetMaterial, ringMaterial, moon.material];
+  chromeParts.forEach((m) => { m.transparent = true; });
+  const reveal = { value: 0, wire: 0.55, started: false };
+  function startReveal() {
+    if (reveal.started) return;
+    reveal.started = true;
+    reveal.t = 0;
+    wake(4);
+  }
+  bus.on('intro:enter', startReveal);
   moonPivot.rotation.z = 2.2;
 
   // ── Stars ──────────────────────────────────────────────────────────────
@@ -156,13 +176,6 @@ async function start(canvasEl) {
   const atmo = createAtmosphere(THREE, { low, reducedMotion, renderer });
   scene.add(atmo.group);
 
-  // The project constellation (one world per project).
-  const worlds = createWorlds(THREE, { reducedMotion, lowDetail: low });
-  scene.add(worlds.group);
-  bus.on('project:hover', (slug) => {
-    worlds.setHover(slug);
-    wake(1);
-  });
 
   // ── Toolkit orbit system (lazy) ────────────────────────────────────────
   let orbits = null;
@@ -228,6 +241,12 @@ async function start(canvasEl) {
       if (rect && rect.width > 40) return toolkitStation(rect, { width, height }, s.fov, r);
       return toolkitStation({ left: width * 0.45, top: height * 0.2, width: width * 0.5, height: height * 0.7 }, { width, height }, s.fov, r);
     }
+    if (s && s.frame) {
+      const el = document.querySelector(s.frame);
+      const rect = el && el.getBoundingClientRect();
+      if (rect && rect.width > 40) return frameStation(s.origin, rect, { width, height }, s.fov, s.radius);
+      return frameStation(s.origin, { left: 0, top: height * 0.2, width, height: height * 0.6 }, { width, height }, s.fov, s.radius);
+    }
     return s;
   }
 
@@ -248,17 +267,14 @@ async function start(canvasEl) {
 
   // The toolkit system is only drawn in its room and on journeys to or from it.
   let toolkitUntil = 0;
-  let worldsUntil = 0;
   let lastRoom = null;
   function travel(room, parent, { instant = false } = {}) {
     const station = resolveStation(room, parent);
     if (!station) return;
     const key = parent || room;
     if (key === 'toolkit' || lastRoom === 'toolkit') toolkitUntil = performance.now() + 3200;
-    if (key === 'projects' || lastRoom === 'projects') worldsUntil = performance.now() + 3200;
     lastRoom = key;
     atmo.setRoom(key);
-    worlds.setFocus(parent === 'projects' ? document.body.dataset.case : null);
     const to = toVec(station);
     cam.dollyTarget.copy(to.dolly);
     if (instant || reducedMotion) {
@@ -403,6 +419,16 @@ async function start(canvasEl) {
     reading.value += (reading.target - reading.value) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 4));
     if (Math.abs(reading.target - reading.value) < 0.002) reading.value = reading.target;
     if (reading.value !== before) busy = true;
+    // Wireframe → chrome.
+    if (reveal.started && reveal.value < 1) {
+      reveal.t += dt;
+      reveal.value = reducedMotion ? 1 : Math.min(1, Math.max(0, (reveal.t - 0.5) / 1.6));
+      busy = true;
+    }
+    const drawn = reveal.started ? Math.min(1, (reveal.t || 0) / 0.5) : 0.6;
+    wireMaterial.opacity = (reveal.value < 1 ? 0.6 * drawn * (1 - reveal.value) : 0);
+    wire.visible = wireRings.visible = wireMaterial.opacity > 0.01;
+    chromeParts.forEach((m) => { m.opacity = reveal.value; m.depthWrite = reveal.value > 0.95; });
     const dim = 1 - reading.value * 0.72;
     cam.dolly.lerp(cam.dollyTarget, reducedMotion ? 1 : 1 - Math.exp(-dt * 3));
     nudge.x += (nudge.tx - nudge.x) * (reducedMotion ? 1 : 1 - Math.exp(-dt * 2));
@@ -411,15 +437,16 @@ async function start(canvasEl) {
     planetMaterial.envMapIntensity = 0.95 * dim;
     ringMaterial.envMapIntensity = dim;
     moon.material.envMapIntensity = dim;
-    atmosphere.material.uniforms.uStrength.value = 0.3 * dim;
+    atmosphere.material.uniforms.uStrength.value = 0.3 * dim * reveal.value;
     guide.material.opacity = 0.16 * dim;
     // Pointer-responsive reflections: turn the studio around the chrome.
     scene.environmentRotation.set(parallax.sy * 0.25, parallax.sx * 0.6 + clock.now * (reducedMotion ? 0 : 0.01), 0);
 
     const toolkitRoom = bus.state.room === 'toolkit';
-    if (toolkitRoom && !cam.to) {
-      // Follow the stage as the toolkit room scrolls or resizes.
-      const station = resolveStation('toolkit', null);
+    const framedRoom = toolkitRoom;
+    if (framedRoom && !cam.to) {
+      // Follow the stage as the room scrolls or resizes.
+      const station = resolveStation(bus.state.room, null);
       if (station) {
         const target = toVec(station);
         cam.pos.lerp(target.pos, reducedMotion ? 1 : 1 - Math.exp(-dt * 6));
@@ -429,9 +456,6 @@ async function start(canvasEl) {
     }
     applyCamera();
 
-    const projectsRoom = bus.state.room === 'projects' || bus.state.parent === 'projects';
-    worlds.group.visible = projectsRoom || performance.now() < worldsUntil;
-    if (worlds.group.visible) busy = worlds.update(dt) || busy;
     if (orbits) {
       orbits.group.visible = toolkitRoom || performance.now() < toolkitUntil;
     }
@@ -441,7 +465,7 @@ async function start(canvasEl) {
       if (toolkitRoom || cam.to) bus.emit('frame', { projected: orbits.project(camera, width, height) });
     }
 
-    const homeVisible = bus.state.room === 'home';
+    const homeVisible = bus.state.room === 'home' && !root.classList.contains('intro-open');
     busy = hud.update(dt, { homeVisible }) || busy;
     if (busy) wake(0.3);
 
@@ -501,6 +525,7 @@ async function start(canvasEl) {
   // Warm the toolkit system after first paint so the first visit is smooth.
   setTimeout(() => ensureOrbits(), low ? 6000 : 2500);
 
+  if (root.classList.contains('entered')) startReveal();
   render(0.016);
   root.classList.add('webgl-ready');
   bus.state.webgl = true;

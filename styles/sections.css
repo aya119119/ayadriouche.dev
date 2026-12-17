@@ -1965,3 +1965,594 @@
   color: var(--secondary);
   font-size: 0.95rem;
 }
+
+/* ══ Contact: organised columns ═══════════════════════════════════════════ */
+
+.contact-title {
+  margin: 1rem 0 1rem;
+  font-family: var(--display);
+  font-size: clamp(3.5rem, 9vw, 8rem);
+  font-weight: 400;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+.contact-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(2rem, 5vw, 5rem);
+  margin-top: clamp(1.5rem, 5vh, 3rem);
+  align-items: start;
+}
+
+.contact-k {
+  margin: 0 0 0.4rem;
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.contact-v {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin: 0 0 1.8rem;
+  color: var(--paper);
+  font-size: 1.05rem;
+  transition: color 200ms ease;
+}
+
+a.contact-v:hover,
+a.contact-v:focus-visible {
+  color: var(--blue);
+}
+
+.contact-col .resume-note {
+  margin: -1.2rem 0 0;
+  font-size: 0.9rem;
+}
+
+.social-list {
+  display: grid;
+  max-width: 16rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.social-list a,
+.social-list button {
+  display: flex;
+  width: 100%;
+  gap: 0.7rem;
+  align-items: center;
+  padding: 0.7rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  background: none;
+  color: var(--paper);
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition: color 200ms ease, padding 300ms var(--ease-out);
+}
+
+.social-list .icon {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--secondary);
+}
+
+.social-list .arrow {
+  margin-left: auto;
+  font-size: 1rem;
+}
+
+.social-list .contact-copy-hint {
+  margin-left: auto;
+}
+
+.social-list a:hover,
+.social-list a:focus-visible,
+.social-list button:hover,
+.social-list button:focus-visible {
+  padding-left: 0.4rem;
+  color: var(--blue);
+}
+
+.contact-credit {
+  margin: 0 0 1.2rem;
+  font-family: var(--display);
+  font-size: 1.35rem;
+  line-height: 1.4;
+}
+
+.contact-credit span {
+  color: var(--blue);
+}
+
+.contact-year {
+  margin: 0 0 2rem;
+  color: var(--secondary);
+  font-family: var(--display);
+  font-size: 1.3rem;
+}
+
+@media (max-width: 900px) {
+  .contact-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ══ Projects stage: one at a time ════════════════════════════════════════ */
+
+.lab-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.85fr);
+  gap: clamp(1rem, 3vw, 3rem);
+  align-items: center;
+  min-height: clamp(420px, 62vh, 640px);
+}
+
+/* The 3D sculpture is framed inside this empty area. */
+.lab-viewport {
+  position: relative;
+  align-self: stretch;
+  min-height: 380px;
+}
+
+.lab-callout {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lab-callout polyline {
+  fill: none;
+  stroke: rgba(237, 238, 240, 0.55);
+  stroke-width: 1;
+}
+
+.lab-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  width: 3rem;
+  height: 3rem;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: rgba(5, 6, 8, 0.5);
+  color: var(--paper);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: border-color 200ms ease, background-color 200ms ease;
+}
+
+.lab-arrow--prev {
+  left: 0;
+}
+
+/* The next arrow sits on the far side of the sculpture's area. */
+.lab-arrow--next {
+  left: calc(55% - 3rem);
+}
+
+.lab-arrow:hover,
+.lab-arrow:focus-visible {
+  border-color: var(--paper);
+  background: rgba(237, 238, 240, 0.08);
+}
+
+.lab-card {
+  max-width: 26rem;
+  animation: lab-in 600ms var(--ease-out);
+}
+
+@keyframes lab-in {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+.lab-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.8rem;
+  align-items: baseline;
+  margin: 0 0 0.8rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lab-num {
+  color: var(--paper);
+}
+
+.lab-domain {
+  margin-left: auto;
+}
+
+.lab-name {
+  margin: 0 0 0.7rem;
+  font-family: var(--display);
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.lab-sub {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--secondary);
+  font-family: var(--serif);
+  font-size: 0.45em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.lab-line {
+  margin: 0 0 0.6rem;
+  color: var(--silver);
+}
+
+.lab-keys {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.lab-award {
+  margin: 0 0 0.8rem;
+  color: var(--paper);
+  font-size: 0.92rem;
+}
+
+.lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.4rem;
+  align-items: center;
+  margin-top: 1.2rem;
+}
+
+.lab-view {
+  padding: 0.75rem 1.1rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: background-color 200ms ease;
+}
+
+.lab-view:hover,
+.lab-view:focus-visible {
+  background: #ffffff;
+}
+
+.lab-demo {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  color: var(--secondary);
+  font-family: var(--display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: color 200ms ease;
+}
+
+.lab-play {
+  position: relative;
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+}
+
+.lab-play::after {
+  position: absolute;
+  top: 50%;
+  left: 55%;
+  border-top: 5px solid transparent;
+  border-bottom: 5px solid transparent;
+  border-left: 8px solid currentColor;
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.lab-demo:hover,
+.lab-demo:focus-visible {
+  color: var(--paper);
+}
+
+/* All projects: a quiet numbered row beneath the stage. */
+.lab-list {
+  margin-top: clamp(1.5rem, 4vh, 2.5rem);
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+}
+
+.lab-list-title {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lab-list ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.6rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.lab-list button {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.35rem 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  color: var(--secondary);
+  font-family: var(--display);
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: color 200ms ease, border-color 200ms ease;
+}
+
+.lab-list button span {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+.lab-list button:hover,
+.lab-list button:focus-visible,
+.lab-list button[aria-current="true"] {
+  border-color: var(--paper);
+  color: var(--paper);
+}
+
+/* Without JavaScript: every card, one after another. */
+.lab:not(.lab-ready) .lab-arrow,
+.lab:not(.lab-ready) .lab-list,
+.lab:not(.lab-ready) .lab-viewport {
+  display: none;
+}
+
+.lab:not(.lab-ready) .lab-stage {
+  display: block;
+}
+
+.lab:not(.lab-ready) .lab-card {
+  margin-bottom: 2.5rem;
+}
+
+/* Without 3D the stage collapses around the card. */
+.no-webgl .lab-viewport {
+  min-height: 0;
+}
+
+.no-webgl .lab-stage {
+  grid-template-columns: 1fr;
+  min-height: 0;
+  padding: 0 4rem;
+}
+
+.no-webgl .lab-arrow--next {
+  left: auto;
+  right: 0;
+}
+
+.no-webgl .lab-callout {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .lab-stage {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .lab-viewport {
+    min-height: min(80vw, 360px);
+  }
+
+  .lab-arrow {
+    top: min(40vw, 180px);
+  }
+
+  .lab-arrow--next {
+    left: auto;
+    right: 0;
+  }
+
+  .lab-callout {
+    display: none;
+  }
+}
+
+/* The Projects room leads with the stage: a compact heading, then the stage
+   filling the rest of the first screen. */
+#projects .section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  align-items: center;
+  margin-bottom: 0.4rem;
+}
+
+#projects .section-heading h2 {
+  max-width: none;
+  margin: 0;
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
+}
+
+#projects .pi-intro {
+  margin: 0 0 0.6rem;
+  font-size: 1.1rem;
+}
+
+.rooms-ready .room > #projects {
+  justify-content: flex-start;
+  padding-top: calc(var(--header-height) + 1.5rem);
+}
+
+#projects .lab-stage {
+  min-height: calc(100vh - var(--header-height) - 15rem);
+}
+
+/* The stage without 3D: the card in the middle, an arrow on each side. */
+.lab-stage {
+  grid-template-columns: auto minmax(0, 42rem) auto !important;
+  justify-content: center;
+  gap: clamp(1rem, 4vw, 4rem) !important;
+  min-height: calc(100vh - var(--header-height) - 15rem);
+  padding: 0 !important;
+}
+
+.lab-arrow {
+  position: static !important;
+  transform: none !important;
+}
+
+.lab-arrow--prev {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.lab-cards {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.lab-arrow--next {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.lab-card {
+  max-width: none;
+}
+
+.lab-name {
+  font-size: clamp(2.4rem, 5vw, 4.4rem);
+}
+
+@media (max-width: 900px) {
+  .lab-stage {
+    grid-template-columns: 1fr 1fr !important;
+    min-height: 0;
+  }
+
+  .lab-cards {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .lab-arrow--prev,
+  .lab-arrow--next {
+    grid-row: 2;
+  }
+
+  .lab-arrow--prev {
+    justify-self: start;
+  }
+
+  .lab-arrow--next {
+    grid-column: 2;
+    justify-self: end;
+  }
+}
+
+/* ── Entrance, simplified: a name, one line, two buttons ─────────────────── */
+
+.hero-stage {
+  align-self: end;
+  padding-bottom: clamp(3rem, 12vh, 7rem);
+}
+
+.hero-name {
+  margin: 0 0 0.8rem;
+  font-family: var(--display);
+  font-size: clamp(2.2rem, 4.4vw, 3.8rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.hero .hero-statement {
+  max-width: 22ch;
+  margin: 0 0 2rem;
+  color: var(--secondary);
+  font-family: var(--sans);
+  font-size: clamp(1.1rem, 1.6vw, 1.35rem);
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.45;
+}
+
+.hero .hero-statement em {
+  display: inline;
+  color: var(--paper);
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  font-family: var(--serif);
+  font-size: 1.15em;
+}
+
+@media (max-width: 900px) {
+  .hero-stage {
+    padding-top: 0;
+    padding-bottom: 4rem;
+  }
+}
+
+/* Projects card: only the essentials. */
+.lab-year {
+  margin-left: auto;
+}
+
+.lab-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+  align-items: center;
+  margin: 0 0 1.6rem;
+}
+
+.lab-award {
+  color: var(--secondary);
+  font-size: 0.88rem;
+}
+
+.lab-card .lab-view {
+  display: inline-block;
+}

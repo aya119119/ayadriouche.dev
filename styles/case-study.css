@@ -1088,3 +1088,403 @@ details[open] > summary .cs-deep-icon::after {
   margin: 0 0 clamp(2.5rem, 6vw, 5rem);
   border-top: 0;
 }
+
+/* ══ Case study: chapter index + one reading column ═══════════════════════ */
+
+.case-study {
+  font-size: 1.05rem;
+}
+
+.case-study::before {
+  display: none;
+}
+
+.cs-layout {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 44rem);
+  gap: clamp(2rem, 6vw, 7rem);
+  justify-content: center;
+}
+
+/* The index: sticky, quiet, highlights where you are. */
+.cs-toc {
+  position: sticky;
+  top: calc(var(--header-height) + 3rem);
+  align-self: start;
+}
+
+.cs-toc-back {
+  display: inline-flex;
+  gap: 0.6rem;
+  align-items: center;
+  margin-bottom: 1.6rem;
+  color: var(--paper);
+  font-family: var(--display);
+  font-weight: 500;
+  transition: color 200ms ease;
+}
+
+.cs-toc-back span {
+  color: var(--muted);
+}
+
+.cs-toc-back:hover,
+.cs-toc-back:focus-visible {
+  color: var(--blue);
+}
+
+.cs-toc ol {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0 0 0 1rem;
+  margin: 0;
+  list-style: none;
+  border-left: 1px solid var(--line);
+}
+
+.cs-toc a {
+  position: relative;
+  display: block;
+  padding: 0.45rem 0;
+  color: var(--muted);
+  font-size: 0.98rem;
+  transition: color 200ms ease;
+}
+
+.cs-toc a:hover,
+.cs-toc a:focus-visible {
+  color: var(--paper);
+}
+
+.cs-toc a[aria-current="true"] {
+  color: var(--paper);
+  font-weight: 500;
+}
+
+.cs-toc a[aria-current="true"]::before {
+  position: absolute;
+  top: 0.35rem;
+  bottom: 0.35rem;
+  left: calc(-1rem - 1px);
+  width: 2px;
+  background: var(--paper);
+  content: "";
+}
+
+/* The reading column. */
+.cs-head {
+  margin-bottom: 2rem;
+}
+
+.cs-head h2 {
+  margin: 0 0 0.6rem;
+  font-family: var(--display);
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.cs-year {
+  color: var(--muted);
+  font-size: 0.55em;
+  font-weight: 400;
+}
+
+.cs-tagline {
+  margin: 0 0 1rem;
+  color: var(--secondary);
+  font-size: 1.15rem;
+}
+
+.cs-sub {
+  color: var(--muted);
+  font-family: var(--serif);
+  font-style: italic;
+}
+
+.cs-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.cs-pill {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(237, 238, 240, 0.08);
+  color: var(--silver);
+  font-size: 0.82rem;
+}
+
+.cs-pill--on {
+  background: var(--blue);
+  color: #fff;
+}
+
+.cs-pill--on::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+}
+
+.cs-read > .cs-media {
+  margin: 0 0 1rem;
+}
+
+.cs-chapter {
+  padding: 2.2rem 0;
+  border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--header-height) + 2rem);
+}
+
+.cs-chapter h3 {
+  margin: 0 0 1rem;
+  font-family: var(--display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cs-chapter p {
+  margin: 0 0 1rem;
+  color: var(--silver);
+  line-height: 1.75;
+}
+
+.cs-chapter .cs-lede {
+  color: var(--paper);
+  font-size: 1.1rem;
+}
+
+.cs-quiet {
+  color: var(--secondary) !important;
+}
+
+.cs-quiet b {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.cs-chapter .cs-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2.5rem;
+  margin: 1.2rem 0 0;
+}
+
+.cs-chapter .cs-facts dt {
+  margin-bottom: 0.2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.cs-chapter .cs-facts dd {
+  margin: 0;
+  color: var(--paper);
+}
+
+.cs-list {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0 0 0 1.2rem;
+  margin: 0 0 1rem;
+  color: var(--silver);
+  line-height: 1.7;
+}
+
+.cs-list li::marker {
+  color: var(--muted);
+}
+
+.cs-list b {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.cs-list--numbered {
+  padding-left: 1.4rem;
+}
+
+.cs-pipeline {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  margin: 1.4rem 0 1rem;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+
+.cs-pipeline li {
+  display: grid;
+  grid-template-columns: 2.4rem 8rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.cs-step {
+  color: var(--muted);
+  font-family: var(--display);
+  font-size: 0.8rem;
+}
+
+.cs-step-name {
+  color: var(--paper);
+  font-family: var(--display);
+  font-weight: 500;
+}
+
+.cs-step-items {
+  color: var(--secondary);
+  font-size: 0.95rem;
+}
+
+.cs-chapter .cs-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  margin: 0 0 1.2rem;
+  border: 1px solid var(--line);
+  background: var(--line);
+}
+
+.cs-chapter .cs-metric {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  background: var(--ink);
+}
+
+.cs-chapter .cs-metric b {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: var(--paper) !important;
+  font-family: var(--display);
+  font-size: 1.9rem !important;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.cs-chapter .cs-metric span {
+  color: var(--paper);
+  font-size: 0.92rem;
+}
+
+.cs-chapter .cs-metric small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.cs-chapter .cs-stack {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 1.2rem;
+}
+
+.cs-chapter .cs-stack > div {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.cs-chapter .cs-stack dt {
+  color: var(--muted);
+  font-family: var(--sans);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cs-chapter .cs-stack dd {
+  margin: 0;
+  color: var(--silver);
+}
+
+.cs-chapter .cs-gallery {
+  padding: 1rem 0 0;
+  border: 0;
+}
+
+.cs-read .cs-pager {
+  margin-top: 2.5rem;
+  padding-top: 0;
+  border: 0;
+  grid-template-columns: 1fr 1fr;
+}
+
+.cs-top {
+  position: sticky;
+  bottom: 1.5rem;
+  z-index: 3;
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  width: fit-content;
+  margin: 2rem auto 0;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: rgba(17, 19, 23, 0.9);
+  color: var(--paper);
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: border-color 200ms ease;
+}
+
+.cs-top:hover,
+.cs-top:focus-visible {
+  border-color: var(--paper);
+}
+
+@media (max-width: 900px) {
+  .cs-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .cs-toc {
+    position: static;
+  }
+
+  .cs-toc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    padding: 0;
+    border: 0;
+  }
+
+  .cs-toc a[aria-current="true"]::before {
+    display: none;
+  }
+
+  .cs-pipeline li {
+    grid-template-columns: 2rem minmax(0, 1fr);
+  }
+
+  .cs-step-items {
+    grid-column: 2;
+  }
+}
+
+/* "Back to top" only once you've read a fair way down. */
+.cs-top {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 300ms ease, transform 300ms ease, border-color 200ms ease;
+}
+
+.room.is-scrolled .cs-top {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}

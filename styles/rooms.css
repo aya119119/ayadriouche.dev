@@ -108,14 +108,14 @@
 .no-webgl body[data-room="toolkit"] .sky { --px: 94vw; --py: 10vh; --ps: 0.25; }
 .no-webgl body[data-room="community"] .sky { --px: 94vw; --py: 16vh; --ps: 0.4; }
 .no-webgl body[data-room="universe"] .sky { --px: 90vw; --py: 24vh; --ps: 0.6; }
-.no-webgl body[data-room="contact"] .sky { --px: 50vw; --py: calc(100vh + 44vmin); --ps: 3.2; }
+.no-webgl body[data-room="contact"] .sky { --px: 50vw; --py: calc(100vh + 64vmin); --ps: 3.2; }
 .no-webgl body[data-case] .sky-planet,
 .no-webgl body[data-case] .sky-orbit { opacity: 0; }
 
 @media (max-width: 760px) {
   .no-webgl .sky { --px: 86vw; --py: 12vh; --ps: 0.55; }
   .no-webgl body[data-room] .sky { --ps: 0.4; }
-  .no-webgl body[data-room="contact"] .sky { --px: 50vw; --py: calc(100vh + 20vmin); --ps: 2.6; }
+  .no-webgl body[data-room="contact"] .sky { --px: 50vw; --py: calc(100vh + 52vmin); --ps: 2.6; }
 }
 
 /* ── Rooms ─────────────────────────────────────────────────────────────── */
@@ -444,4 +444,9 @@ body[data-room="contact"] { --accent: #465cff; --accent-2: #9fb0cc; }
   body {
     transition: none;
   }
+}
+
+/* Headlines that rise out of a mask need room for their descenders. */
+.reveal--rise {
+  padding-bottom: 0.12em;
 }

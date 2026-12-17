@@ -248,7 +248,7 @@ document.querySelectorAll('[data-copy]').forEach((button) => {
       if (hint) hint.textContent = 'Select to copy';
     }
     setTimeout(() => {
-      if (hint) hint.textContent = 'Copy';
+      if (hint) hint.textContent = button.dataset.copyIdle ?? 'Copy';
     }, 2000);
   });
 });
@@ -272,3 +272,37 @@ fetch('media.json', { cache: 'no-cache' })
       });
     });
   });
+
+document.querySelectorAll('.js-year').forEach((el) => {
+  el.textContent = String(new Date().getFullYear());
+});
+
+// ── Case studies: highlight the chapter you're reading in the side index ────
+document.querySelectorAll('.cs-toc').forEach((toc) => {
+  const room = toc.closest('.room');
+  const links = Array.from(toc.querySelectorAll('a[href^="#"]:not(.cs-toc-back)'));
+  const chapters = links.map((a) => document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);
+  if (!room || !chapters.length) return;
+  const mark = (id) => links.forEach((a) => {
+    if (a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  });
+  mark(chapters[0].id);
+  room.addEventListener('scroll', () => {
+    const line = window.innerHeight * 0.35;
+    let current = chapters[0];
+    chapters.forEach((c) => {
+      if (c.getBoundingClientRect().top < line) current = c;
+    });
+    mark(current.id);
+  }, { passive: true });
+});
+
+// Case-study rooms: reveal "Back to top" after scrolling a fair way down.
+document.querySelectorAll('.case-study').forEach((section) => {
+  const room = section.closest('.room');
+  if (!room) return;
+  room.addEventListener('scroll', () => {
+    room.classList.toggle('is-scrolled', room.scrollTop > window.innerHeight * 0.9);
+  }, { passive: true });
+});
