@@ -17,8 +17,8 @@
 // it is then loaded instead, with the same eye tracking and expressions.
 
 import { bus } from '../universe/bus.js';
-import { buildCharacter } from './character.js';
-import { buildHike } from './hike.js';
+import { buildCharacter } from './character.js?v=hike3';
+import { buildHike } from './hike.js?v=alps5';
 
 const LINES = [
   ['Hi, I’m Aya. Come for a walk with me.', 'happy'],
@@ -50,7 +50,7 @@ if (section) init(section);
 
 function init(root) {
   const stage = root.querySelector('.meet-stage');
-  const canvas = root.querySelector('.meet-canvas');
+  let canvas = root.querySelector('.meet-canvas');
   const bubble = root.querySelector('.meet-bubble');
   const text = root.querySelector('.meet-text');
   const count = root.querySelector('.meet-count');
@@ -128,11 +128,7 @@ function init(root) {
   let greeted = false;
   function onRoom() {
     if (bus.state.room !== 'meet') return;
-    if (!scene3d) start().catch((error) => {
-      console.warn('[meet]', error);
-      scene3d = null;
-      root.classList.add('meet--no-3d');
-    });
+    if (!scene3d) launch(false);
     if (!greeted) {
       greeted = true;
       setTimeout(() => say(line), 600);
@@ -143,36 +139,83 @@ function init(root) {
   onRoom();
   say(0);
 
-  async function start() {
+  // Start the 3D walk. If the full scene fails (often: not enough graphics
+  // memory), retry once in a lighter mode on a fresh canvas; if that fails
+  // too, offer a button instead of leaving an empty space.
+  function freshCanvas() {
+    const next = canvas.cloneNode(false);
+    canvas.replaceWith(next);
+    canvas = next;
+  }
+  function launch(light) {
+    root.classList.remove('meet--no-3d');
+    start(light).catch((error) => {
+      console.warn('[meet] 3D walk failed' + (light ? ' in light mode' : '') + ':', error);
+      scene3d = null;
+      freshCanvas();
+      if (!light) {
+        try { sessionStorage.setItem('meet-light', '1'); } catch (e) {}
+        launch(true);
+      } else {
+        root.classList.add('meet--no-3d');
+        // Say what went wrong, so it can be reported and fixed.
+        errorNote.textContent = '3D walk could not start: ' + (error && error.message ? error.message : String(error));
+      }
+    });
+  }
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'button meet-retry';
+  retry.textContent = 'Load the 3D walk';
+  retry.addEventListener('click', () => launch(true));
+  stage.append(retry);
+  const errorNote = document.createElement('p');
+  errorNote.className = 'meet-error';
+  stage.append(errorNote);
+
+  async function start(light = false) {
     // (If WebGL is truly unavailable, creating the renderer throws and the lines still play.)
     scene3d = { wave() {}, wake() {} }; // placeholder while loading
     const THREE = await import('three');
-    const lowPower = /lowpower=1/.test(location.search) || (navigator.hardwareConcurrency || 8) <= 4;
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, alpha: false, powerPreference: 'high-performance' });
+    let remembered = false;
+    try { remembered = sessionStorage.getItem('meet-light') === '1'; } catch (e) {}
+    const lowPower = light || remembered || /lowpower=1/.test(location.search) || (navigator.hardwareConcurrency || 8) <= 4;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, alpha: false, powerPreference: lowPower ? 'default' : 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
+    if (!renderer.getContext() || renderer.getContext().isContextLost()) throw new Error('WebGL context unavailable');
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // If the graphics context is lost later (memory pressure), rebuild light.
+    let dead = false;
+    canvas.addEventListener('webglcontextlost', (event) => {
+      event.preventDefault();
+      dead = true;
+      running = false;
+      console.warn('[meet] graphics context lost; reloading the walk in light mode');
+      try { sessionStorage.setItem('meet-light', '1'); } catch (e) {}
+      scene3d = null;
+      root.classList.remove('meet--ready');
+      setTimeout(() => {
+        freshCanvas();
+        launch(true);
+      }, 300);
+    }, { once: true });
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xb4cbe6, 160, 1700);
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 4000);
+    const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 4000);
 
-    const world = buildHike(THREE, { stops: STOPS, labels: SIGNS, lowPower });
+    const world = await buildHike(THREE, { stops: STOPS, labels: SIGNS, lowPower });
     scene.add(world.sky, world.group);
-    // Reflections from the winter sky (the ice, her eyes, the button).
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const skyOnly = new THREE.Scene();
-    skyOnly.add(world.sky.clone());
-    scene.environment = pmrem.fromScene(skyOnly, 0.03, 0.1, 4000).texture;
-    pmrem.dispose();
-    // Keep the sky's reflection subtle so colours stay true (no blue cast).
-    scene.environmentIntensity = 0.3;
-
-    // Light: a high summer sun, blue sky fill, green bounce from the meadow.
-    scene.add(new THREE.HemisphereLight(0xdfe9f7, 0x6b7f4a, 0.9));
-    const sun = new THREE.DirectionalLight(0xfff2de, 3.2);
+    // Light: a warm late-summer sun, sky fill from the photographed sky (with
+    // aerial haze), green bounce from the meadow.
+    const hemi = new THREE.HemisphereLight(0xdfe9f7, 0x6b7f4a, 0.9);
+    scene.add(hemi);
+    world.setupSky(scene, renderer).then((lit) => {
+      if (lit) hemi.intensity = 0.45;
+    });
+    const sun = new THREE.DirectionalLight(0xffeccc, 3.4);
     sun.castShadow = true;
     sun.shadow.mapSize.set(lowPower ? 1024 : 2048, lowPower ? 1024 : 2048);
     Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 1, far: 160 });
@@ -185,11 +228,15 @@ function init(root) {
     const faceLight = new THREE.PointLight(0xfff1e6, 3, 9, 1.6);
     scene.add(faceLight);
 
-    const rig = await loadAvatar(THREE).catch(() => null) || proceduralRig(THREE);
+    const rig = (await loadVRM(THREE, lowPower).catch((error) => {
+      console.warn('[meet] avatar.vrm could not load, using the built-in figure:', error);
+      return null;
+    })) || (await loadAvatar(THREE).catch(() => null)) || proceduralRig(THREE);
     rig.root.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
     scene.add(rig.root);
+    await world.ready; // textures and sky photo (capped; never blocks for long)
 
     // ── Walking state ─────────────────────────────────────────────────────
     const walk = { u: world.stopAt[0], target: 0, speed: 0, phase: 0, amount: 0, yaw: 0 };
@@ -282,7 +329,7 @@ function init(root) {
       renderer.setSize(w, h, false);
       camera.aspect = w / h;
       narrow = w / h < 0.9;
-      camera.fov = narrow ? 50 : 38;
+      camera.fov = narrow ? 52 : 42;
       camera.updateProjectionMatrix();
       wake(1);
     }
@@ -305,7 +352,7 @@ function init(root) {
       // close enough to read her face, the valley behind her.
       const dir = Math.sign(walk.speed || 1);
       if (stopped) {
-        const d = narrow ? 8.2 : 6.2;
+        const d = narrow ? 8.2 : 6.8;
         if (walk.target === LINES.length - 1) {
           // The last stop: look back at her with the frozen lake and the peaks behind.
           camGoal.copy(P).addScaledVector(T, -d * 0.85).addScaledVector(right, d * 0.5);
@@ -316,9 +363,9 @@ function init(root) {
         const d = narrow ? 10 : 8.5;
         camGoal.copy(P).addScaledVector(T, -d * 0.72 * dir).addScaledVector(right, d * 0.7);
       }
-      camGoal.y = Math.max(P.y + rig.eyeLevel + (stopped ? 0.35 : 1.1), world.height(camGoal.x, camGoal.z) + 1.8);
+      camGoal.y = Math.max(P.y + rig.eyeLevel + (stopped ? (narrow ? 0.35 : -0.1) : 1.1), world.height(camGoal.x, camGoal.z) + 1.8);
       lookGoal.copy(P).addScaledVector(T, stopped ? 0 : 4 * dir);
-      lookGoal.y = P.y + rig.eyeLevel - (stopped ? (narrow ? 0.95 : 0.45) : -1.6);
+      lookGoal.y = P.y + rig.eyeLevel - (stopped ? (narrow ? 0.95 : 0.12) : -1.6);
       if (stopped && !narrow) lookGoal.addScaledVector(right, 0.9).addScaledVector(T, walk.target === LINES.length - 1 ? 0.6 : -0.4);
       const k = !camReady || reducedMotion ? 1 : 1 - Math.exp(-dt * 1.8);
       camera.position.lerp(camGoal, k);
@@ -328,6 +375,7 @@ function init(root) {
     }
 
     function frame(now) {
+      if (dead) return;
       if (bus.state.room !== 'meet' || document.hidden) {
         running = false;
         return;
@@ -539,6 +587,132 @@ function proceduralRig(THREE) {
       }
     }
   };
+}
+
+// ── Aya's VRoid avatar (meet/avatar.vrm), driven by @pixiv/three-vrm ──────
+// Walks (hips, legs, knees, arms), waves, follows the cursor with her eyes
+// (VRM look-at), blinks, talks and changes expression; her hair swings with
+// the model's own spring bones.
+async function loadVRM(THREE, lowPower) {
+  const ok = await fetch('meet/avatar.vrm', { method: 'HEAD', cache: 'no-cache' }).then((r) => r.ok).catch(() => false);
+  if (!ok) return null;
+  const [{ GLTFLoader }, { VRMLoaderPlugin, VRMUtils }] = await Promise.all([
+    import('three/addons/loaders/GLTFLoader.js'),
+    import('@pixiv/three-vrm')
+  ]);
+  const loader = new GLTFLoader();
+  loader.register((parser) => new VRMLoaderPlugin(parser));
+  const gltf = await loader.loadAsync('meet/avatar.vrm');
+  const vrm = gltf.userData.vrm;
+  if (!vrm) return null;
+  VRMUtils.removeUnnecessaryVertices(gltf.scene);
+  if (VRMUtils.combineSkeletons) VRMUtils.combineSkeletons(gltf.scene);
+  VRMUtils.rotateVRM0(vrm);
+  // Keep graphics memory modest: textures at most 1024 px (512 on weak devices).
+  shrinkTextures(vrm.scene, lowPower ? 512 : 1024);
+
+  const h = vrm.humanoid;
+  const bone = (name) => h.getNormalizedBoneNode(name);
+  const B = {
+    hips: bone('hips'), spine: bone('spine'), chest: bone('chest'), neck: bone('neck'), head: bone('head'),
+    lUpLeg: bone('leftUpperLeg'), rUpLeg: bone('rightUpperLeg'), lLeg: bone('leftLowerLeg'), rLeg: bone('rightLowerLeg'),
+    lArm: bone('leftUpperArm'), rArm: bone('rightUpperArm'), lFore: bone('leftLowerArm'), rFore: bone('rightLowerArm')
+  };
+
+  // Scale her to the world (the built-in figure is ~3.1 units tall).
+  vrm.scene.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(vrm.scene);
+  const scale = 3.1 / Math.max(0.5, box.max.y - box.min.y);
+  const root = new THREE.Group();
+  vrm.scene.scale.setScalar(scale);
+  vrm.scene.position.y = -box.min.y * scale;
+  root.add(vrm.scene);
+  root.updateMatrixWorld(true);
+  const headPos = new THREE.Vector3();
+  B.head.getWorldPosition(headPos);
+  const eyeLevel = headPos.y + 0.06 * scale;
+  const hipsY = B.hips.position.y;
+
+  const lookTarget = new THREE.Object3D();
+  if (vrm.lookAt) vrm.lookAt.target = lookTarget;
+  const em = vrm.expressionManager;
+  const set = (name, v) => { if (em && em.getExpression(name)) em.setValue(name, Math.max(0, Math.min(1, v))); };
+  const tmp = new THREE.Vector3();
+
+  return {
+    root,
+    eyeLevel,
+    headWorld(out) {
+      return B.head.getWorldPosition(out);
+    },
+    bubbleAnchor() {
+      // Beside her head, on her left (the viewer's right), not over the face.
+      return B.head.localToWorld(tmp.set(0.2, 0.12, 0));
+    },
+    update({ dt, time, look, headYaw, headPitch, face, waveT, walk = { amount: 0, phase: 0 } }) {
+      const a = walk.amount;
+      const still = 1 - a;
+      const sw = Math.sin(walk.phase) * a;
+      const breath = Math.sin(time * 1.6);
+      // Relaxed standing pose (arms down from the T-pose) plus walking.
+      B.lArm.rotation.set(sw * 0.45, 0, -1.25 + still * 0.02 * breath);
+      B.rArm.rotation.set(-sw * 0.45, 0, 1.25 - still * 0.02 * breath);
+      B.lFore.rotation.set(0, 0, -0.12 - a * 0.25);
+      B.rFore.rotation.set(0, 0, 0.12 + a * 0.25);
+      B.lUpLeg.rotation.x = -sw * 0.5;
+      B.rUpLeg.rotation.x = sw * 0.5;
+      B.lLeg.rotation.x = Math.max(0, Math.sin(walk.phase + Math.PI / 2)) * 0.7 * a;
+      B.rLeg.rotation.x = Math.max(0, Math.sin(walk.phase - Math.PI / 2)) * 0.7 * a;
+      B.hips.position.y = hipsY - Math.abs(Math.cos(walk.phase)) * 0.015 * a;
+      B.hips.rotation.y = sw * 0.08;
+      if (B.chest) B.chest.rotation.set(breath * 0.01 * still, -sw * 0.1, 0);
+      if (B.spine) B.spine.rotation.set(0.03 * a, 0, Math.sin(time * 0.4) * 0.01 * still);
+      // Head follows gently; the neck takes part of it.
+      B.head.rotation.set(headPitch * 0.6, headYaw * 0.6, face.tilt);
+      if (B.neck) B.neck.rotation.set(headPitch * 0.4, headYaw * 0.4, 0);
+      // Waving with her left hand.
+      if (waveT >= 0) {
+        const up = Math.min(1, waveT / 0.35) * (waveT > 2.2 ? Math.max(0, 1 - (waveT - 2.2) / 0.4) : 1);
+        B.lArm.rotation.set(0, 0, -1.25 + up * 2.45);
+        B.lFore.rotation.set(0, up * -0.3, up * (0.5 + Math.sin(waveT * 10) * 0.35));
+      }
+      // Expressions, kept subtle and natural.
+      set('happy', face.smile * 0.38);
+      set('relaxed', face.smile * 0.35 + face.squint * 0.2);
+      set('surprised', Math.max(0, face.brow - 0.3) * 0.5);
+      set('sad', face.browTilt * 0.12);
+      set('aa', face.open * 0.85);
+      set('blink', face.closed);
+      lookTarget.position.copy(look);
+      vrm.update(dt);
+    }
+  };
+}
+
+function shrinkTextures(root, max) {
+  const seen = new Set();
+  const visit = (tex) => {
+    if (!tex || !tex.isTexture || seen.has(tex) || !tex.image) return;
+    seen.add(tex);
+    const img = tex.image;
+    const w = img.width || 0;
+    const h = img.height || 0;
+    if (Math.max(w, h) <= max) return;
+    const k = max / Math.max(w, h);
+    const c = document.createElement('canvas');
+    c.width = Math.round(w * k);
+    c.height = Math.round(h * k);
+    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    tex.image = c;
+    tex.needsUpdate = true;
+  };
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+      Object.values(m).forEach(visit);
+      if (m.uniforms) Object.values(m.uniforms).forEach((u) => visit(u && u.value));
+    });
+  });
 }
 
 // ── A real avatar, if one has been provided (meet/avatar.glb) ─────────────

@@ -318,3 +318,26 @@ body {
 .meet-count {
   display: none;
 }
+
+/* Shown only if the 3D walk could not start. */
+.meet-retry {
+  display: none;
+}
+
+.meet--no-3d .meet-retry {
+  display: inline-flex;
+  margin-top: 1rem;
+}
+
+.meet-error {
+  display: none;
+  max-width: 36rem;
+  margin: 0.8rem auto 0;
+  color: var(--secondary);
+  font-size: var(--t-small);
+  text-align: center;
+}
+
+.meet--no-3d .meet-error {
+  display: block;
+}

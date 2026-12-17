@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Avatar preview — Meet me</title>
+  <meta name="robots" content="noindex">
+  <!-- A private preview page for the 3D avatar (not linked from the site).
+       Drop the model in this folder as avatar.vrm (VRoid Studio export) or
+       avatar.glb, then open /meet/preview.html. -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+        "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.5.5/lib/three-vrm.module.min.js"
+      }
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, system-ui, sans-serif; }
+    body { margin: 0; background: #0b0c0f; color: #edeef0; }
+    header { display: flex; flex-wrap: wrap; gap: 0.6rem 1.2rem; align-items: center; padding: 0.9rem 1.2rem; font-size: 0.85rem; }
+    header strong { font-family: Sora, Inter, sans-serif; font-weight: 600; }
+    button { padding: 0.45rem 0.8rem; border: 1px solid #3a3d44; border-radius: 999px; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+    button[aria-pressed="true"] { border-color: #edeef0; background: #edeef0; color: #0b0c0f; }
+    .group { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+    .group span { color: #8b8f98; margin-right: 0.2rem; }
+    canvas { display: block; width: 100vw; height: calc(100vh - 110px); }
+    #status { color: #8b8f98; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>Avatar preview</strong>
+    <div class="group" id="views"><span>View</span>
+      <button data-view="face" aria-pressed="true">Face</button>
+      <button data-view="body">Full outfit</button>
+      <button data-view="turn">Turntable</button>
+    </div>
+    <div class="group" id="moods"><span>Expression</span></div>
+    <div class="group"><span>Shading</span>
+      <button id="shade" aria-pressed="false">Realistic</button>
+    </div>
+    <p id="status">Looking for meet/avatar.vrm or meet/avatar.glb…</p>
+  </header>
+  <canvas id="c"></canvas>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+    const status = document.getElementById('status');
+    const canvas = document.getElementById('c');
+    // ?lite=1: lighter rendering for weak machines (no shadows or antialiasing).
+    const lite = /lite=1/.test(location.search);
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lite });
+    renderer.setPixelRatio(lite ? 1 : Math.min(devicePixelRatio || 1, 2));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.shadowMap.enabled = !lite;
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9db8d6);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environmentIntensity = 0.5;
+    // Outdoor-like light: warm sun, sky fill, a soft rim.
+    scene.add(new THREE.HemisphereLight(0xdfe9f7, 0x6b7f4a, 0.8));
+    const sun = new THREE.DirectionalLight(0xfff1de, 2.6);
+    sun.position.set(-2, 4, 3);
+    sun.castShadow = true;
+    scene.add(sun);
+    const rim = new THREE.DirectionalLight(0xcfe0ff, 1.4);
+    rim.position.set(2.5, 3, -3);
+    scene.add(rim);
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(3, 64), new THREE.MeshStandardMaterial({ color: 0x6f8a4a, roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
+
+    const exists = (url) => fetch(url, { method: 'HEAD', cache: 'no-cache' }).then((r) => r.ok).catch(() => false);
+    const file = (await exists('avatar.vrm')) ? 'avatar.vrm' : (await exists('avatar.glb')) ? 'avatar.glb' : null;
+    if (!file) {
+      status.textContent = 'No avatar yet: save the export as meet/avatar.vrm (or avatar.glb) and reload.';
+    }
+
+    let vrm = null;
+    let model = null;
+    let head = null;
+    const original = new Map();
+    const lookTarget = new THREE.Object3D();
+    scene.add(lookTarget);
+
+    if (file) {
+      const loader = new GLTFLoader();
+      let VRMUtils = null;
+      if (file.endsWith('.vrm')) {
+        const mod = await import('@pixiv/three-vrm');
+        VRMUtils = mod.VRMUtils;
+        loader.register((parser) => new mod.VRMLoaderPlugin(parser));
+      }
+      const gltf = await loader.loadAsync(file);
+      vrm = gltf.userData.vrm || null;
+      model = vrm ? vrm.scene : gltf.scene;
+      if (vrm && VRMUtils) {
+        VRMUtils.removeUnnecessaryVertices(gltf.scene);
+        VRMUtils.combineSkeletons?.(gltf.scene);
+        VRMUtils.rotateVRM0(vrm);
+        if (vrm.lookAt) vrm.lookAt.target = lookTarget;
+        // A relaxed standing pose instead of the T-pose.
+        const h = vrm.humanoid;
+        const arm = (name, z) => { const b = h.getNormalizedBoneNode(name); if (b) b.rotation.z = z; };
+        arm('leftUpperArm', -1.2);
+        arm('rightUpperArm', 1.2);
+        arm('leftLowerArm', -0.15);
+        arm('rightLowerArm', 0.15);
+        head = h.getNormalizedBoneNode('head');
+      } else {
+        model.traverse((o) => { if (!head && o.isBone && /head$/i.test(o.name)) head = o; });
+      }
+      if (lite) shrinkTextures(model, 1024);
+      model.traverse((o) => {
+        if (o.isMesh) {
+          o.castShadow = true;
+          original.set(o, o.material);
+        }
+      });
+      scene.add(model);
+      status.textContent = `Loaded ${file}${vrm ? ' (VRM ' + (vrm.meta?.metaVersion || '') + ')' : ''}.`;
+
+      // Expression buttons: VRM presets, or ARKit-style morphs on a GLB.
+      const moods = document.getElementById('moods');
+      const names = vrm?.expressionManager
+        ? ['neutral', 'happy', 'relaxed', 'surprised', 'sad', 'aa', 'blink'].filter((n) => n === 'neutral' || vrm.expressionManager.getExpression(n))
+        : ['neutral'];
+      names.forEach((n) => {
+        const b = document.createElement('button');
+        b.textContent = n;
+        b.setAttribute('aria-pressed', String(n === 'neutral'));
+        b.addEventListener('click', () => {
+          moods.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+          if (!vrm?.expressionManager) return;
+          names.forEach((m) => m !== 'neutral' && vrm.expressionManager.setValue(m, m === n ? (n === 'happy' ? 0.7 : 1) : 0));
+        });
+        moods.append(b);
+      });
+    }
+
+    // Light mode: shrink large textures so weak GPUs don't run out of memory.
+    function shrinkTextures(root, max) {
+      const seen = new Set();
+      const visit = (tex) => {
+        if (!tex || !tex.isTexture || seen.has(tex) || !tex.image) return;
+        seen.add(tex);
+        const img = tex.image;
+        const w = img.width || 0;
+        const h = img.height || 0;
+        if (Math.max(w, h) <= max) return;
+        const k = max / Math.max(w, h);
+        const c = document.createElement('canvas');
+        c.width = Math.round(w * k);
+        c.height = Math.round(h * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        tex.image = c;
+        tex.needsUpdate = true;
+      };
+      root.traverse((o) => {
+        if (!o.isMesh) return;
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+          Object.values(m).forEach(visit);
+          if (m.uniforms) Object.values(m.uniforms).forEach((u) => visit(u && u.value));
+        });
+      });
+    }
+
+    // Shading: the export's own (toon) materials, or realistic PBR materials
+    // that keep its textures — closer to "slightly stylised, realistic".
+    const realistic = new Map();
+    document.getElementById('shade').addEventListener('click', (e) => {
+      const on = e.currentTarget.getAttribute('aria-pressed') !== 'true';
+      e.currentTarget.setAttribute('aria-pressed', String(on));
+      original.forEach((mat, mesh) => {
+        if (!on) { mesh.material = mat; return; }
+        if (!realistic.has(mesh)) {
+          const conv = (m) => {
+            const isHair = /hair/i.test(m.name || mesh.name);
+            const isSkin = /skin|face|body/i.test(m.name || mesh.name);
+            const p = new THREE.MeshPhysicalMaterial({
+              map: m.map || null,
+              normalMap: m.normalMap || null,
+              color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
+              transparent: m.transparent,
+              alphaTest: m.alphaTest || (m.transparent ? 0.5 : 0),
+              side: m.side,
+              roughness: isHair ? 0.45 : isSkin ? 0.55 : 0.85,
+              sheen: isHair || isSkin ? 0.35 : 0.2,
+              sheenColor: new THREE.Color(isSkin ? 0xffd9c8 : 0x8a6a5a)
+            });
+            p.name = m.name;
+            return p;
+          };
+          realistic.set(mesh, Array.isArray(mat) ? mat.map(conv) : conv(mat));
+        }
+        mesh.material = realistic.get(mesh);
+      });
+    });
+
+    // Views.
+    let view = 'face';
+    document.getElementById('views').addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      view = b.dataset.view;
+      document.querySelectorAll('#views button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    });
+    const pointer = new THREE.Vector2();
+    addEventListener('pointermove', (e) => pointer.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1));
+
+    function resize() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    addEventListener('resize', resize);
+    resize();
+
+    const headPos = new THREE.Vector3();
+    const clock = new THREE.Clock();
+    let blinkT = 2;
+    // ?real=1: start with realistic shading.
+    if (/real=1/.test(location.search)) document.getElementById('shade').click();
+    renderer.setAnimationLoop(() => {
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      if (head) head.getWorldPosition(headPos); else headPos.set(0, 1.5, 0);
+      const box = model ? new THREE.Box3().setFromObject(model) : null;
+      const height = box ? box.max.y - box.min.y : 1.6;
+      if (view === 'face') {
+        camera.position.set(0, headPos.y + 0.03, headPos.z + 0.75);
+        camera.lookAt(headPos.x, headPos.y + 0.01, headPos.z);
+      } else if (view === 'body') {
+        camera.position.set(0.4, height * 0.55, height * 1.9);
+        camera.lookAt(0, height * 0.5, 0);
+      } else {
+        const a = t * 0.5;
+        camera.position.set(Math.sin(a) * height * 1.9, height * 0.55, Math.cos(a) * height * 1.9);
+        camera.lookAt(0, height * 0.5, 0);
+      }
+      // Eyes follow the cursor (from the camera's side).
+      lookTarget.position.copy(camera.position).add(new THREE.Vector3(pointer.x * 0.6, pointer.y * 0.4, 0));
+      if (vrm) {
+        blinkT -= dt;
+        if (blinkT < 0) blinkT = 2.5 + Math.random() * 3;
+        const blink = blinkT < 0.15 ? Math.sin((blinkT / 0.15) * Math.PI) : 0;
+        if (vrm.expressionManager?.getExpression('blink')) vrm.expressionManager.setValue('blink', blink);
+        const spine = vrm.humanoid.getNormalizedBoneNode('chest');
+        if (spine) spine.rotation.x = Math.sin(t * 1.6) * 0.01;
+        vrm.update(dt);
+      }
+      renderer.render(scene, camera);
+    });
+  </script>
+</body>
+</html>
