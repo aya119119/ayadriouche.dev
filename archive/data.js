@@ -17,8 +17,6 @@ export const shelves = [
     name: 'Research',
     kind: 'sheet',
     items: [
-      { title: 'Privacy-Preserving Record Linkage', by: 'A direction I’m exploring', note: 'Finding records that describe the same person across separate databases, without exposing the identifying data itself.' },
-      { title: 'Secure Federated Learning', by: 'A direction I’m exploring', note: 'Training one model on data that never leaves its owners, with protections so what is shared doesn’t reveal what is behind it.' },
       todo('a paper that changed how you think')
     ]
   },

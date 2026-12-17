@@ -1,13 +1,6 @@
-// Two small companions for the pointer:
-//
-//   1. A dot field behind the page. Calm when still; around the cursor the
-//      dots swell outwards like a lens and brighten, then settle back.
-//   2. A little silver bee that flies after the cursor with a soft lag,
-//      tilting as it turns, hovering in lazy loops when you stop, and saying
-//      "hi" when you first arrive.
-//
-// Both are off on touch screens and when reduced motion is preferred (the
-// dots then stay as a still, faint grid).
+// A dot field behind the page. Calm when still; around the cursor the dots
+// swell outwards like a lens and brighten, then settle back. On touch screens
+// and with reduced motion the dots stay as a still, faint grid.
 
 const fine = window.matchMedia('(pointer: fine)').matches;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -91,34 +84,8 @@ let lastMove = 0;
 window.addEventListener('resize', sizeField);
 sizeField();
 
-// ── 2. The bee ─────────────────────────────────────────────────────────────
-const bee = document.createElement('div');
-bee.className = 'bee';
-bee.setAttribute('aria-hidden', 'true');
-bee.innerHTML = `
-  <span class="bee-hi">hi</span>
-  <svg class="bee-body" viewBox="0 0 64 48">
-    <g class="bee-wing bee-wing--back"><ellipse cx="30" cy="13" rx="9" ry="13" /></g>
-    <g class="bee-wing bee-wing--front"><ellipse cx="38" cy="13" rx="9" ry="13" /></g>
-    <path class="bee-sting" d="M8 27 L2 28.5 L8 30 Z" />
-    <ellipse class="bee-abdomen" cx="28" cy="29" rx="19" ry="13" />
-    <path class="bee-stripe" d="M20 17.5 Q17 29 20 40.5" />
-    <path class="bee-stripe" d="M29 16 Q26 29 29 42" />
-    <path class="bee-stripe" d="M37.5 17 Q35 29 37.5 41" />
-    <circle class="bee-head" cx="49" cy="27" r="9" />
-    <circle class="bee-eye" cx="52.5" cy="25" r="2.2" />
-    <circle class="bee-shine" cx="53.3" cy="24.2" r="0.8" />
-    <path class="bee-smile" d="M50.5 30.5 Q53 32.5 55 30" />
-    <path class="bee-antenna" d="M47 19 Q46 11 41 9" />
-    <path class="bee-antenna" d="M51 19 Q53 11 58 10" />
-  </svg>`;
-
+// The lens follows the mouse only (no swelling on touch or reduced motion).
 if (fine && !reducedMotion) {
-  document.body.appendChild(bee);
-  const state = { x: -100, y: -100, vx: 0, vy: 0, tx: -100, ty: -100, face: 1, seen: false };
-  let beeLast = 0;
-  let beeRunning = false;
-
   window.addEventListener('pointermove', (event) => {
     if (event.pointerType !== 'mouse') return;
     mouse.x = event.clientX;
@@ -134,48 +101,5 @@ if (fine && !reducedMotion) {
       fieldLast = performance.now();
       requestAnimationFrame(fieldFrame);
     }
-    // Keep a little to the upper left of the pointer, so it never covers it.
-    state.tx = event.clientX - 34;
-    state.ty = event.clientY - 30;
-    if (!state.seen) {
-      state.seen = true;
-      state.x = state.tx - 120;
-      state.y = state.ty - 60;
-      bee.classList.add('is-here', 'says-hi');
-      setTimeout(() => bee.classList.remove('says-hi'), 2200);
-    }
-    if (!beeRunning) {
-      beeRunning = true;
-      beeLast = performance.now();
-      requestAnimationFrame(beeFrame);
-    }
   }, { passive: true });
-
-  document.addEventListener('pointerleave', () => bee.classList.remove('is-here'));
-  document.addEventListener('pointerenter', () => {
-    if (state.seen) bee.classList.add('is-here');
-  });
-
-  function beeFrame(now) {
-    const dt = Math.min(0.05, (now - beeLast) / 1000 || 0.016);
-    beeLast = now;
-    const idle = now - lastMove > 600;
-    // Hovering: lazy figure-eight loops around the target while you rest.
-    const t = now / 1000;
-    const hx = idle ? Math.sin(t * 1.3) * 26 : 0;
-    const hy = idle ? Math.sin(t * 2.6) * 10 : 0;
-    // A soft spring towards the target.
-    const ax = (state.tx + hx - state.x) * 22 - state.vx * 7;
-    const ay = (state.ty + hy - state.y) * 22 - state.vy * 7;
-    state.vx += ax * dt;
-    state.vy += ay * dt;
-    state.x += state.vx * dt;
-    state.y += state.vy * dt;
-    if (Math.abs(state.vx) > 25) state.face = state.vx > 0 ? 1 : -1;
-    const tilt = Math.max(-28, Math.min(28, state.vy * 0.06 * state.face));
-    const bob = Math.sin(t * 9) * 1.5;
-    bee.style.transform = `translate3d(${state.x.toFixed(1)}px, ${(state.y + bob).toFixed(1)}px, 0) scaleX(${state.face}) rotate(${tilt.toFixed(1)}deg)`;
-    bee.querySelector('.bee-hi').style.transform = `scaleX(${state.face})`;
-    requestAnimationFrame(beeFrame);
-  }
 }

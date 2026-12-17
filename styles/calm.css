@@ -222,103 +222,99 @@ body {
   pointer-events: none;
 }
 
-/* The bee. */
-.bee {
-  position: fixed;
-  z-index: 120;
-  top: 0;
-  left: 0;
-  width: 54px;
-  height: 41px;
+/* About: photo, one line, three facts. */
+.about-ids {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 760px) {
+  .about-ids {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Toolkit: categories open their tools in place; nothing below by default. */
+.tk-cats .tk-group {
+  padding: 0.4rem 0 1.1rem 3rem;
+  border-top: 0;
+  animation: tk-open 260ms ease both;
+}
+
+.tk-cats .tk-group-head {
+  display: none;
+}
+
+.tk-cat-count::after {
+  display: inline-block;
+  margin-left: 0.7rem;
+  content: "+";
+  transition: transform 200ms ease;
+}
+
+.tk-cat[aria-expanded="true"] .tk-cat-count::after {
+  transform: rotate(45deg);
+}
+
+.tk-cat {
+  border-bottom: 1px solid var(--line);
+}
+
+@keyframes tk-open {
+  from { opacity: 0; transform: translateY(-0.3rem); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 760px) {
+  .tk-cats .tk-group {
+    padding-left: 0;
+  }
+}
+
+/* Meet me: the winter hike. */
+.meet-stage {
+  height: clamp(460px, 70vh, 760px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #24508f, #dfe8f2);
+  cursor: crosshair;
+}
+
+.meet--no-3d .meet-stage {
+  background: none;
+  border: 0;
+}
+
+.meet-bubble {
+  transition: opacity 250ms ease;
+}
+
+.meet-bubble.is-away {
   opacity: 0;
-  pointer-events: none;
-  transition: opacity 400ms ease;
-  will-change: transform;
 }
 
-.bee.is-here {
-  opacity: 1;
+.meet-dots {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
 }
 
-.bee-body {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+.meet-dot {
+  width: 0.55rem;
+  height: 0.55rem;
+  padding: 0;
+  border: 1px solid var(--secondary);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 200ms ease, transform 200ms ease;
 }
 
-.bee-abdomen,
-.bee-head {
-  fill: #eceff4;
-}
-
-.bee-abdomen {
-  fill: #e6e9ef;
-}
-
-.bee-stripe {
-  fill: none;
-  stroke: #1b1d23;
-  stroke-width: 4.2;
-  stroke-linecap: round;
-}
-
-.bee-sting,
-.bee-eye {
-  fill: #121318;
-}
-
-.bee-shine {
-  fill: #fff;
-}
-
-.bee-smile,
-.bee-antenna {
-  fill: none;
-  stroke: #1b1d23;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-}
-
-.bee-wing ellipse {
-  fill: rgba(205, 218, 255, 0.45);
-  stroke: rgba(255, 255, 255, 0.75);
-  stroke-width: 1;
-}
-
-.bee-wing {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: bee-flap 0.09s ease-in-out infinite alternate;
-}
-
-.bee-wing--back {
-  animation-delay: -0.045s;
-  opacity: 0.8;
-}
-
-@keyframes bee-flap {
-  from { transform: rotate(-14deg) scaleY(1); }
-  to { transform: rotate(16deg) scaleY(0.55); }
-}
-
-/* "hi", once, when she first arrives. */
-.bee-hi {
-  position: absolute;
-  top: -22px;
-  left: 30px;
-  padding: 0.12rem 0.55rem;
-  border-radius: 999px;
+.meet-dot[aria-current="true"] {
+  border-color: var(--paper);
   background: var(--paper);
-  color: var(--ink);
-  font-family: var(--display);
-  font-size: 0.75rem;
-  font-weight: 600;
-  opacity: 0;
-  transition: opacity 300ms ease;
+  transform: scale(1.25);
 }
 
-.bee.says-hi .bee-hi {
-  opacity: 1;
+.meet-count {
+  display: none;
 }

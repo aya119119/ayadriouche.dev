@@ -36,13 +36,11 @@ function projectName(slug) {
 
 function init(root) {
   const catBar = root.querySelector('.tk-cats');
-  const list = root.querySelector('.tk-list');
   const stage = root.querySelector('.tk-stage');
   const viewport = root.querySelector('.tk-viewport');
   const labels = root.querySelector('.tk-labels');
   const panel = root.querySelector('.tk-detail');
   const status = root.querySelector('.tk-status');
-  const resetButton = root.querySelector('.tk-reset');
   const mobile = window.matchMedia('(max-width: 900px)');
 
   const state = { category: null, tech: null, hoverCategory: null, hoverTech: null };
@@ -55,7 +53,8 @@ function init(root) {
     const button = el('button', 'tk-cat');
     button.type = 'button';
     button.dataset.category = cat.id;
-    button.setAttribute('aria-pressed', 'false');
+    button.setAttribute('aria-expanded', 'false');
+    button.setAttribute('aria-controls', 'tk-group-panel-' + cat.id);
     button.append(el('span', 'tk-cat-num', cat.number), el('span', 'tk-cat-name', cat.name), el('span', 'tk-cat-count', String(cat.techs.length)));
     button.addEventListener('click', () => selectCategory(state.category === cat.id ? null : cat.id));
     button.addEventListener('pointerenter', () => hover({ hoverCategory: cat.id }));
@@ -63,7 +62,10 @@ function init(root) {
     catBar.appendChild(button);
     catButtons.set(cat.id, button);
 
+    // Each category opens its tools right underneath it (an accordion).
     const group = el('section', 'tk-group');
+    group.id = 'tk-group-panel-' + cat.id;
+    group.hidden = true;
     group.dataset.category = cat.id;
     group.setAttribute('aria-labelledby', 'tk-group-' + cat.id);
     const head = el('header', 'tk-group-head');
@@ -89,7 +91,7 @@ function init(root) {
       techButtons.set(tech.id, b);
     });
     group.append(head, ul);
-    list.appendChild(group);
+    catBar.appendChild(group);
     groups.set(cat.id, group);
   });
 
@@ -190,12 +192,11 @@ function init(root) {
   function sync() {
     const focus = state.category || (state.tech && techById.get(state.tech).category);
     root.dataset.focus = focus || '';
-    catButtons.forEach((button, id) => button.setAttribute('aria-pressed', String(id === state.category)));
+    catButtons.forEach((button, id) => button.setAttribute('aria-expanded', String(id === state.category)));
     techButtons.forEach((button, id) => button.setAttribute('aria-pressed', String(id === state.tech)));
     groups.forEach((group, id) => {
-      group.hidden = !!state.category && id !== state.category;
+      group.hidden = id !== state.category;
     });
-    resetButton.hidden = !state.category && !state.tech;
     const cat = state.category && categories.find((c) => c.id === state.category);
     status.textContent = state.tech ? techById.get(state.tech).name + ' selected.'
       : cat ? cat.name + ': ' + cat.techs.length + ' technologies shown.'
@@ -234,13 +235,6 @@ function init(root) {
     }
     if (id && focusPanel) panel.focus({ preventScroll: true });
   }
-
-  resetButton.addEventListener('click', () => {
-    state.tech = null;
-    state.category = null;
-    sync();
-    catBar.querySelector('button')?.focus({ preventScroll: true });
-  });
 
   root.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape') return;

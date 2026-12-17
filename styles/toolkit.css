@@ -66,13 +66,13 @@
   background: rgba(237, 238, 240, 0.035);
 }
 
-.tk-cat[aria-pressed="true"] {
+.tk-cat[aria-expanded="true"] {
   padding-left: 0.8rem;
   color: var(--paper);
   background: linear-gradient(90deg, rgba(237, 238, 240, 0.08), transparent);
 }
 
-.tk-cat[aria-pressed="true"]::before {
+.tk-cat[aria-expanded="true"]::before {
   transform: scaleY(1);
 }
 
