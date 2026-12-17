@@ -2556,3 +2556,110 @@ a.contact-v:focus-visible {
 .lab-card .lab-view {
   display: inline-block;
 }
+
+/* ══ Meet me: the 3D character ════════════════════════════════════════════ */
+
+.meet {
+  justify-content: flex-start !important;
+}
+
+.meet-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  align-items: center;
+}
+
+.meet-head h2 {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+
+.meet-head h2 em {
+  color: var(--silver);
+  font-family: var(--serif);
+  font-weight: 400;
+}
+
+.meet-stage {
+  position: relative;
+  height: clamp(420px, 66vh, 680px);
+  margin-top: 1rem;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.meet-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The speech bubble, kept beside her head by meet.js. */
+.meet-bubble {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: min(330px, 70vw);
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px 16px 16px 4px;
+  background: rgba(237, 238, 240, 0.95);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.meet-text {
+  min-height: 2.6em;
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.meet-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.meet-count {
+  min-width: 4.5rem;
+  color: var(--secondary);
+  font-family: var(--display);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.meet-hi {
+  margin-left: 1rem;
+}
+
+/* Without 3D: the lines still play, in a bubble in the middle. */
+.meet--no-3d .meet-stage {
+  display: grid;
+  height: auto;
+  min-height: 200px;
+  place-items: center;
+  cursor: default;
+}
+
+.meet--no-3d .meet-canvas {
+  display: none;
+}
+
+.meet--no-3d .meet-bubble {
+  position: static;
+  transform: none !important;
+}
+
+@media (max-width: 760px) {
+  .meet-bubble {
+    width: min(260px, 72vw);
+  }
+}

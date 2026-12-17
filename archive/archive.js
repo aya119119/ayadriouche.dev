@@ -17,16 +17,18 @@ function el(tag, className, text) {
 const isTodo = (text) => /^\[To add/.test(text || '');
 
 function init(section) {
+  // Only shelves with something real on them (the rest wait in data.js).
+  const ready = shelves.filter((s) => s.fromTracks || s.items.some((item) => !/^\[To add/.test(item.title)));
   const tabs = section.querySelector('.archive-tabs');
   const shelf = section.querySelector('.archive-shelf');
   const note = section.querySelector('.archive-note');
-  let current = shelves[0].id;
+  let current = ready[0].id;
 
   const itemsOf = (s) => (s.fromTracks
     ? tracks.map((t, i) => ({ title: t.title, by: t.artist, cover: t.cover, track: i, note: '' }))
-    : s.items);
+    : s.items.filter((item) => !isTodo(item.title)));
 
-  shelves.forEach((s) => {
+  ready.forEach((s) => {
     const tab = el('button', 'archive-tab');
     tab.type = 'button';
     tab.id = 'archive-tab-' + s.id;
@@ -62,7 +64,7 @@ function init(section) {
 
   function show(id, animate) {
     current = id;
-    const s = shelves.find((x) => x.id === id);
+    const s = ready.find((x) => x.id === id);
     tabs.querySelectorAll('[role="tab"]').forEach((t) => {
       const on = t.dataset.shelf === id;
       t.setAttribute('aria-selected', String(on));

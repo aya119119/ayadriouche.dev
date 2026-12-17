@@ -20,7 +20,8 @@ const LABELS = {
   toolkit: 'Toolkit',
   community: 'Achievements & community',
   universe: 'My universe',
-  contact: 'Contact'
+  contact: 'Contact',
+  meet: 'Meet me'
 };
 
 const SWITCH_LOCK_MS = 750; // matches the CSS room transition

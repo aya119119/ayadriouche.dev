@@ -1,0 +1,324 @@
+/* ══ Calm: one type scale, less noise ═════════════════════════════════════
+   Loaded last. Every room uses the same small set of sizes:
+     page title  ·  section title  ·  item title  ·  body  ·  small label
+   Headings say what the section is (About, Projects…), nothing more. */
+
+:root {
+  --t-title: clamp(1.9rem, 2.8vw, 2.5rem);   /* section titles */
+  --t-item: clamp(1.25rem, 1.8vw, 1.6rem);   /* titles inside a section */
+  --t-body: 1rem;
+  --t-small: 0.875rem;
+  --t-label: 0.72rem;
+}
+
+body {
+  font-size: var(--t-body);
+  line-height: 1.65;
+}
+
+/* ── Section titles: the same everywhere ─────────────────────────────── */
+
+.section-heading,
+.meet-head,
+#projects .section-heading {
+  display: block;
+  margin-bottom: clamp(1.5rem, 4vh, 2.5rem);
+}
+
+.section-heading h2,
+.about-words h2,
+.meet-head h2,
+#projects .section-heading h2,
+.contact-title,
+.tk-side .section-heading h2 {
+  max-width: none;
+  margin: 0;
+  font-family: var(--display);
+  font-size: var(--t-title) !important;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-transform: none;
+}
+
+.contact-title {
+  margin-bottom: 1.5rem;
+}
+
+/* Rooms start near the top, not centred in empty space. */
+.rooms-ready .room > .section:not(.hero) {
+  justify-content: flex-start;
+  padding-top: calc(var(--header-height) + clamp(1.5rem, 5vh, 3rem));
+}
+
+/* ── Item titles ─────────────────────────────────────────────────────── */
+
+.xp-title,
+.lab-name,
+.star-card h3,
+.archive-head h3,
+.mu-title,
+.cs-head h2 {
+  font-size: var(--t-item) !important;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.lab-name {
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem) !important;
+}
+
+.research h4,
+.club-name,
+.edu-title,
+.tl-what,
+.cs-chapter h3,
+.tk-detail-title,
+.music-title {
+  font-size: 1.1rem !important;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.social-list a,
+.social-list button {
+  font-size: 1.05rem;
+}
+
+.contact-year {
+  font-size: var(--t-small);
+}
+
+.about-ids dd,
+.hero-facts dd {
+  font-size: 1rem;
+}
+
+/* ── Body text and labels ────────────────────────────────────────────── */
+
+.about-lede,
+.lab-line,
+.pw-problem,
+.cs-tagline,
+.cs-chapter .cs-lede,
+.xp-desc,
+.star-card p,
+.research p,
+.mu-artist {
+  font-size: var(--t-body) !important;
+  line-height: 1.65;
+}
+
+.xp-org,
+.mu-artist,
+.cs-sub {
+  font-size: 1.05rem !important;
+}
+
+.xp-highlights li {
+  font-family: var(--sans);
+  font-size: var(--t-body);
+}
+
+.label,
+.eyebrow,
+.section-index,
+.xp-meta,
+.star-meta,
+.lab-meta,
+.tl-when,
+.club-role,
+.contact-k,
+.pi-domain,
+.cs-label,
+.tk-group-title,
+.archive-tab-count {
+  font-size: var(--t-label) !important;
+}
+
+.site-nav a {
+  font-size: 0.78rem;
+}
+
+/* ── Spacing: tighter, more even ─────────────────────────────────────── */
+
+.about-spread,
+.about-timeline,
+.about-research {
+  margin-bottom: clamp(2rem, 6vh, 3.5rem);
+}
+
+.about-research {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.about-words h2 {
+  margin-bottom: 1rem;
+}
+
+.about-portrait {
+  max-width: 300px;
+}
+
+.stars {
+  row-gap: 2.5rem;
+}
+
+.star:nth-child(even) {
+  margin-top: clamp(1.5rem, 5vh, 3rem);
+}
+
+.archive {
+  margin-top: clamp(2rem, 6vh, 3.5rem);
+}
+
+.mu-player {
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+/* ── Nothing unfinished on show ──────────────────────────────────────── */
+/* "[To add …]" notes stay in the HTML for Aya to fill in, but are hidden,
+   along with any line, item or card that holds nothing else. */
+
+.placeholder {
+  display: none !important;
+}
+
+:is(p, li, dd, small):has(> .placeholder:only-child),
+.tl-item--todo,
+.edu-item:has(.edu-title > .placeholder) {
+  display: none !important;
+}
+
+@media (max-width: 900px) {
+  .about-research {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Toolkit: no running commentary, just the tools. */
+.tk-status {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.tk-group-summary {
+  display: none;
+}
+
+/* ══ Pointer companions (site/cursor.js) ══════════════════════════════════ */
+
+/* The dot field: above the 3D sky, below every room. */
+.dot-field {
+  position: fixed;
+  z-index: 1;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+/* The bee. */
+.bee {
+  position: fixed;
+  z-index: 120;
+  top: 0;
+  left: 0;
+  width: 54px;
+  height: 41px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease;
+  will-change: transform;
+}
+
+.bee.is-here {
+  opacity: 1;
+}
+
+.bee-body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.45));
+}
+
+.bee-abdomen,
+.bee-head {
+  fill: #eceff4;
+}
+
+.bee-abdomen {
+  fill: #e6e9ef;
+}
+
+.bee-stripe {
+  fill: none;
+  stroke: #1b1d23;
+  stroke-width: 4.2;
+  stroke-linecap: round;
+}
+
+.bee-sting,
+.bee-eye {
+  fill: #121318;
+}
+
+.bee-shine {
+  fill: #fff;
+}
+
+.bee-smile,
+.bee-antenna {
+  fill: none;
+  stroke: #1b1d23;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.bee-wing ellipse {
+  fill: rgba(205, 218, 255, 0.45);
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 1;
+}
+
+.bee-wing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: bee-flap 0.09s ease-in-out infinite alternate;
+}
+
+.bee-wing--back {
+  animation-delay: -0.045s;
+  opacity: 0.8;
+}
+
+@keyframes bee-flap {
+  from { transform: rotate(-14deg) scaleY(1); }
+  to { transform: rotate(16deg) scaleY(0.55); }
+}
+
+/* "hi", once, when she first arrives. */
+.bee-hi {
+  position: absolute;
+  top: -22px;
+  left: 30px;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.bee.says-hi .bee-hi {
+  opacity: 1;
+}

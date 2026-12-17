@@ -39,6 +39,8 @@ const LANDSCAPE = {
   universe: { pos: [-30, 10, 60], target: [0, 0, 0], sx: 0.5, sy: 0.46, fov: 32, dolly: [-10, 6, 30] },
   // The planet becomes a horizon below the contact details.
   contact: { pos: [0, 13.6, 30], target: [0, 9.6, -30], sx: 0, sy: 0.62, fov: 36, dolly: [0, 0, 0] },
+  // Meet me: a calm, distant view while the character takes the stage.
+  meet: { pos: [0, 30, 150], target: [0, 120, 600], sx: 0, sy: 0, fov: 34 },
   default: { pos: [0, 30, 150], target: [0, 0, 0], sx: 0, sy: 0, fov: 30 }
 };
 
@@ -51,6 +53,7 @@ const PORTRAIT = {
   community: { pos: [-120, -30, 260], target: [0, 0, 0], sx: 0.34, sy: -0.37, fov: 34, dolly: [-40, 0, 80] },
   universe: { pos: [-30, 10, 70], target: [0, 0, 0], sx: 0.5, sy: 0.5, fov: 36, dolly: [-10, 6, 30] },
   contact: { pos: [0, 13.6, 32], target: [0, 9.2, -30], sx: 0, sy: 0.7, fov: 44, dolly: [0, 0, 0] },
+  meet: { pos: [0, 30, 150], target: [0, 120, 600], sx: 0, sy: 0, fov: 36 },
   default: { pos: [0, 30, 150], target: [0, 0, 0], sx: 0, sy: 0, fov: 34 }
 };
 

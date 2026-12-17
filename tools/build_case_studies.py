@@ -525,6 +525,12 @@ def case(i, p):
         body += f'\n          <p class="cs-quiet">No public repository. {todo("a repository link, if one becomes public")}</p>'
     chapters.append(('stack', 'Stack &amp; code', body))
 
+    # Leave out chapters that only hold a "[To add …]" placeholder for now.
+    def has_content(body):
+        text = re.sub(r'<span class="placeholder">.*?</span>', '', body)
+        text = re.sub(r'<[^>]+>', '', text)
+        return bool(text.strip())
+    chapters = [c for c in chapters if has_content(c[2])]
     toc = '\n'.join(f'            <li><a href="#{s}-{k}">{t}</a></li>' for k, t, _ in chapters)
     tags = [d.strip() for d in p['domain'].split('·')]
     pills = ''.join(f'<span class="cs-pill{" cs-pill--on" if j == 0 else ""}">{t}</span>' for j, t in enumerate(tags))
@@ -615,7 +621,7 @@ if __name__ == '__main__':
     # media.json lists the image/video slots whose files exist, so the page
     # shows them (site/site.js) without requesting files that aren't there.
     import json
-    wanted = sorted(set(re.findall(r'data-(?:src|video|resume)="([^"]+)"', html)))
+    wanted = sorted(set(re.findall(r'data-(?:src|video|resume|avatar)="([^"]+)"', html)))
     present = [f for f in wanted if (ROOT / f).is_file()]
     (ROOT / 'media.json').write_text(json.dumps(present, indent=1) + '\n', encoding='utf-8', newline='\n')
     print(f'{len(present)} of {len(wanted)} media files present (media.json)')
