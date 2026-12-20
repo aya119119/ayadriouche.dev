@@ -1,5 +1,5 @@
 // The little companion: a tiny wobbly drop of dark liquid chrome with a cool
-// rim glow and two soft pill eyes, set a little to one side.
+// rim glow and two soft pill eyes, set a little to the left.
 //
 // Drawn as SVG (no 3D, nothing to download). One small animation loop moves
 // it: the outline ripples like jelly, it floats, blinks and glances around;
@@ -28,9 +28,9 @@ function outline(t, amp, steps = 96) {
   return d + 'Z';
 }
 
-// Eyes: two pills (left slightly taller), or two small arcs when happy.
-const EYE_L = { x: 26.2, y: 26, w: 3.1, h: 5 };
-const EYE_R = { x: 31.6, y: 26.2, w: 3.1, h: 4.7 };
+// Eyes: two pills set to the left (the inner one slightly taller), or two small arcs when happy.
+const EYE_L = { x: 16.4, y: 26.2, w: 3.1, h: 4.7 };
+const EYE_R = { x: 21.8, y: 26, w: 3.1, h: 5 };
 const pill = (e) => `<rect x="${e.x - e.w / 2}" y="${e.y - e.h / 2}" width="${e.w}" height="${e.h}" rx="${e.w / 2}"/>`;
 const arc = (e) => `<path d="M${e.x - e.w * 0.6} ${e.y + 0.7}q${e.w * 0.6} ${-e.h * 0.62} ${e.w * 1.2} 0" fill="none" stroke-width="1.25" stroke-linecap="round"/>`;
 const eyesMarkup = (happy) => (happy ? arc(EYE_L) + arc(EYE_R) : pill(EYE_L) + pill(EYE_R));
@@ -201,7 +201,7 @@ export function createJelly(host, { reducedMotion = false } = {}) {
     const wide = 1 + (S.notice > 0 ? 0.12 : 0);
     const ex = S.gx * 2.2;
     const ey = S.gy * 1.8;
-    const pcx = 29;
+    const pcx = 19;
     const pcy = 26;
     eyes.setAttribute('transform', `translate(${ex.toFixed(2)} ${ey.toFixed(2)}) translate(${pcx} ${pcy}) scale(${wide.toFixed(3)} ${(wide * (S.happy > 0 ? 1 : open)).toFixed(3)}) translate(${-pcx} ${-pcy})`);
   }

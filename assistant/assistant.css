@@ -4,8 +4,8 @@
    Near-black glass, silver type, Geist. No blue, no bubbles for its words. */
 
 .aya-bot {
-  --pod-w: 40px;
-  --pod-h: 46px;
+  --pod-w: 48px;
+  --pod-h: 55px;
   --glass: rgba(9, 10, 12, 0.84);
   --hair: rgba(225, 228, 234, 0.14);
   --hair-strong: rgba(225, 228, 234, 0.26);
@@ -288,7 +288,7 @@
 
 /* ── Phones ── */
 @media (max-width: 640px) {
-  .aya-bot { --pod-w: 32px; --pod-h: 38px; right: 0.8rem; bottom: 0.7rem; }
+  .aya-bot { --pod-w: 38px; --pod-h: 44px; right: 0.8rem; bottom: 0.7rem; }
   .aya-bot-panel { width: calc(100vw - 1.1rem); max-height: 72dvh; margin-right: 0; }
   .aya-bot-tip { display: none; }
 }
