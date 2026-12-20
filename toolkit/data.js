@@ -126,7 +126,7 @@ export const categories = [
       { id: 'plotly', name: 'Plotly', what: 'Interactive charts.', uses: 'MoodScope’s visualisations.', projects: ['moodscope'] },
       { id: 'folium', name: 'Folium', what: 'Interactive maps from Python.', uses: 'The PINKOPS threat map.', projects: ['pinkops'] },
       { id: 'pymupdf', name: 'PyMuPDF', what: 'Fast PDF reading and rendering.', uses: 'PDF reading in the AI Document Summarizer.', projects: ['summarizer'] },
-      { id: 'sqlite', name: 'SQLite', what: 'An embedded SQL database.', uses: 'Storage in MosquitoVision AI and ShifAI.', projects: ['mosquitovision', 'shifai'] },
+      { id: 'sqlite', name: 'SQLite', what: 'An embedded SQL database.', uses: 'Storage in MosquitoVision AI.', projects: ['mosquitovision'] },
       { id: 'musicapis', name: 'Spotify & Last.fm APIs', what: 'Music data through Spotipy and pylast.', uses: 'MoodScope’s liked songs (read-only OAuth) and mood tags.', projects: ['moodscope'] },
       { id: 'geodata', name: 'GBIF · NASA POWER', what: 'Biodiversity occurrence records and climate data.', uses: 'MosquitoVision AI’s environmental suitability model.', projects: ['mosquitovision'] },
       { id: 'airodump', name: 'Airodump-ng', what: '802.11 wireless capture.', uses: 'Wireless monitoring in PINKOPS.', projects: ['pinkops'] },

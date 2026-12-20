@@ -247,6 +247,7 @@ fetch('media.json', { cache: 'no-cache' })
       video.src = src;
       video.controls = true;
       video.playsInline = true;
+      video.muted = true;
       video.preload = 'metadata';
       video.setAttribute('aria-label', figure.dataset.alt || 'Demo video');
       figure.replaceChildren(video);

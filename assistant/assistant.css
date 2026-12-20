@@ -1,334 +1,322 @@
-/* ── The little assistant (assistant/assistant.js) ─────────────────────────
-   A small round portrait of Aya in the bottom-right corner; a quiet glass
-   panel above it. Black, chrome and one blue accent, like the rest. */
+/* ── The little companion (assistant/assistant.js, assistant/companion.js) ──
+   A small liquid-chrome creature in the bottom-right corner, and a quiet
+   conversation that rises beside it. Near-black glass, silver type, Geist.
+   No blue, no bubbles for the companion's words. */
 
 .aya-bot {
-  --pod: 76px;
+  --pod-w: 84px;
+  --pod-h: 98px;
+  --glass: rgba(9, 10, 12, 0.84);
+  --hair: rgba(225, 228, 234, 0.14);
+  --hair-strong: rgba(225, 228, 234, 0.26);
+  --silver-text: #d9dce2;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: fixed;
   z-index: 60;
-  right: clamp(1rem, 2vw, 2rem);
-  bottom: clamp(1rem, 2.2vw, 2rem);
+  right: clamp(0.9rem, 1.8vw, 1.75rem);
+  bottom: clamp(0.6rem, 1.6vw, 1.4rem);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 0.8rem;
+  gap: 0.35rem;
   font-family: var(--sans);
-  transition: opacity 400ms ease, transform 400ms var(--ease-out);
+  pointer-events: none;                 /* only the creature and the panel take clicks */
+  transition: opacity 450ms ease, transform 450ms var(--ease);
 }
+.aya-bot > * { pointer-events: auto; }
 
 .aya-bot.is-away {
   opacity: 0;
-  pointer-events: none;
-  transform: translateY(12px);
+  transform: translateY(14px);
 }
+.aya-bot.is-away > * { pointer-events: none; }
 
-/* ── The portrait button ── */
+/* ── The creature ── */
 .aya-bot-pod {
   position: relative;
-  width: var(--pod);
-  height: var(--pod);
+  width: var(--pod-w);
+  height: var(--pod-h);
   padding: 0;
   border: 0;
-  border-radius: 50%;
-  background: radial-gradient(circle at 50% 35%, #232733, #0b0d11 70%);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  background: none;
   cursor: pointer;
-  overflow: hidden;
-  transition: transform 300ms var(--ease-out), box-shadow 300ms ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
-.aya-bot-pod:hover,
-.aya-bot-pod:focus-visible {
-  transform: translateY(-2px) scale(1.04);
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 26px rgba(70, 92, 255, 0.28);
-}
-
-.aya-bot-pod:focus-visible {
-  outline: 2px solid var(--blue);
-  outline-offset: 3px;
-}
-
-.aya-bot-still,
-.aya-bot-canvas {
+.aya-bot-canvas,
+.aya-bot-still {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  border-radius: 50%;
 }
+.aya-bot-canvas { display: none; }
+.aya-bot.has-3d .aya-bot-canvas { display: block; }
+.aya-bot.has-3d .aya-bot-still { display: none; }
 
+/* The drawn stand-in floats too, and hops on click. */
 .aya-bot-still {
-  object-fit: cover;
-  transition: opacity 500ms ease;
+  padding: 16% 18% 10%;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
+  animation: aya-float 4.6s ease-in-out infinite;
 }
+.aya-bot-pod.is-reacting .aya-bot-still { animation: aya-hop 480ms var(--ease), aya-float 4.6s ease-in-out 480ms infinite; }
+@keyframes aya-float { 50% { transform: translateY(-3px); } }
+@keyframes aya-hop { 0% { transform: scale(1.04, 0.92); } 45% { transform: translateY(-9px) scale(0.97, 1.05); } 100% { transform: none; } }
 
-.aya-bot-canvas {
+/* Tooltip: small type on dark glass, beside the creature. */
+.aya-bot-tip {
+  position: absolute;
+  right: calc(100% - 0.2rem);
+  top: 38%;
+  padding: 0.38rem 0.6rem;
+  border: 1px solid var(--hair);
+  border-radius: 8px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--silver-text);
+  font-size: 0.72rem;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
   opacity: 0;
-  transition: opacity 500ms ease;
-}
-
-.aya-bot.has-3d .aya-bot-canvas { opacity: 1; }
-.aya-bot.has-3d .aya-bot-still { opacity: 0; }
-
-/* No picture yet: a plain monogram. */
-.aya-bot--no-still:not(.has-3d) .aya-bot-still { display: none; }
-.aya-bot--no-still:not(.has-3d) .aya-bot-pod::before {
-  content: "A";
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--paper);
-  font-size: 1.6rem;
-  font-weight: 300;
-}
-
-/* Chrome rim, with a soft blue glint. */
-.aya-bot-ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  padding: 1.5px;
-  background: conic-gradient(from 200deg, #ffffff, #8b919c 18%, #2a2e36 32%, #d9dce2 50%, #465cff 62%, #3a3f49 76%, #ffffff);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
-  opacity: 0.75;
+  transform: translateX(6px);
+  transition: opacity 260ms ease, transform 360ms var(--ease);
   pointer-events: none;
 }
+.aya-bot-pod:hover .aya-bot-tip,
+.aya-bot-pod:focus-visible .aya-bot-tip { opacity: 1; transform: none; transition-delay: 120ms; }
+.aya-bot.is-open .aya-bot-tip { display: none; }
 
-/* Online dot. */
-.aya-bot-pod::after {
+.aya-bot-pod:focus-visible { outline: none; }
+.aya-bot-pod:focus-visible::after {
   content: "";
   position: absolute;
-  right: 9%;
-  bottom: 9%;
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--blue);
-  box-shadow: 0 0 0 2.5px #0b0d11, 0 0 10px rgba(70, 92, 255, 0.8);
+  inset: 8% 10% 2%;
+  border: 1px solid var(--hair-strong);
+  border-radius: 40% 40% 46% 46%;
 }
 
-.aya-bot.is-open .aya-bot-pod::after { display: none; }
-
-/* ── The panel ── */
+/* ── The conversation ── */
 .aya-bot-panel {
   display: flex;
   flex-direction: column;
-  width: min(370px, calc(100vw - 2rem));
-  max-height: min(560px, calc(100vh - var(--pod) - 4.5rem));
-  border: 1px solid var(--line-strong);
-  border-radius: 20px;
-  background: rgba(10, 12, 16, 0.86);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  backdrop-filter: blur(18px) saturate(1.2);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  width: min(340px, calc(100vw - 1.5rem));
+  max-height: min(470px, calc(100vh - var(--pod-h) - 3rem));
+  margin-right: 0.4rem;
+  border: 1px solid var(--hair);
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0) 38%),
+    var(--glass);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  backdrop-filter: blur(20px) saturate(1.1);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   overflow: hidden;
-  transform-origin: 100% 100%;
-  animation: aya-bot-in 360ms var(--ease-out);
+  transform-origin: 92% 100%;
+  animation: aya-rise 420ms var(--ease) both;
 }
-
 .aya-bot-panel[hidden] { display: none; }
-
-@keyframes aya-bot-in {
-  from { opacity: 0; transform: translateY(10px) scale(0.97); }
-}
+.aya-bot-panel.is-closing { animation: aya-sink 220ms ease both; pointer-events: none; }
+@keyframes aya-rise { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
+@keyframes aya-sink { to { opacity: 0; transform: translateY(10px) scale(0.985); } }
 
 .aya-bot-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0.85rem 0.9rem 0.85rem 1.1rem;
-  border-bottom: 1px solid var(--line);
+  gap: 0.75rem;
+  padding: 0.75rem 0.65rem 0.6rem 1rem;
 }
-
 .aya-bot-title {
   display: flex;
   align-items: center;
   gap: 0.55rem;
   margin: 0;
-  color: var(--paper);
-  font-size: 0.86rem;
-  font-weight: 500;
-  letter-spacing: 0.01em;
+  color: var(--silver-text);
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
 }
-
-.aya-bot-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--blue);
-  box-shadow: 0 0 8px rgba(70, 92, 255, 0.9);
-}
-
+.aya-bot-mark { width: 15px; height: 17px; flex: none; }
 .aya-bot-close {
-  width: 30px;
-  height: 30px;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border: 0;
   border-radius: 50%;
   background: transparent;
-  color: var(--secondary);
-  font-size: 1.25rem;
-  line-height: 1;
+  color: var(--muted);
   cursor: pointer;
+  transition: color 200ms ease, background 200ms ease;
 }
-
-.aya-bot-close:hover { background: rgba(255, 255, 255, 0.06); color: var(--paper); }
+.aya-bot-close svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.aya-bot-close:hover { color: var(--paper); background: rgba(255, 255, 255, 0.05); }
+.aya-bot-close:focus-visible { outline: 1px solid var(--hair-strong); outline-offset: 1px; }
 
 .aya-bot-log {
   display: flex;
   flex-direction: column;
-  gap: 0.6rem;
-  min-height: 120px;
-  padding: 1rem 1rem 0.4rem;
+  gap: 0.85rem;
+  min-height: 96px;
+  padding: 0.7rem 1rem 0.9rem;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
+  border-top: 1px solid rgba(225, 228, 234, 0.07);
+}
+.aya-bot-log::-webkit-scrollbar { width: 6px; }
+.aya-bot-log::-webkit-scrollbar-track { background: transparent; }
+.aya-bot-log::-webkit-scrollbar-thumb { border-radius: 3px; background: rgba(255, 255, 255, 0.1); }
+.aya-bot-log::-webkit-scrollbar-button { display: none; height: 0; }
+@supports not selector(::-webkit-scrollbar) {
+  .aya-bot-log { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.12) transparent; }
 }
 
 .aya-bot-msg {
-  max-width: 88%;
-  padding: 0.6rem 0.85rem;
-  border-radius: 14px;
-  font-size: 0.88rem;
-  line-height: 1.5;
+  max-width: 100%;
+  font-size: 0.83rem;
+  line-height: 1.55;
   overflow-wrap: anywhere;
-  animation: aya-bot-msg 260ms var(--ease-out);
+  animation: aya-msg 360ms var(--ease) both;
 }
+@keyframes aya-msg { from { opacity: 0; transform: translateY(4px); } }
 
-@keyframes aya-bot-msg {
-  from { opacity: 0; transform: translateY(4px); }
-}
+/* The companion's words: plain silver text, no bubble. */
+.aya-bot-msg--bot { align-self: stretch; color: var(--silver-text); }
 
-.aya-bot-msg--bot {
-  align-self: flex-start;
-  border-bottom-left-radius: 4px;
-  background: rgba(255, 255, 255, 0.055);
-  color: var(--silver);
-}
-
+/* The visitor's words: a small charcoal note on the right. */
 .aya-bot-msg--me {
   align-self: flex-end;
-  border-bottom-right-radius: 4px;
-  background: var(--blue);
+  max-width: 82%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(225, 228, 234, 0.1);
+  border-radius: 10px 10px 3px 10px;
+  background: linear-gradient(180deg, #202329, #181a1f);
   color: #fff;
 }
 
 .aya-bot-msg--note { color: var(--secondary); }
-
 .aya-bot-msg a {
-  color: var(--paper);
+  color: #fff;
   text-decoration: underline;
-  text-decoration-color: rgba(70, 92, 255, 0.8);
+  text-decoration-color: rgba(255, 255, 255, 0.35);
   text-underline-offset: 3px;
+  transition: text-decoration-color 200ms ease;
 }
+.aya-bot-msg a:hover { text-decoration-color: #fff; }
+.aya-bot-msg strong { color: #fff; font-weight: 500; }
 
-.aya-bot-msg strong { color: var(--paper); font-weight: 500; }
-
-.aya-bot-typing { display: inline-flex; gap: 4px; padding: 0.2rem 0; }
+/* Thinking: three silver particles drifting, a highlight passing through. */
+.aya-bot-typing { display: inline-flex; align-items: center; gap: 5px; height: 1.3em; }
 .aya-bot-typing i {
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
-  background: var(--secondary);
-  animation: aya-bot-dot 1s ease-in-out infinite;
+  background: radial-gradient(circle at 35% 30%, #fff, #9aa0aa 60%, #3a3e45);
+  opacity: 0.45;
+  animation: aya-drift 1.5s ease-in-out infinite;
 }
-.aya-bot-typing i:nth-child(2) { animation-delay: 0.15s; }
-.aya-bot-typing i:nth-child(3) { animation-delay: 0.3s; }
-
-@keyframes aya-bot-dot {
-  0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
-  30% { opacity: 1; transform: translateY(-3px); }
+.aya-bot-typing i:nth-child(2) { animation-delay: 0.18s; }
+.aya-bot-typing i:nth-child(3) { animation-delay: 0.36s; }
+@keyframes aya-drift {
+  0%, 100% { opacity: 0.3; transform: translateY(1px) scale(0.85); }
+  40% { opacity: 1; transform: translateY(-2px) scale(1.1); box-shadow: 0 0 6px rgba(230, 236, 245, 0.45); }
 }
 
+/* Suggestions: quiet text buttons with a hairline. */
 .aya-bot-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
-  padding: 0.4rem 1rem 0.2rem;
+  padding: 0 1rem 0.8rem;
 }
-
 .aya-bot-chips[hidden] { display: none; }
-
 .aya-bot-chip {
-  padding: 0.4rem 0.75rem;
-  border: 1px solid var(--line-strong);
+  padding: 0.34rem 0.65rem;
+  border: 1px solid var(--hair);
   border-radius: 999px;
   background: transparent;
-  color: var(--silver);
+  color: var(--secondary);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   cursor: pointer;
-  transition: border-color 200ms ease, color 200ms ease, background 200ms ease;
+  transition: color 200ms ease, border-color 200ms ease, background 200ms ease;
 }
+.aya-bot-chip:hover,
+.aya-bot-chip:focus-visible { color: #fff; border-color: var(--hair-strong); background: rgba(255, 255, 255, 0.04); outline: none; }
 
-.aya-bot-chip:hover { border-color: var(--blue); color: var(--paper); background: rgba(70, 92, 255, 0.1); }
-
+/* Input. */
 .aya-bot-form {
   display: flex;
   align-items: flex-end;
-  gap: 0.5rem;
-  margin: 0.7rem 0.8rem 0;
-  padding: 0.35rem 0.35rem 0.35rem 0.9rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 16px;
-  background: rgba(255, 255, 255, 0.03);
-  transition: border-color 200ms ease;
+  gap: 0.4rem;
+  margin: 0 0.75rem;
+  padding: 0.3rem 0.3rem 0.3rem 0.85rem;
+  border: 1px solid var(--hair);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+  transition: border-color 250ms ease, background 250ms ease;
 }
-
-.aya-bot-form:focus-within { border-color: rgba(70, 92, 255, 0.7); }
-
+.aya-bot-form:focus-within { border-color: rgba(225, 228, 234, 0.34); background: rgba(255, 255, 255, 0.04); }
 .aya-bot-form textarea {
   flex: 1;
-  min-height: 22px;
+  min-width: 0;
   max-height: 120px;
-  padding: 0.45rem 0;
+  padding: 0.42rem 0;
   border: 0;
-  outline: 0;
-  resize: none;
   background: transparent;
   color: var(--paper);
   font: inherit;
-  font-size: 0.88rem;
-  line-height: 1.4;
+  font-size: 0.83rem;
+  line-height: 1.45;
+  resize: none;
+  outline: none;
 }
-
 .aya-bot-form textarea::placeholder { color: var(--muted); }
-
 .aya-bot-send {
+  display: grid;
+  place-items: center;
   flex: none;
-  width: 34px;
-  height: 34px;
-  border: 0;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--hair-strong);
   border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
-  font-size: 1rem;
-  font-weight: 600;
+  background: transparent;
+  color: var(--paper);
   cursor: pointer;
-  transition: background 200ms ease, opacity 200ms ease;
+  transition: background 200ms ease, color 200ms ease, border-color 200ms ease, opacity 200ms ease;
 }
-
-.aya-bot-send:hover { background: #fff; }
-.aya-bot-send:disabled { opacity: 0.35; cursor: default; }
+.aya-bot-send svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.aya-bot-send:hover,
+.aya-bot-send:focus-visible { background: var(--paper); color: var(--ink); border-color: var(--paper); outline: none; }
+.aya-bot-send:disabled { opacity: 0.35; cursor: default; background: transparent; color: var(--paper); }
 
 .aya-bot-note {
   margin: 0;
-  padding: 0.55rem 1rem 0.8rem;
+  padding: 0.6rem 1rem 0.75rem;
   color: var(--muted);
-  font-size: 0.7rem;
-  text-align: center;
+  font-size: 0.68rem;
 }
+.aya-bot-note a { color: var(--secondary); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.2); text-underline-offset: 2px; }
+.aya-bot-note a:hover { color: var(--paper); }
 
-.aya-bot-note a { color: var(--secondary); text-underline-offset: 2px; }
-
+/* ── Phones ── */
 @media (max-width: 640px) {
-  .aya-bot { --pod: 60px; right: 0.85rem; bottom: 0.85rem; }
-  .aya-bot-panel { width: calc(100vw - 1.7rem); max-height: calc(100dvh - var(--pod) - 3rem); }
+  .aya-bot { --pod-w: 58px; --pod-h: 68px; right: 0.55rem; bottom: 0.45rem; }
+  .aya-bot-panel { width: calc(100vw - 1.1rem); max-height: 72dvh; margin-right: 0; }
+  .aya-bot-tip { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .aya-bot-still,
+  .aya-bot-pod.is-reacting .aya-bot-still,
   .aya-bot-panel,
-  .aya-bot-msg { animation: none; }
+  .aya-bot-panel.is-closing,
+  .aya-bot-msg,
+  .aya-bot-typing i { animation: none; }
+  .aya-bot-typing i { opacity: 0.7; }
 }

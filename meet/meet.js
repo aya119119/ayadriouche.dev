@@ -1,38 +1,30 @@
-// "Meet me": a short winter hike with a 3D Aya. She walks a trail through a
-// pine valley to a frozen lake; at each signpost she stops, turns to you and
-// says one line — the short self-presentation that can later be
-// screen-recorded as a reel.
+// "Meet me": Aya's little world. A short intro flies over the alpine valley
+// to Aya at the trailhead; she turns, waves and says hello. Then the visitor
+// explores with her, at their own pace: six objects tell her story (the
+// trail sign, the notebook, the computer, the telescope, the camera, the
+// mailbox by the lake cabin), and a few small discoveries reward curiosity.
 //
-//   - ›, ‹, the ←/→ keys or the dots: walk on to the next stop (or back)
-//   - her eyes follow the cursor; her head follows more gently
-//   - click her: she waves · click a tree: it shakes off its snow ·
-//     click the snow: a puff, and she glances at it
-//   - each line has an expression (happy, excited, thinking, proud…)
+// Modules:
+//   avatar.js   her VRoid avatar (unchanged) + the fallbacks
+//   hike.js     the valley: terrain, lake, forest, meadow, tulips, sky
+//   layout.js   where everything stands
+//   places.js   the places and their objects, and how they move
+//   explore.js  walking, collisions, the following camera
+//   ui.js       hints, panels, settings, touch controls
+//   audio.js    synthesised ambience and music
+//   content.js  every word (all facts from the rest of the site)
 //
-// Every line is a fact already stated on the site. The world is in hike.js.
-//
-// A real avatar can replace the built-in figure: save a rigged .glb with
-// facial blendshapes (ARKit names such as mouthSmileLeft, eyeBlinkLeft,
-// browInnerUp, jawOpen) as meet/avatar.glb and run tools/build_case_studies.py;
-// it is then loaded instead, with the same eye tracking and expressions.
+// Her eyes follow the cursor; click her and she waves.
 
 import { bus } from '../universe/bus.js';
-import { buildCharacter } from './character.js?v=hike3';
-import { buildHike } from './hike.js?v=alps5';
-
-const LINES = [
-  ['Hi, I’m Aya. Come for a walk with me.', 'happy'],
-  ['I study Artificial Intelligence at UEMF EIDIA in Fez — I’m in the fourth year of the engineering cycle.', 'neutral'],
-  ['I build AI systems that see, listen and read.', 'excited'],
-  ['Seven projects so far — from spotting mosquitoes in photographs to coaching people on how they present.', 'happy'],
-  ['I took part in the AMD Developer Hackathon Act II, where we built Picture Alive AI.', 'happy'],
-  ['Right now I’m starting a research project — more on that soon.', 'thinking'],
-  ['Have a project you want to shape? An internship, a collaboration or just an idea — let’s build it together. Say hi!', 'happy']
-];
-// Where each line is said along the trail (0 = trailhead, 1 = the lake shore),
-// and what its signpost reads.
-const STOPS = [0.02, 0.17, 0.33, 0.49, 0.65, 0.81, 0.985];
-const SIGNS = ['Meet Aya', 'UEMF · EIDIA', 'See · listen · read', 'Projects', 'AMD Hackathon', 'Research', 'Say hi'];
+import { loadVRM, loadAvatar, proceduralRig } from './avatar.js?v=world1';
+import { buildHike } from './hike.js?v=world1';
+import { LAYOUT, clearings } from './layout.js?v=world1';
+import { buildPlaces } from './places.js?v=world1';
+import { createExplorer } from './explore.js?v=world1';
+import { createUI } from './ui.js?v=world1';
+import { createAudio } from './audio.js?v=world1';
+import { INTRO_LINE, FINAL_LINE, GREETINGS, DISCOVERIES, DESTINATIONS } from './content.js?v=world1';
 
 // Expression presets: smile, mouth open, brows up, brow tilt (thinking),
 // squint, blush, head tilt.
@@ -42,7 +34,28 @@ const EXPRESSIONS = {
   excited: { smile: 1, open: 0.3, brow: 0.7, browTilt: 0, squint: 0.1, blush: 0.45, tilt: 0 },
   proud: { smile: 0.75, open: 0, brow: 0.35, browTilt: 0, squint: 0.2, blush: 0.3, tilt: -0.05 },
   thinking: { smile: 0.05, open: 0, brow: 0.25, browTilt: 1, squint: 0.15, blush: 0, tilt: 0.09 },
-  walking: { smile: 0.45, open: 0, brow: 0.1, browTilt: 0, squint: 0.1, blush: 0.25, tilt: 0 }
+  walking: { smile: 0.45, open: 0, brow: 0.1, browTilt: 0, squint: 0.1, blush: 0.25, tilt: 0 },
+  calm: { smile: 0.4, open: 0, brow: 0.05, browTilt: 0, squint: 0.15, blush: 0.15, tilt: 0.02 }
+};
+
+const PLACE_NAMES = [
+  ['sign', 'Trailhead', 9],
+  ['notebook', 'Forest clearing', 9],
+  ['camera', 'Tulip field', 8],
+  ['tulips', 'Tulip field', 14],
+  ['computer', 'The pergola', 9],
+  ['telescope', 'Observatory', 11],
+  ['cabin', 'Lake cabin', 12],
+  ['mailbox', 'Lake cabin', 7],
+  ['bench', 'Viewpoint', 7],
+  ['flowers', 'Deep in the forest', 6]
+];
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} },
+  sget(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+  sset(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
 };
 
 const section = document.querySelector('.meet');
@@ -53,95 +66,40 @@ function init(root) {
   let canvas = root.querySelector('.meet-canvas');
   const bubble = root.querySelector('.meet-bubble');
   const text = root.querySelector('.meet-text');
-  const count = root.querySelector('.meet-count');
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let line = 0;
-  let typing = null;
-  let talkUntil = 0;
-  let mood = 'happy';
   let scene3d = null;
+  let starting = false;
 
-  function say(i) {
-    line = Math.max(0, Math.min(LINES.length - 1, i));
-    const [full, expression] = LINES[line];
-    mood = expression;
-    count.textContent = String(line + 1).padStart(2, '0') + ' / ' + String(LINES.length).padStart(2, '0');
-    root.querySelectorAll('.meet-dot').forEach((dot, k) => dot.setAttribute('aria-current', String(k === line)));
-    bubble.classList.remove('is-away');
-    clearInterval(typing);
-    if (reducedMotion) {
-      text.textContent = full;
-    } else {
-      let k = 0;
-      text.textContent = '';
-      typing = setInterval(() => {
-        k += 2;
-        text.textContent = full.slice(0, k);
-        if (k >= full.length) clearInterval(typing);
-      }, 28);
-    }
-    talkUntil = performance.now() + Math.min(4200, full.length * 45);
-    if (scene3d) {
-      if (line === 0) scene3d.wave();
-      scene3d.wake(5);
-    }
-  }
+  // The old step-by-step controls are no longer needed.
+  const oldControls = root.querySelector('.meet-controls');
+  if (oldControls) oldControls.remove();
 
-  // Walk to a stop (with 3D), or just change the line (without).
-  function go(i) {
-    const next = Math.max(0, Math.min(LINES.length - 1, i));
-    if (scene3d && scene3d.walkTo) scene3d.walkTo(next);
-    else say(next);
-  }
+  // A loading line while the valley and Aya arrive.
+  const loading = document.createElement('p');
+  loading.className = 'mx-loading';
+  loading.setAttribute('role', 'status');
+  loading.textContent = 'Loading the valley…';
+  stage.append(loading);
 
-  // Dots: one per stop, so the trail can be read and jumped along.
-  const dots = el('div', 'meet-dots');
-  LINES.forEach((_, k) => {
-    const dot = el('button', 'meet-dot');
-    dot.type = 'button';
-    dot.setAttribute('aria-label', 'Stop ' + (k + 1) + ': ' + SIGNS[k]);
-    dot.addEventListener('click', () => go(k));
-    dots.append(dot);
-  });
-  count.after(dots);
+  // Without 3D: a retry button, the reason, and the whole story as text.
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'button meet-retry';
+  retry.textContent = 'Try the 3D world again';
+  retry.addEventListener('click', () => launch(true));
+  const errorNote = document.createElement('p');
+  errorNote.className = 'meet-error';
+  stage.append(retry, errorNote);
+  let storyShown = false;
 
-  root.querySelector('.meet-next').addEventListener('click', () => go(target() + 1));
-  root.querySelector('.meet-prev').addEventListener('click', () => go(target() - 1));
-  root.querySelector('.meet-hi').addEventListener('click', () => {
-    if (scene3d) scene3d.wave();
-    say(line);
-  });
-  const target = () => (scene3d && scene3d.target != null ? scene3d.target() : line);
-
-  window.addEventListener('keydown', (event) => {
-    if (bus.state.room !== 'meet' || event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.target.closest && event.target.closest('input, textarea, select')) return;
-    if (event.key === 'ArrowRight') {
-      go(target() + 1);
-      event.preventDefault();
-    } else if (event.key === 'ArrowLeft') {
-      go(target() - 1);
-      event.preventDefault();
-    }
-  });
-
-  let greeted = false;
   function onRoom() {
     if (bus.state.room !== 'meet') return;
-    if (!scene3d) launch(false);
-    if (!greeted) {
-      greeted = true;
-      setTimeout(() => say(line), 600);
-    } else if (scene3d) scene3d.wake(3);
+    if (!scene3d && !starting) launch(false);
+    else if (scene3d) scene3d.resume();
   }
   window.addEventListener('room:change', onRoom);
-  // A direct link may open this room before this script has loaded.
   onRoom();
-  say(0);
 
-  // Start the 3D walk. If the full scene fails (often: not enough graphics
-  // memory), retry once in a lighter mode on a fresh canvas; if that fails
-  // too, offer a button instead of leaving an empty space.
   function freshCanvas() {
     const next = canvas.cloneNode(false);
     canvas.replaceWith(next);
@@ -149,71 +107,89 @@ function init(root) {
   }
   function launch(light) {
     root.classList.remove('meet--no-3d');
-    start(light).catch((error) => {
-      console.warn('[meet] 3D walk failed' + (light ? ' in light mode' : '') + ':', error);
+    starting = true;
+    loading.hidden = false;
+    loading.textContent = 'Loading the valley…';
+    start(light).then(() => {
+      starting = false;
+    }).catch((error) => {
+      starting = false;
+      console.warn('[meet] 3D world failed' + (light ? ' in light mode' : '') + ':', error);
+      if (scene3d && scene3d.teardown) scene3d.teardown();
       scene3d = null;
       freshCanvas();
       if (!light) {
-        try { sessionStorage.setItem('meet-light', '1'); } catch (e) {}
+        store.sset('meet-light', '1');
         launch(true);
       } else {
+        loading.hidden = true;
         root.classList.add('meet--no-3d');
-        // Say what went wrong, so it can be reported and fixed.
-        errorNote.textContent = '3D walk could not start: ' + (error && error.message ? error.message : String(error));
+        errorNote.textContent = 'The 3D world could not start (' + (error && error.message ? error.message : String(error)) + '). Here is the story instead.';
+        if (!storyShown) {
+          storyShown = true;
+          import('./ui.js?v=world1').then(({ createUI: mk }) => {
+            const tmp = document.createElement('div');
+            const ui = mk(tmp, new Proxy({}, { get: () => () => {} }));
+            ui.staticStory(stage);
+          });
+        }
       }
     });
   }
-  const retry = document.createElement('button');
-  retry.type = 'button';
-  retry.className = 'button meet-retry';
-  retry.textContent = 'Load the 3D walk';
-  retry.addEventListener('click', () => launch(true));
-  stage.append(retry);
-  const errorNote = document.createElement('p');
-  errorNote.className = 'meet-error';
-  stage.append(errorNote);
 
+  // ═════════════════════════════════════════════════════════════════════════
   async function start(light = false) {
-    // (If WebGL is truly unavailable, creating the renderer throws and the lines still play.)
-    scene3d = { wave() {}, wake() {} }; // placeholder while loading
     const THREE = await import('three');
-    let remembered = false;
-    try { remembered = sessionStorage.getItem('meet-light') === '1'; } catch (e) {}
-    const lowPower = light || remembered || /lowpower=1/.test(location.search) || (navigator.hardwareConcurrency || 8) <= 4;
+    const quality = store.get('meet-quality', 'auto');
+    const coarse = window.matchMedia('(pointer: coarse)').matches;
+    const lowPower = light || quality === 'low' || (quality === 'auto' && (store.sget('meet-light') === '1' || /lowpower=1/.test(location.search) || (navigator.hardwareConcurrency || 8) <= 4 || coarse));
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowPower, alpha: false, powerPreference: lowPower ? 'default' : 'high-performance' });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5));
+    let pixelRatio = Math.min(window.devicePixelRatio || 1, lowPower ? 1 : 1.5);
+    renderer.setPixelRatio(pixelRatio);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     if (!renderer.getContext() || renderer.getContext().isContextLost()) throw new Error('WebGL context unavailable');
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    // If the graphics context is lost later (memory pressure), rebuild light.
+    renderer.shadowMap.type = lowPower ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+
     let dead = false;
-    canvas.addEventListener('webglcontextlost', (event) => {
+    let running = false;
+    const cleanups = [];
+    const listen = (target, type, fn, opts) => {
+      target.addEventListener(type, fn, opts);
+      cleanups.push(() => target.removeEventListener(type, fn, opts));
+    };
+    // Teardown placeholder so a failure while loading can still clean up.
+    scene3d = { teardown() { dead = true; cleanups.forEach((f) => f()); renderer.dispose(); }, resume() {} };
+
+    listen(canvas, 'webglcontextlost', (event) => {
       event.preventDefault();
-      dead = true;
-      running = false;
-      console.warn('[meet] graphics context lost; reloading the walk in light mode');
-      try { sessionStorage.setItem('meet-light', '1'); } catch (e) {}
-      scene3d = null;
-      root.classList.remove('meet--ready');
+      console.warn('[meet] graphics context lost; reloading in light mode');
+      store.sset('meet-light', '1');
+      teardown();
       setTimeout(() => {
         freshCanvas();
         launch(true);
       }, 300);
     }, { once: true });
+
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 4000);
 
-    const world = await buildHike(THREE, { stops: STOPS, labels: SIGNS, lowPower });
+    // ── The world ──────────────────────────────────────────────────────────
+    loading.textContent = 'Growing the valley…';
+    await new Promise((r) => setTimeout(r, 30));
+    const { places: clear, corridors } = clearings();
+    const world = await buildHike(THREE, { lowPower, places: clear, corridors, tulips: LAYOUT.tulips });
     scene.add(world.sky, world.group);
-    // Light: a warm late-summer sun, sky fill from the photographed sky (with
-    // aerial haze), green bounce from the meadow.
     const hemi = new THREE.HemisphereLight(0xdfe9f7, 0x6b7f4a, 0.9);
     scene.add(hemi);
+    let hemiDay = 0.9;
+    let envDay = 0.3;
     world.setupSky(scene, renderer).then((lit) => {
-      if (lit) hemi.intensity = 0.45;
+      if (lit) hemiDay = 0.45;
+      envDay = scene.environmentIntensity;
     });
     const sun = new THREE.DirectionalLight(0xffeccc, 3.4);
     sun.castShadow = true;
@@ -223,11 +199,15 @@ function init(root) {
     sun.shadow.normalBias = 0.04;
     scene.add(sun, sun.target);
     const SUN_DIR = world.sunDir.clone();
-
-    // Her face catches a soft key from the camera side.
+    const SUN_DAY = new THREE.Color(0xffeccc);
+    const MOON = new THREE.Color(0xa9bcff);
     const faceLight = new THREE.PointLight(0xfff1e6, 3, 9, 1.6);
     scene.add(faceLight);
+    const fogDay = world.fog.color.clone();
+    const fogNight = new THREE.Color(0x05080f);
 
+    // ── Aya ────────────────────────────────────────────────────────────────
+    loading.textContent = 'Aya is on her way…';
     const rig = (await loadVRM(THREE, lowPower).catch((error) => {
       console.warn('[meet] avatar.vrm could not load, using the built-in figure:', error);
       return null;
@@ -236,143 +216,489 @@ function init(root) {
       if (o.isMesh) o.castShadow = true;
     });
     scene.add(rig.root);
-    await world.ready; // textures and sky photo (capped; never blocks for long)
+    if (dead) throw new Error('stopped');
 
-    // ── Walking state ─────────────────────────────────────────────────────
-    const walk = { u: world.stopAt[0], target: 0, speed: 0, phase: 0, amount: 0, yaw: 0 };
-    const SPEED = 6.5;
-    function walkTo(i) {
-      walk.target = Math.max(0, Math.min(LINES.length - 1, i));
-      bubble.classList.add('is-away');
-      clearInterval(typing);
-      root.querySelectorAll('.meet-dot').forEach((dot, k) => dot.setAttribute('aria-current', String(k === walk.target)));
-      count.textContent = String(walk.target + 1).padStart(2, '0') + ' / ' + String(LINES.length).padStart(2, '0');
-      if (reducedMotion) walk.u = world.stopAt[walk.target];
-      arrived = false;
-      wake(2);
+    // ── Places and objects ─────────────────────────────────────────────────
+    const places = buildPlaces(THREE, world, { seatHeight: rig.seatHeight || 0.95, lowPower, destinations: DESTINATIONS });
+    scene.add(places.group);
+    const byId = Object.fromEntries(places.items.map((it) => [it.id, it]));
+    await world.ready;
+    fogDay.copy(world.fog.color);
+
+    // ── Interface, sound, movement ─────────────────────────────────────────
+    const audio = createAudio();
+    let nightSetting = store.get('meet-sky', 'day') === 'night';
+    const ui = createUI(stage, {
+      sound: (v) => (v ? audio.enable() : audio.disable()),
+      ambience: (v) => audio.setAmbience(v),
+      music: (v) => audio.setMusic(v),
+      sky: (v) => {
+        nightSetting = v === 'night';
+        store.set('meet-sky', v);
+        wake(4);
+      },
+      quality: (v) => {
+        store.set('meet-quality', v);
+        if (v !== 'low') store.sset('meet-light', '');
+        relaunch(v === 'low');
+      },
+      replay: () => playIntro(),
+      fullscreen: () => toggleFullscreen(),
+      skip: () => endIntro(true),
+      close: () => closeItem(),
+      goto: (id) => {
+        closeItem();
+        const it = byId[id];
+        if (it) setTimeout(() => activate(it), 250);
+      },
+      page: () => active && active.page && active.page(),
+      interact: () => interact(),
+      leave: () => { closeItem(); exitFullscreen(); }
+    });
+    ui.settings({ quality, night: nightSetting });
+    cleanups.push(() => ui.root.remove());
+
+    const explorer = createExplorer({ THREE, stage, world, places, camera, touch: ui.touch, eyeLevel: rig.eyeLevel });
+    explorer.onStep = () => audio.step(walkingOnWood() ? 1 : 0);
+    function walkingOnWood() {
+      return places.floors.some((f) => Math.abs(explorer.pos.y - f.y) < 0.1);
     }
-    let arrived = true;
+    explorer.pos.set(LAYOUT.start.x, world.height(LAYOUT.start.x, LAYOUT.start.z), LAYOUT.start.z);
+    explorer.state.yaw = Math.PI; // looking down the valley
 
-    // ── Pointer and clicks ────────────────────────────────────────────────
-    const pointer = { x: 0, y: 0, inside: false };
-    const ndc = new THREE.Vector2();
+    // The marker above the nearest object: a small chrome diamond.
+    const marker = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.22, 0),
+      new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.15, emissive: 0x465cff, emissiveIntensity: 0.35 })
+    );
+    marker.scale.set(1, 1.5, 1);
+    marker.visible = false;
+    scene.add(marker);
+
+    // ── State ──────────────────────────────────────────────────────────────
+    let mode = 'intro'; // intro | greet | free | focus | sit
+    let active = null; // the item being used
+    let night = nightSetting ? 1 : 0;
+    const found = new Set((store.sget('meet-found') || '').split(',').filter(Boolean));
+    const greeted = new Set();
+    ui.progress(found);
+
+    // ── Speech ─────────────────────────────────────────────────────────────
+    let typing = null;
+    let talkUntil = 0;
+    let bubbleUntil = 0;
+    let mood = 'calm';
+    let moodUntil = 0;
+    function say(line, expression = 'happy', hold = 0) {
+      clearInterval(typing);
+      bubble.classList.remove('is-away');
+      mood = expression;
+      moodUntil = performance.now() + Math.max(2600, line.length * 60);
+      if (reducedMotion) text.textContent = line;
+      else {
+        let k = 0;
+        text.textContent = '';
+        typing = setInterval(() => {
+          k += 2;
+          text.textContent = line.slice(0, k);
+          if (k >= line.length) clearInterval(typing);
+        }, 28);
+      }
+      talkUntil = performance.now() + Math.min(4200, line.length * 45);
+      bubbleUntil = performance.now() + (hold || Math.max(3200, line.length * 65 + 1600));
+      wake(4);
+    }
+    function hush() {
+      clearInterval(typing);
+      bubble.classList.add('is-away');
+      bubbleUntil = 0;
+    }
+    hush();
+
+    // ── Waving, glancing ───────────────────────────────────────────────────
+    let waveT = -1;
+    let lastWave = 0;
+    function wave() {
+      waveT = 0;
+      lastWave = performance.now();
+      wake(3);
+    }
+    let glance = null;
+    let glanceUntil = 0;
+    function glanceAt(point, ms = 1500) {
+      glance = point.clone();
+      glanceUntil = performance.now() + ms;
+    }
+
+    // ── Using things ───────────────────────────────────────────────────────
+    function nearestItem(maxExtra = 0) {
+      let best = null;
+      let bd = Infinity;
+      for (const it of places.items) {
+        if (it.kind === 'find') continue;
+        const d = Math.hypot(explorer.pos.x - it.face.x, explorer.pos.z - it.face.z);
+        if (d < it.radius + maxExtra && d < bd) {
+          bd = d;
+          best = it;
+        }
+      }
+      return best;
+    }
+    function interact() {
+      if (mode === 'focus') return closeItem();
+      if (mode === 'sit') return standUp();
+      if (mode !== 'free') return;
+      const it = nearestItem();
+      if (it) activate(it);
+    }
+    // Walk to an item (along the trail if far), then use it.
+    function activate(it) {
+      if (mode === 'intro' || mode === 'greet') endIntro(true);
+      if (mode === 'sit') standUp();
+      if (mode === 'focus') closeItem();
+      hush();
+      const anchor = LAYOUT[it.id] && LAYOUT[it.id].trail;
+      explorer.routeTo(it.stand, anchor, (ok) => {
+        if (ok) use(it);
+        else ui.toast('Aya couldn’t find a way there — try walking closer.');
+      });
+    }
+    let openTimer = 0;
+    function use(it) {
+      explorer.state.wantYaw = Math.atan2(it.face.x - explorer.pos.x, it.face.z - explorer.pos.z);
+      glanceAt(it.face, 1200);
+      if (it.kind === 'seat') return sit(it);
+      mode = 'focus';
+      active = it;
+      it.open();
+      mood = it.id === 'telescope' ? 'thinking' : 'happy';
+      moodUntil = performance.now() + 60000;
+      const firstTime = !found.has(it.id);
+      if (firstTime) {
+        found.add(it.id);
+        store.sset('meet-found', [...found].join(','));
+        ui.progress(found);
+        if (found.size >= 6 && [...found].filter((id) => GREETINGS[id]).length === 6) setTimeout(() => ui.toast('You found all six — the valley is yours to wander.'), 1500);
+      }
+      ui.hint(null);
+      clearTimeout(openTimer);
+      const delay = reducedMotion ? 0 : { telescope: 1600, camera: 1000, mailbox: 1100, notebook: 900, computer: 1100, sign: 500 }[it.id] || 600;
+      if (it.id === 'camera') setTimeout(() => { ui.flash(); audio.chime(); }, reducedMotion ? 0 : it.flashAt * 1000 + 200);
+      openTimer = setTimeout(async () => {
+        if (active !== it) return;
+        const ctx = {};
+        if (it.id === 'camera') ctx.covers = await import('../music/tracks.js').then((m) => m.tracks.slice(0, 4)).catch(() => []);
+        if (it.id === 'mailbox') ctx.line = FINAL_LINE;
+        if (active === it) ui.open(it.id, ctx);
+      }, delay);
+      wake(4);
+    }
+    function closeItem() {
+      if (!active) {
+        ui.close();
+        return;
+      }
+      const it = active;
+      clearTimeout(openTimer);
+      it.close();
+      ui.close();
+      active = null;
+      mode = 'free';
+      explorer.state.camYaw = Math.atan2(it.face.x - explorer.pos.x, it.face.z - explorer.pos.z);
+      mood = 'happy';
+      moodUntil = performance.now() + 2500;
+      if (it.id === 'mailbox') setTimeout(wave, 500);
+      stage.focus({ preventScroll: true });
+      wake(3);
+    }
+
+    // Sitting on a bench (the porch, or the viewpoint).
+    let sitAmount = 0;
+    let seat = null;
+    function sit(it) {
+      mode = 'sit';
+      seat = it;
+      active = null;
+      explorer.state.wantYaw = it.facing;
+      if (it.find && !found.has('bench')) discover(it.id);
+      mood = 'calm';
+      moodUntil = performance.now() + 60000;
+      ui.hint('Walk to stand up');
+    }
+    function standUp() {
+      if (mode !== 'sit') return;
+      mode = 'free';
+      seat = null;
+      ui.hint(null);
+    }
+    function discover(id) {
+      if (found.has(id)) return;
+      found.add(id);
+      store.sset('meet-found', [...found].join(','));
+      audio.chime();
+      const it = byId[id];
+      if (it) {
+        glanceAt(it.face, 2200);
+        world.puff(it.face.clone(), 0xdfe6ff, 0.6);
+      }
+      say(DISCOVERIES[id], 'excited');
+      ui.toast('A small discovery');
+    }
+
+    // ── Clicking in the world ──────────────────────────────────────────────
     const ray = new THREE.Raycaster();
-    stage.addEventListener('pointermove', (event) => {
+    const ndc = new THREE.Vector2();
+    const pointer = { x: 0, y: 0, inside: false };
+    listen(stage, 'pointermove', (event) => {
       const r = stage.getBoundingClientRect();
       pointer.x = ((event.clientX - r.left) / r.width) * 2 - 1;
       pointer.y = ((event.clientY - r.top) / r.height) * 2 - 1;
-      pointer.inside = true;
+      pointer.inside = event.pointerType === 'mouse';
       wake(2);
     });
-    stage.addEventListener('pointerleave', () => {
-      pointer.inside = false;
-    });
-
-    let glance = null; // a point she looks at for a moment
-    let glanceUntil = 0;
+    listen(stage, 'pointerleave', () => { pointer.inside = false; });
     let delightUntil = 0;
-    const pickables = [rig.root, world.trees, ...world.group.children.filter((o) => o.name === 'ground')];
-    stage.addEventListener('click', (event) => {
+    explorer.onClick = (event) => {
+      if (mode === 'intro') return;
       const r = stage.getBoundingClientRect();
       ndc.set(((event.clientX - r.left) / r.width) * 2 - 1, -((event.clientY - r.top) / r.height) * 2 + 1);
       ray.setFromCamera(ndc, camera);
-      const hit = ray.intersectObjects(pickables, true)[0];
+      const targets = [rig.root, ...places.hits, world.trees, ...world.group.children.filter((o) => o.name === 'ground')];
+      const hit = ray.intersectObjects(targets, true)[0];
       if (!hit) return;
-      let o = hit.object;
-      let isHer = false;
-      while (o) {
-        if (o === rig.root) isHer = true;
-        o = o.parent;
-      }
-      if (isHer) {
+      const owner = (o) => {
+        while (o) {
+          if (o === rig.root) return 'aya';
+          const it = places.items.find((x) => x.hit === o);
+          if (it) return it;
+          o = o.parent;
+        }
+        return null;
+      };
+      const who = owner(hit.object);
+      if (who === 'aya') {
         wave();
         delightUntil = performance.now() + 2200;
+      } else if (who) {
+        if (mode === 'focus' && who === active) return;
+        if (who.kind === 'find') explorer.routeTo(who.stand, null, () => {});
+        else activate(who);
       } else if (hit.object === world.trees) {
         world.shakeTree(hit.instanceId);
-        glance = hit.point.clone();
-        glanceUntil = performance.now() + 1600;
+        glanceAt(hit.point, 1600);
       } else {
         world.puff(hit.point);
-        glance = hit.point.clone();
-        glanceUntil = performance.now() + 1400;
+        glanceAt(hit.point, 1400);
       }
       wake(3);
-    });
+    };
 
-    let waveT = -1;
-    function wave() {
-      waveT = 0;
-      wake(3);
+    // ── Keys ───────────────────────────────────────────────────────────────
+    listen(window, 'keydown', (event) => {
+      if (bus.state.room !== 'meet' || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.target.closest && event.target.closest('input, textarea, select, [contenteditable]')) return;
+      if (event.key === 'Escape') {
+        if (mode === 'focus' || ui.isOpen()) closeItem();
+        else if (mode === 'intro' || mode === 'greet') endIntro(true);
+        return;
+      }
+      if (mode === 'focus') return;
+      if (event.code === 'KeyE' || (event.key === 'Enter' && event.target === stage)) {
+        interact();
+        event.preventDefault();
+        return;
+      }
+      if (explorer.keydown(event)) {
+        if (mode === 'intro') endIntro(true);
+        if (mode === 'greet') { mode = 'free'; hush(); }
+        if (mode === 'sit' && event.code !== 'ShiftLeft' && event.code !== 'ShiftRight') standUp();
+        ui.help(false);
+        if (event.key.startsWith('Arrow') || event.key === ' ') event.preventDefault();
+        wake(2);
+      }
+    });
+    listen(window, 'keyup', (event) => explorer.keyup(event));
+    stage.tabIndex = 0;
+    stage.setAttribute('aria-label', 'Aya’s world. Walk with W A S D or the arrow keys, E to interact.');
+
+    // ── Full screen ────────────────────────────────────────────────────────
+    function toggleFullscreen() {
+      if (document.fullscreenElement) exitFullscreen();
+      else if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+    }
+    function exitFullscreen() {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    }
+    listen(document, 'fullscreenchange', () => setTimeout(resize, 60));
+
+    // ── Intro: over the lake, the observatory, the tulips, down to Aya ─────
+    const P = (x, y, z) => new THREE.Vector3(x, y, z);
+    const sy = LAYOUT.start;
+    const ay = world.height(sy.x, sy.z);
+    const introPos = new THREE.CatmullRomCurve3([P(-22, 34, -112), P(-6, 18, -44), P(22, 10, -6), P(16, 8, 30), P(sy.x + 1.5, ay + 6.6, sy.z + 9.6)]);
+    const introLook = new THREE.CatmullRomCurve3([P(0, 2, -30), P(20, 4, -20), P(31, 1, 6), P(sy.x, ay + 3, sy.z + 4), P(sy.x, ay + 2.5, sy.z)]);
+    const INTRO_S = 9;
+    let introT = 0;
+    function playIntro() {
+      closeItem();
+      standUp();
+      explorer.stop();
+      explorer.pos.set(sy.x, ay, sy.z);
+      explorer.state.yaw = Math.PI;
+      explorer.state.wantYaw = Math.PI;
+      explorer.state.camYaw = Math.PI;
+      explorer.state.camPitch = 0.3;
+      introT = 0;
+      greetAt = 0;
+      mode = reducedMotion ? 'greet' : 'intro';
+      ui.intro(!reducedMotion);
+      ui.help(false);
+      hush();
+      if (reducedMotion) endIntro(false);
+      wake(4);
+    }
+    let greetAt = 0;
+    function endIntro(skipped) {
+      if (mode !== 'intro' && mode !== 'greet') return;
+      ui.intro(false);
+      store.sset('meet-intro-seen', '1');
+      if (mode === 'intro') {
+        // Settle behind her and say hello.
+        explorer.snapCamera(null);
+        mode = 'greet';
+        greet();
+      }
+      if (skipped && mode === 'greet') {
+        mode = 'free';
+      }
+      if (!store.get('meet-help-seen', '')) {
+        ui.help(true);
+        store.set('meet-help-seen', '1');
+      }
+    }
+    function greet() {
+      greetAt = performance.now();
+      // Turn round to the visitor (the camera settles behind her).
+      explorer.state.wantYaw = explorer.state.camYaw + Math.PI;
+      setTimeout(() => { if (mode === 'greet' || mode === 'free') wave(); }, reducedMotion ? 0 : 500);
+      setTimeout(() => say(INTRO_LINE, 'happy', 4800), reducedMotion ? 0 : 900);
+      setTimeout(() => {
+        if (mode === 'greet') {
+          mode = 'free';
+          explorer.state.wantYaw = null;
+        }
+      }, 4500);
+    }
+
+    // ── Aya's own life: where she looks, what she does when you wait ───────
+    let idleNext = 0;
+    let idleLook = null;
+    let idleKind = '';
+    function idleBehaviour(now) {
+      const still = explorer.state.speed < 0.1 && !explorer.state.route;
+      if (mode !== 'free' || !still) {
+        idleLook = null;
+        idleNext = now + 3500;
+        if (mode === 'free') explorer.state.wantYaw = null;
+        return;
+      }
+      if (now < idleNext) return;
+      idleNext = now + 3000 + Math.random() * 3500;
+      const options = ['visitor', 'sky', 'flowers', 'object', 'lake', 'visitor'];
+      idleKind = options[Math.floor(Math.random() * options.length)];
+      const head = rig.headWorld(new THREE.Vector3());
+      const fwd = new THREE.Vector3(Math.sin(explorer.state.yaw), 0, Math.cos(explorer.state.yaw));
+      explorer.state.wantYaw = null;
+      if (idleKind === 'visitor') {
+        idleLook = null;
+        explorer.state.wantYaw = Math.atan2(camera.position.x - explorer.pos.x, camera.position.z - explorer.pos.z) - 0.2;
+        if (now - lastWave > 45000 && now - explorer.lastInput() > 15000) setTimeout(wave, 700);
+      } else if (idleKind === 'sky') idleLook = head.clone().addScaledVector(fwd, 6).add(new THREE.Vector3(0, 7, 0));
+      else if (idleKind === 'flowers') idleLook = explorer.pos.clone().addScaledVector(fwd, 2.4).add(new THREE.Vector3(0.8, 0, 0));
+      else if (idleKind === 'lake') {
+        const d = Math.hypot(world.LAKE.x - explorer.pos.x, world.LAKE.z - explorer.pos.z);
+        idleLook = d < 90 ? new THREE.Vector3(world.LAKE.x, world.WATER_Y, world.LAKE.z) : null;
+      } else {
+        const it = nearestItem(20);
+        idleLook = it ? it.face.clone() : null;
+      }
+    }
+
+    // ── Night ──────────────────────────────────────────────────────────────
+    function applyNight(v) {
+      world.setNight(v);
+      sun.intensity = 3.4 + (0.3 - 3.4) * v;
+      sun.color.copy(SUN_DAY).lerp(MOON, v);
+      hemi.intensity = hemiDay + (0.1 - hemiDay) * v;
+      scene.environmentIntensity = envDay + (0.07 - envDay) * v;
+      world.fog.color.copy(fogDay).lerp(fogNight, v);
+      faceLight.intensity = 3 - 1.6 * v;
+    }
+
+    // ── Resize, loop ───────────────────────────────────────────────────────
+    function resize() {
+      const w = stage.clientWidth;
+      const h = stage.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      explorer.state.narrow = w / h < 0.9;
+      camera.fov = explorer.state.narrow ? 54 : 44;
+      camera.updateProjectionMatrix();
+      wake(1);
+    }
+    listen(window, 'resize', resize);
+
+    let awakeUntil = 0;
+    let last = 0;
+    function wake(seconds = 2) {
+      awakeUntil = Math.max(awakeUntil, performance.now() + seconds * 1000);
+      if (!running && !dead && bus.state.room === 'meet' && !document.hidden) {
+        running = true;
+        last = performance.now();
+        requestAnimationFrame(frame);
+      }
+    }
+    listen(document, 'visibilitychange', () => { if (!document.hidden) wake(2); });
+
+    // Performance: if frames are slow on "auto", lower the resolution, and
+    // as a last resort switch to light graphics.
+    let fpsAcc = 0;
+    let fpsN = 0;
+    let fpsCheck = performance.now() + 6000;
+    let downgraded = 0;
+    function watchFps(dt, now) {
+      if (quality !== 'auto' || mode === 'intro') return;
+      fpsAcc += dt;
+      fpsN++;
+      if (now < fpsCheck) return;
+      const fps = fpsN / Math.max(0.001, fpsAcc);
+      fpsAcc = 0;
+      fpsN = 0;
+      fpsCheck = now + 5000;
+      if (fps < 24 && downgraded === 0 && pixelRatio > 0.75) {
+        downgraded = 1;
+        pixelRatio = Math.max(0.7, pixelRatio * 0.7);
+        renderer.setPixelRatio(pixelRatio);
+        resize();
+      } else if (fps < 20 && downgraded === 1 && !lowPower && !store.sget('meet-auto-light')) {
+        downgraded = 2;
+        store.sset('meet-auto-light', '1');
+        store.sset('meet-light', '1');
+        ui.toast('Switching to light graphics for a smoother walk…');
+        setTimeout(() => relaunch(true), 1200);
+      }
     }
 
     const face = { smile: 0.3, open: 0, brow: 0, browTilt: 0, squint: 0, blush: 0, tilt: 0 };
     let time = 0;
     let nextBlink = 2;
     let blink = 0;
-    let running = false;
-    let awakeUntil = 0;
-    let last = 0;
-
-    function wake(seconds = 2) {
-      awakeUntil = Math.max(awakeUntil, performance.now() + seconds * 1000);
-      if (!running && bus.state.room === 'meet' && !document.hidden) {
-        running = true;
-        last = performance.now();
-        requestAnimationFrame(frame);
-      }
-    }
-
-    let narrow = false;
-    function resize() {
-      const w = stage.clientWidth;
-      const h = stage.clientHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      narrow = w / h < 0.9;
-      camera.fov = narrow ? 52 : 42;
-      camera.updateProjectionMatrix();
-      wake(1);
-    }
-    window.addEventListener('resize', resize);
-
-    const P = new THREE.Vector3();
-    const T = new THREE.Vector3();
-    const right = new THREE.Vector3();
-    const camGoal = new THREE.Vector3();
-    const lookGoal = new THREE.Vector3();
-    const camLook = new THREE.Vector3();
     const lookWorld = new THREE.Vector3();
     const headWorld = new THREE.Vector3();
     const local = new THREE.Vector3();
-    let camReady = false;
-
-    function placeCamera(dt, stopped) {
-      // Walking: from behind her right shoulder, looking down the trail
-      // towards the lake and the peaks. Stopped: in front of her, three-quarter,
-      // close enough to read her face, the valley behind her.
-      const dir = Math.sign(walk.speed || 1);
-      if (stopped) {
-        const d = narrow ? 8.2 : 6.8;
-        if (walk.target === LINES.length - 1) {
-          // The last stop: look back at her with the frozen lake and the peaks behind.
-          camGoal.copy(P).addScaledVector(T, -d * 0.85).addScaledVector(right, d * 0.5);
-        } else {
-          camGoal.copy(P).addScaledVector(T, d * 0.55).addScaledVector(right, d * 0.84);
-        }
-      } else {
-        const d = narrow ? 10 : 8.5;
-        camGoal.copy(P).addScaledVector(T, -d * 0.72 * dir).addScaledVector(right, d * 0.7);
-      }
-      camGoal.y = Math.max(P.y + rig.eyeLevel + (stopped ? (narrow ? 0.35 : -0.1) : 1.1), world.height(camGoal.x, camGoal.z) + 1.8);
-      lookGoal.copy(P).addScaledVector(T, stopped ? 0 : 4 * dir);
-      lookGoal.y = P.y + rig.eyeLevel - (stopped ? (narrow ? 0.95 : 0.12) : -1.6);
-      if (stopped && !narrow) lookGoal.addScaledVector(right, 0.9).addScaledVector(T, walk.target === LINES.length - 1 ? 0.6 : -0.4);
-      const k = !camReady || reducedMotion ? 1 : 1 - Math.exp(-dt * 1.8);
-      camera.position.lerp(camGoal, k);
-      camLook.lerp(lookGoal, k);
-      camReady = true;
-      camera.lookAt(camLook);
-    }
+    const markerGoal = new THREE.Vector3();
+    let currentNear = null;
+    const fwdV = new THREE.Vector3();
 
     function frame(now) {
       if (dead) return;
@@ -383,66 +709,109 @@ function init(root) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       time += dt;
+      watchFps(dt, now);
 
-      // ── Walk along the trail towards the target stop ──
-      const goal = world.stopAt[walk.target];
-      const gap = goal - walk.u;
-      const want = Math.sign(gap) * SPEED * Math.min(1, Math.abs(gap) / 2.5 + 0.25);
-      walk.speed += (want - walk.speed) * (1 - Math.exp(-dt * 4));
-      const step = walk.speed * dt;
-      // Arrive when this step would reach (or pass) the stop.
-      if (Math.abs(gap) <= Math.abs(step) + 0.08 || Math.sign(gap) !== Math.sign(gap - step)) {
-        walk.u = goal;
-        walk.speed = 0;
-        if (!arrived) {
-          arrived = true;
-          say(walk.target);
-        }
-      } else {
-        walk.u += step;
+      // ── Intro camera ──
+      let freeze = mode === 'greet';
+      if (mode === 'intro') {
+        introT += dt / INTRO_S;
+        const k = Math.min(1, introT);
+        const e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        camera.position.copy(introPos.getPointAt(e));
+        const L = introLook.getPointAt(e);
+        camera.lookAt(L);
+        explorer.syncLook(L);
+        if (introT >= 1) endIntro(false);
       }
-      const moving = Math.abs(walk.speed) > 0.3;
-      walk.amount += ((moving ? 1 : 0) - walk.amount) * (1 - Math.exp(-dt * 6));
-      walk.phase += Math.abs(walk.speed) * dt * 1.35;
 
-      const t = walk.u / world.length;
-      world.curve.getPointAt(Math.min(1, Math.max(0, t)), P);
-      world.curve.getTangentAt(Math.min(1, Math.max(0, t)), T);
-      T.y = 0;
-      T.normalize();
-      right.set(-T.z, 0, T.x);
-      P.y = world.height(P.x, P.z);
-      const bob = Math.abs(Math.sin(walk.phase)) * 0.06 * walk.amount;
-      rig.root.position.set(P.x, P.y + bob, P.z);
+      // ── Night: the setting, or the telescope ──
+      const nightGoal = active && active.night ? 1 : nightSetting ? 1 : 0;
+      if (Math.abs(nightGoal - night) > 0.001) {
+        night += Math.sign(nightGoal - night) * Math.min(Math.abs(nightGoal - night), dt * (reducedMotion ? 10 : 0.7));
+        applyNight(night);
+      }
 
-      placeCamera(dt, arrived);
+      // ── Movement, camera ──
+      const view = mode === 'focus' && active ? active.view() : mode === 'sit' && seat ? seat.view() : null;
+      const camMode = mode === 'intro' ? 'intro' : view ? 'focus' : 'free';
+      if (mode === 'sit' && explorer.hasInput()) standUp();
+      explorer.update(dt, { mode: camMode, view, reducedMotion, freeze });
+      const pos = explorer.pos;
 
-      // Face the way she walks; turn to you when she stops to talk.
-      const heading = Math.atan2(T.x * Math.sign(walk.speed || 1), T.z * Math.sign(walk.speed || 1));
-      const toCam = Math.atan2(camera.position.x - P.x, camera.position.z - P.z);
-      const wantYaw = arrived ? toCam - 0.2 : heading;
-      let dy = wantYaw - walk.yaw;
-      dy = Math.atan2(Math.sin(dy), Math.cos(dy));
-      walk.yaw += dy * (1 - Math.exp(-dt * 5));
-      rig.root.rotation.y = walk.yaw;
+      // Sitting: settle onto the seat.
+      sitAmount += ((mode === 'sit' ? 1 : 0) - sitAmount) * (1 - Math.exp(-dt * 3.5));
+      if (mode === 'sit' && seat) {
+        const k = 1 - Math.exp(-dt * 4);
+        pos.x += (seat.seat.x - pos.x) * k;
+        pos.z += (seat.seat.z - pos.z) * k;
+        pos.y += (seat.seat.y - pos.y) * k;
+      }
+      rig.root.position.set(pos.x, pos.y + Math.abs(Math.sin(explorer.state.walk.phase)) * 0.04 * explorer.state.walk.amount, pos.z);
+      rig.root.rotation.y = explorer.state.yaw;
 
-      // The sun's shadow box follows her.
-      sun.position.copy(P).addScaledVector(SUN_DIR, 80);
-      sun.target.position.copy(P);
-      faceLight.position.copy(camera.position).add(new THREE.Vector3(0, 1.2, 0)).lerp(P, 0.35);
+      sun.position.copy(pos).addScaledVector(SUN_DIR, 80);
+      sun.target.position.copy(pos);
+      faceLight.position.copy(camera.position).add(new THREE.Vector3(0, 1.2, 0)).lerp(pos, 0.35);
 
-      // ── Face ──
+      // ── Nearby objects, discoveries, place name ──
+      if (mode === 'free') {
+        const it = nearestItem();
+        if (it !== currentNear) {
+          currentNear = it;
+          ui.hint(it ? it.label : null);
+          if (it && GREETINGS[it.id] && !greeted.has(it.id) && !found.has(it.id)) {
+            greeted.add(it.id);
+            say(GREETINGS[it.id], 'happy');
+          }
+        }
+        for (const f of places.items) {
+          if (f.kind === 'find' && !found.has(f.id) && Math.hypot(pos.x - f.face.x, pos.z - f.face.z) < f.radius) discover(f.id);
+        }
+      } else if (currentNear && mode !== 'sit') {
+        currentNear = null;
+        ui.hint(null);
+      }
+      let placeName = '';
+      for (const [id, name, r] of PLACE_NAMES) {
+        const p = LAYOUT[id];
+        if (Math.hypot(pos.x - p.x, pos.z - p.z) < r) { placeName = name; break; }
+      }
+      if (!placeName) {
+        const dl = Math.hypot(pos.x - world.LAKE.x, pos.z - world.LAKE.z);
+        placeName = dl < world.LAKE.r + 14 ? 'Lake shore' : world.trailInfo(pos.x, pos.z).d < 3.5 ? 'The trail' : 'The valley';
+      }
+      ui.place(mode === 'intro' ? '' : placeName);
+      audio.update({ nearWater: Math.max(0, 1 - (Math.hypot(pos.x - world.LAKE.x, pos.z - world.LAKE.z) - world.LAKE.r) / 25), night });
+
+      // The marker floats over the nearest unused object.
+      const mk = mode === 'free' ? nearestItem(8) : null;
+      marker.visible = !!mk;
+      if (mk) {
+        markerGoal.copy(mk.pos);
+        markerGoal.y += Math.sin(time * 2.2) * 0.12;
+        marker.position.lerp(markerGoal, marker.userData.ready ? 1 - Math.exp(-dt * 8) : 1);
+        marker.userData.ready = true;
+        marker.rotation.y += dt * 1.2;
+        const inRange = mk === currentNear;
+        marker.material.emissiveIntensity = inRange ? 0.9 + Math.sin(time * 4) * 0.2 : 0.3;
+        marker.scale.setScalar(inRange ? 1 : 0.75).multiply(new THREE.Vector3(1, 1.5, 1));
+      } else marker.userData.ready = false;
+
+      // ── Her face and gaze ──
+      idleBehaviour(now);
       rig.headWorld(headWorld);
       const hp = headWorld.clone().project(camera);
-      const overFace = pointer.inside && Math.hypot(pointer.x - hp.x, -pointer.y - hp.y) < 0.12;
-      const delighted = now < delightUntil;
-      const target = EXPRESSIONS[overFace || delighted ? 'happy' : !arrived ? 'walking' : mood] || EXPRESSIONS.neutral;
+      const overFace = pointer.inside && Math.hypot(pointer.x - hp.x, -pointer.y - hp.y) < 0.1;
+      const walking = explorer.state.walk.amount > 0.3;
+      const preset = overFace || now < delightUntil ? 'happy' : now < moodUntil ? mood : walking ? 'walking' : 'calm';
+      const target = EXPRESSIONS[preset] || EXPRESSIONS.neutral;
       const ke = reducedMotion ? 1 : 1 - Math.exp(-dt * 5);
       Object.keys(face).forEach((key) => {
         face[key] += (target[key] - face[key]) * ke;
       });
-      const talking = !reducedMotion && arrived && now < talkUntil;
+      const talking = !reducedMotion && now < talkUntil;
       const open = face.open + (talking ? Math.abs(Math.sin(time * 13)) * 0.45 : 0);
+      if (bubbleUntil && now > bubbleUntil) hush();
 
       nextBlink -= dt;
       if (nextBlink <= 0) {
@@ -452,20 +821,19 @@ function init(root) {
       if (blink > 0) blink -= dt;
       const closed = blink > 0 ? Math.sin((1 - blink / 0.15) * Math.PI) : 0;
 
-      // Where she looks: something you clicked, else the cursor, else you.
-      const thinkingLook = arrived && mood === 'thinking' && !pointer.inside;
-      if (glance && now < glanceUntil) {
-        lookWorld.copy(glance);
-      } else if (pointer.inside) {
+      // Where she looks: something just found or clicked, the object in use,
+      // the cursor, what caught her eye while waiting, the way ahead, you.
+      fwdV.set(Math.sin(explorer.state.yaw), 0, Math.cos(explorer.state.yaw));
+      if (glance && now < glanceUntil) lookWorld.copy(glance);
+      else if (mode === 'focus' && active) lookWorld.copy(now % 6000 < 4200 ? active.face : camera.position);
+      else if (pointer.inside && !walking && mode !== 'intro') {
         ndc.set(pointer.x, -pointer.y);
         ray.setFromCamera(ndc, camera);
         lookWorld.copy(ray.ray.origin).addScaledVector(ray.ray.direction, camera.position.distanceTo(headWorld));
-      } else if (!arrived) {
-        lookWorld.copy(headWorld).addScaledVector(T, 6 * Math.sign(walk.speed || 1));
-      } else {
-        lookWorld.copy(camera.position);
-      }
-      if (thinkingLook) lookWorld.copy(headWorld).addScaledVector(right, 1.5).add(new THREE.Vector3(0, 1.4, 0)).addScaledVector(T, 1);
+      } else if (walking) lookWorld.copy(headWorld).addScaledVector(fwdV, 6);
+      else if (idleLook) lookWorld.copy(idleLook);
+      else if (mode === 'intro') lookWorld.copy(headWorld).addScaledVector(fwdV, 10).add(new THREE.Vector3(0, 1.5, 0));
+      else lookWorld.copy(camera.position);
       local.copy(lookWorld);
       rig.root.worldToLocal(local);
       local.y -= rig.eyeLevel;
@@ -480,292 +848,72 @@ function init(root) {
         headPitch: pitch * 0.45,
         face: { ...face, open, closed },
         waveT,
-        walk: { amount: walk.amount, phase: walk.phase }
+        walk: { amount: explorer.state.walk.amount, phase: explorer.state.walk.phase },
+        sit: sitAmount
       });
       if (waveT >= 0) {
         waveT += dt;
         if (waveT > 2.6) waveT = -1;
       }
 
-      const busyWorld = world.update(reducedMotion ? 0 : dt, camera, reducedMotion);
+      world.update(reducedMotion ? 0 : dt, camera, reducedMotion);
+      places.update(dt, night);
 
-      // Keep the speech bubble beside her head.
-      const anchor = rig.bubbleAnchor().project(camera);
-      const r = stage.getBoundingClientRect();
-      // Kept inside the frame.
-      const bx = Math.min(Math.max(8, (anchor.x * 0.5 + 0.5) * r.width), r.width - bubble.offsetWidth - 8);
-      const by = Math.min(Math.max(8, (-anchor.y * 0.5 + 0.5) * r.height), r.height - bubble.offsetHeight - 8);
-      bubble.style.transform = `translate(${Math.round(bx)}px, ${Math.round(by)}px)`;
+      // Keep the speech bubble beside her head, inside the frame.
+      if (!bubble.classList.contains('is-away')) {
+        const anchor = rig.bubbleAnchor().project(camera);
+        const r = stage.getBoundingClientRect();
+        const bx = Math.min(Math.max(8, (anchor.x * 0.5 + 0.5) * r.width), r.width - bubble.offsetWidth - 8);
+        const by = Math.min(Math.max(56, (-anchor.y * 0.5 + 0.5) * r.height), r.height - bubble.offsetHeight - 8);
+        bubble.style.transform = `translate(${Math.round(bx)}px, ${Math.round(by)}px)`;
+      }
 
       renderer.render(scene, camera);
-      // Snow keeps falling while the room is open; slow to ~20 fps when idle.
-      const busy = now < awakeUntil || talking || waveT >= 0 || blink > 0 || !arrived || busyWorld;
+      const busy = now < awakeUntil || mode !== 'free' || explorer.hasInput() || explorer.state.speed > 0 || explorer.state.route || waveT >= 0 || blink > 0 || talking || places.busy() || Math.abs(nightGoal - night) > 0.001 || now - explorer.lastInput() < 8000;
       if (busy && !reducedMotion) requestAnimationFrame(frame);
-      else setTimeout(() => requestAnimationFrame(frame), reducedMotion ? 250 : 50);
+      else setTimeout(() => requestAnimationFrame(frame), reducedMotion ? 120 : 45);
     }
 
-    scene3d = { wave, wake, walkTo, target: () => walk.target };
-    walk.target = line;
-    walk.u = world.stopAt[line];
+    function teardown() {
+      dead = true;
+      running = false;
+      cleanups.forEach((f) => f());
+      audio.disable();
+      hush();
+      try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) {}
+    }
+    function relaunch(light) {
+      exitFullscreen();
+      teardown();
+      scene3d = null;
+      root.classList.remove('meet--ready');
+      setTimeout(() => {
+        freshCanvas();
+        launch(light);
+      }, 200);
+    }
+
+    scene3d = { teardown, resume: () => wake(3) };
+    // For testing only (?meetdebug=1): a handle on the running world.
+    if (/[?&]meetdebug=1/.test(location.search)) {
+      window.__meet = { explorer, places, rig, renderer, camera, ui, mode: () => mode, active: () => active && active.id, found, night: () => night, activate: (id) => activate(byId[id]) };
+      const openId = (location.search.match(/[?&]meetopen=(\w+)/) || [])[1];
+      if (openId && byId[openId]) setTimeout(() => { ui.help(false); activate(byId[openId]); }, 800);
+    }
+    applyNight(night);
     root.classList.add('meet--ready');
+    loading.hidden = true;
     resize();
-    wake(3);
+    if (store.sget('meet-intro-seen') || reducedMotion || /[?&]meetdebug=1/.test(location.search)) {
+      mode = 'greet';
+      explorer.snapCamera(null);
+      ui.intro(false);
+      greet();
+      if (!store.get('meet-help-seen', '')) {
+        ui.help(true);
+        store.set('meet-help-seen', '1');
+      }
+    } else playIntro();
+    wake(4);
   }
-}
-
-function el(tag, className) {
-  const node = document.createElement(tag);
-  node.className = className;
-  return node;
-}
-
-// ── The built-in figure ────────────────────────────────────────────────────
-function proceduralRig(THREE) {
-  const aya = buildCharacter(THREE, { env: null, floor: false, outfit: 'hike' });
-  let lastMouth = '';
-  const tmp = new THREE.Vector3();
-  const eyeLevel = 2.91;
-  return {
-    root: aya.root,
-    eyeLevel,
-    headWorld(out) {
-      return aya.face.getWorldPosition(out);
-    },
-    bubbleAnchor() {
-      tmp.set(0.3, 0.12, 0);
-      return aya.face.localToWorld(tmp);
-    },
-    update({ time, look, headYaw, headPitch, face, waveT, walk = { amount: 0, phase: 0 } }) {
-      const breath = Math.sin(time * 1.6);
-      aya.torso.scale.set(1 + breath * 0.004, 1 + breath * 0.008, 1);
-      const still = 1 - walk.amount;
-      const swing = Math.sin(walk.phase) * walk.amount;
-      aya.body.rotation.y = Math.sin(time * 0.3) * 0.04 * still + swing * 0.05;
-      aya.torso.rotation.y = -swing * 0.06;
-      // Walking: legs swing from the hip, arms swing opposite.
-      aya.legs[0].rotation.x = swing * 0.42;
-      aya.legs[1].rotation.x = -swing * 0.42;
-      aya.arms.right.shoulder.rotation.x = -swing * 0.38;
-      aya.arms.left.shoulder.rotation.x = swing * 0.38;
-      aya.arms.right.elbow.rotation.x = -walk.amount * 0.25;
-      aya.arms.left.elbow.rotation.x = -walk.amount * 0.25;
-      // The braid swings a little with each step.
-      aya.braid.rotation.z = Math.sin(walk.phase * 2) * 0.03 * walk.amount;
-      aya.braid.rotation.x = Math.sin(time * 1.3) * 0.01;
-      aya.head.rotation.set(headPitch, headYaw, face.tilt);
-      aya.locks.forEach((lock, i) => {
-        lock.rotation.z = Math.sin(time * 1.2 + i) * 0.008 - headYaw * 0.04;
-      });
-      aya.eyes.forEach((eye) => eye.lookAt(look));
-      // Eyelids: blinks close them; a smile squints them a little.
-      aya.lids.forEach((lid) => {
-        lid.rotation.x = 0.4 + face.squint * 0.35 + face.closed * 2.15;
-      });
-      aya.brows.forEach((brow, i) => {
-        const side = i === 0 ? -1 : 1;
-        const lift = face.brow * 0.014 + (side > 0 ? face.browTilt * 0.012 : 0);
-        brow.position.y = 0.092 + lift;
-        brow.rotation.z = Math.PI / 2 - side * (0.12 + face.brow * 0.08) + (side > 0 ? -face.browTilt * 0.15 : 0);
-      });
-      aya.cheeks.forEach((cheek) => {
-        cheek.material.opacity = face.blush * 0.35;
-      });
-      const key = `${face.smile.toFixed(2)}|${face.open.toFixed(2)}`;
-      if (key !== lastMouth) {
-        lastMouth = key;
-        aya.setMouth(face.smile, face.open, 1 + face.smile * 0.15);
-      }
-      // Waving with her left hand (screen right).
-      const arm = aya.arms.left;
-      if (waveT >= 0) {
-        const up = Math.min(1, waveT / 0.35) * (waveT > 2.2 ? Math.max(0, 1 - (waveT - 2.2) / 0.4) : 1);
-        arm.shoulder.rotation.z = arm.rest + up * 2.5;
-        arm.elbow.rotation.z = up * (0.6 + Math.sin(waveT * 10) * 0.35);
-      } else {
-        arm.shoulder.rotation.z = arm.rest;
-        arm.elbow.rotation.z = 0;
-      }
-    }
-  };
-}
-
-// ── Aya's VRoid avatar (meet/avatar.vrm), driven by @pixiv/three-vrm ──────
-// Walks (hips, legs, knees, arms), waves, follows the cursor with her eyes
-// (VRM look-at), blinks, talks and changes expression; her hair swings with
-// the model's own spring bones.
-async function loadVRM(THREE, lowPower) {
-  const ok = await fetch('meet/avatar.vrm', { method: 'HEAD', cache: 'no-cache' }).then((r) => r.ok).catch(() => false);
-  if (!ok) return null;
-  const [{ GLTFLoader }, { VRMLoaderPlugin, VRMUtils }] = await Promise.all([
-    import('three/addons/loaders/GLTFLoader.js'),
-    import('@pixiv/three-vrm')
-  ]);
-  const loader = new GLTFLoader();
-  loader.register((parser) => new VRMLoaderPlugin(parser));
-  const gltf = await loader.loadAsync('meet/avatar.vrm');
-  const vrm = gltf.userData.vrm;
-  if (!vrm) return null;
-  VRMUtils.removeUnnecessaryVertices(gltf.scene);
-  if (VRMUtils.combineSkeletons) VRMUtils.combineSkeletons(gltf.scene);
-  VRMUtils.rotateVRM0(vrm);
-  // Keep graphics memory modest: textures at most 1024 px (512 on weak devices).
-  shrinkTextures(vrm.scene, lowPower ? 512 : 1024);
-
-  const h = vrm.humanoid;
-  const bone = (name) => h.getNormalizedBoneNode(name);
-  const B = {
-    hips: bone('hips'), spine: bone('spine'), chest: bone('chest'), neck: bone('neck'), head: bone('head'),
-    lUpLeg: bone('leftUpperLeg'), rUpLeg: bone('rightUpperLeg'), lLeg: bone('leftLowerLeg'), rLeg: bone('rightLowerLeg'),
-    lArm: bone('leftUpperArm'), rArm: bone('rightUpperArm'), lFore: bone('leftLowerArm'), rFore: bone('rightLowerArm')
-  };
-
-  // Scale her to the world (the built-in figure is ~3.1 units tall).
-  vrm.scene.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(vrm.scene);
-  const scale = 3.1 / Math.max(0.5, box.max.y - box.min.y);
-  const root = new THREE.Group();
-  vrm.scene.scale.setScalar(scale);
-  vrm.scene.position.y = -box.min.y * scale;
-  root.add(vrm.scene);
-  root.updateMatrixWorld(true);
-  const headPos = new THREE.Vector3();
-  B.head.getWorldPosition(headPos);
-  const eyeLevel = headPos.y + 0.06 * scale;
-  const hipsY = B.hips.position.y;
-
-  const lookTarget = new THREE.Object3D();
-  if (vrm.lookAt) vrm.lookAt.target = lookTarget;
-  const em = vrm.expressionManager;
-  const set = (name, v) => { if (em && em.getExpression(name)) em.setValue(name, Math.max(0, Math.min(1, v))); };
-  const tmp = new THREE.Vector3();
-
-  return {
-    root,
-    eyeLevel,
-    headWorld(out) {
-      return B.head.getWorldPosition(out);
-    },
-    bubbleAnchor() {
-      // Beside her head, on her left (the viewer's right), not over the face.
-      return B.head.localToWorld(tmp.set(0.2, 0.12, 0));
-    },
-    update({ dt, time, look, headYaw, headPitch, face, waveT, walk = { amount: 0, phase: 0 } }) {
-      const a = walk.amount;
-      const still = 1 - a;
-      const sw = Math.sin(walk.phase) * a;
-      const breath = Math.sin(time * 1.6);
-      // Relaxed standing pose (arms down from the T-pose) plus walking.
-      B.lArm.rotation.set(sw * 0.45, 0, -1.25 + still * 0.02 * breath);
-      B.rArm.rotation.set(-sw * 0.45, 0, 1.25 - still * 0.02 * breath);
-      B.lFore.rotation.set(0, 0, -0.12 - a * 0.25);
-      B.rFore.rotation.set(0, 0, 0.12 + a * 0.25);
-      B.lUpLeg.rotation.x = -sw * 0.5;
-      B.rUpLeg.rotation.x = sw * 0.5;
-      B.lLeg.rotation.x = Math.max(0, Math.sin(walk.phase + Math.PI / 2)) * 0.7 * a;
-      B.rLeg.rotation.x = Math.max(0, Math.sin(walk.phase - Math.PI / 2)) * 0.7 * a;
-      B.hips.position.y = hipsY - Math.abs(Math.cos(walk.phase)) * 0.015 * a;
-      B.hips.rotation.y = sw * 0.08;
-      if (B.chest) B.chest.rotation.set(breath * 0.01 * still, -sw * 0.1, 0);
-      if (B.spine) B.spine.rotation.set(0.03 * a, 0, Math.sin(time * 0.4) * 0.01 * still);
-      // Head follows gently; the neck takes part of it.
-      B.head.rotation.set(headPitch * 0.6, headYaw * 0.6, face.tilt);
-      if (B.neck) B.neck.rotation.set(headPitch * 0.4, headYaw * 0.4, 0);
-      // Waving with her left hand.
-      if (waveT >= 0) {
-        const up = Math.min(1, waveT / 0.35) * (waveT > 2.2 ? Math.max(0, 1 - (waveT - 2.2) / 0.4) : 1);
-        B.lArm.rotation.set(0, 0, -1.25 + up * 2.45);
-        B.lFore.rotation.set(0, up * -0.3, up * (0.5 + Math.sin(waveT * 10) * 0.35));
-      }
-      // Expressions, kept subtle and natural.
-      set('happy', face.smile * 0.38);
-      set('relaxed', face.smile * 0.35 + face.squint * 0.2);
-      set('surprised', Math.max(0, face.brow - 0.3) * 0.5);
-      set('sad', face.browTilt * 0.12);
-      set('aa', face.open * 0.85);
-      set('blink', face.closed);
-      lookTarget.position.copy(look);
-      vrm.update(dt);
-    }
-  };
-}
-
-function shrinkTextures(root, max) {
-  const seen = new Set();
-  const visit = (tex) => {
-    if (!tex || !tex.isTexture || seen.has(tex) || !tex.image) return;
-    seen.add(tex);
-    const img = tex.image;
-    const w = img.width || 0;
-    const h = img.height || 0;
-    if (Math.max(w, h) <= max) return;
-    const k = max / Math.max(w, h);
-    const c = document.createElement('canvas');
-    c.width = Math.round(w * k);
-    c.height = Math.round(h * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    tex.image = c;
-    tex.needsUpdate = true;
-  };
-  root.traverse((o) => {
-    if (!o.isMesh) return;
-    (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
-      Object.values(m).forEach(visit);
-      if (m.uniforms) Object.values(m.uniforms).forEach((u) => visit(u && u.value));
-    });
-  });
-}
-
-// ── A real avatar, if one has been provided (meet/avatar.glb) ─────────────
-async function loadAvatar(THREE) {
-  const present = await fetch('media.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-  if (!present.includes('meet/avatar.glb')) return null;
-  const { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js');
-  const gltf = await new GLTFLoader().loadAsync('meet/avatar.glb');
-  const model = gltf.scene;
-  const box = new THREE.Box3().setFromObject(model);
-  const height = box.max.y - box.min.y;
-  model.scale.setScalar(3.4 / height);
-  model.position.y = -box.min.y * (3.4 / height);
-  const find = (re) => {
-    let hit = null;
-    model.traverse((o) => {
-      if (!hit && o.isBone && re.test(o.name)) hit = o;
-    });
-    return hit;
-  };
-  const headBone = find(/head$/i) || find(/head/i);
-  const eyeBones = [find(/(left|l)[_.]?eye|eye[_.]?(left|l)$/i), find(/(right|r)[_.]?eye|eye[_.]?(right|r)$/i)].filter(Boolean);
-  const morphMeshes = [];
-  model.traverse((o) => {
-    if (o.isMesh && o.morphTargetDictionary) morphMeshes.push(o);
-  });
-  const setMorph = (names, value) => morphMeshes.forEach((m) => names.forEach((n) => {
-    const i = m.morphTargetDictionary[n];
-    if (i !== undefined) m.morphTargetInfluences[i] = value;
-  }));
-  const tmp = new THREE.Vector3();
-  const head0 = headBone ? headBone.rotation.clone() : null;
-  return {
-    root: model,
-    eyeLevel: 3.4 * 0.93,
-    headWorld(out) {
-      return headBone ? headBone.getWorldPosition(out) : out.set(0, 3.2, 0);
-    },
-    bubbleAnchor() {
-      if (headBone) headBone.getWorldPosition(tmp);
-      else tmp.set(0, 3.2, 0);
-      return tmp.add(new THREE.Vector3(0.3, 0.1, 0));
-    },
-    update({ look, headYaw, headPitch, face }) {
-      if (headBone) headBone.rotation.set(head0.x + headPitch, head0.y + headYaw, head0.z + face.tilt);
-      eyeBones.forEach((b) => b.lookAt(look));
-      setMorph(['mouthSmileLeft', 'mouthSmileRight', 'mouthSmile_L', 'mouthSmile_R', 'mouthSmile'], face.smile * 0.8);
-      setMorph(['jawOpen'], face.open * 0.5);
-      setMorph(['browInnerUp'], face.brow * 0.6);
-      setMorph(['browOuterUpLeft', 'browOuterUpRight'], face.brow * 0.4);
-      setMorph(['eyeSquintLeft', 'eyeSquintRight'], face.squint);
-      setMorph(['eyeBlinkLeft', 'eyeBlinkRight', 'eyeBlink_L', 'eyeBlink_R'], face.closed);
-      setMorph(['cheekSquintLeft', 'cheekSquintRight'], face.blush * 0.5);
-    }
-  };
 }

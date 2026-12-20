@@ -2,7 +2,7 @@
 // each played through its service's official embed (Spotify iFrame API,
 // SoundCloud Widget API), loaded only after the first click; nothing ever
 // plays on its own. Without a Spotify login, Spotify plays 30-second
-// previews. Every music control on the page reads and writes this state.
+// previews; SoundCloud songs play a 30-second clip from their middle. Every music control on the page reads and writes this state.
 
 import { tracks } from './tracks.js';
 
@@ -89,6 +89,10 @@ function spotifyDriver() {
           ctrl.addListener('playback_update', (event) => {
             if (active !== self) return;
             const { isPaused, position, duration } = event.data;
+            if (isPaused && state.playing && duration > 0 && position >= duration - 800) {
+              songEnded();
+              return;
+            }
             state.playing = !isPaused;
             state.position = position || 0;
             state.duration = duration || 0;
@@ -114,9 +118,13 @@ function spotifyDriver() {
   return self;
 }
 
+// SoundCloud songs play a 30-second clip from the middle, like Spotify's previews.
+const CLIP_MS = 30000;
+
 function soundcloudDriver() {
   let widget = null;
   let host = null;
+  let clip = null; // { start, end } in ms, for the loaded song
   const src = (track) => 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(track.soundcloud) +
     '&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false&color=%23465cff';
   const self = {
@@ -134,16 +142,38 @@ function soundcloudDriver() {
       widget = window.SC.Widget(iframe);
       const E = window.SC.Widget.Events;
       await new Promise((resolve) => widget.bind(E.READY, resolve));
-      const update = () => {
+      widget.bind(E.PLAY, () => {
         if (active !== self) return;
-        widget.getDuration((d) => { state.duration = d || 0; emit(); });
-      };
-      widget.bind(E.PLAY, () => { if (active === self) { state.playing = true; state.loading = false; update(); } });
+        state.playing = true;
+        state.loading = false;
+        emit();
+        if (clip) return;
+        // First play of this song: jump to the middle, silently, before it is heard.
+        widget.setVolume(0);
+        widget.getDuration((d) => {
+          const length = d || 0;
+          const start = Math.max(0, Math.round(length / 2 - CLIP_MS / 2));
+          clip = { start, end: Math.min(length, start + CLIP_MS) };
+          state.duration = clip.end - clip.start;
+          widget.seekTo(start);
+          setTimeout(() => widget.setVolume(100), 350);
+          emit();
+        });
+      });
       widget.bind(E.PAUSE, () => { if (active === self) { state.playing = false; emit(); } });
-      widget.bind(E.FINISH, () => { if (active === self) { state.playing = false; emit(); } });
+      widget.bind(E.FINISH, () => { if (active === self) songEnded(); });
       widget.bind(E.PLAY_PROGRESS, (e) => {
-        if (active !== self) return;
-        state.position = e.currentPosition || 0;
+        if (active !== self || !clip) return;
+        const pos = e.currentPosition || 0;
+        if (pos >= clip.end) {
+          // End of the clip: straight on to the next song.
+          widget.pause();
+          state.position = 0;
+          songEnded();
+          return;
+        } else {
+          state.position = Math.max(0, pos - clip.start);
+        }
         emit();
       });
       state.ready = true;
@@ -152,12 +182,13 @@ function soundcloudDriver() {
       return self;
     },
     load(track, play) {
+      clip = null;
       widget.load(track.soundcloud, { auto_play: play, hide_related: true, show_comments: false, show_reposts: false, visual: false, color: '#465cff' });
     },
     play() { widget.play(); },
     pause() { widget.pause(); },
     toggle() { widget.toggle(); },
-    seek(seconds) { widget.seekTo(seconds * 1000); },
+    seek(seconds) { widget.seekTo((clip ? clip.start : 0) + seconds * 1000); },
     show(visible) { if (host) host.hidden = !visible; }
   };
   return self;
@@ -245,6 +276,16 @@ export function select(index, { play } = {}) {
 }
 
 export const next = () => select(state.index + 1);
+
+// When a song (or its clip) ends, the next one starts: the playlist plays on.
+let endedAt = -1;
+function songEnded() {
+  if (endedAt === state.index) return; // one ending per song
+  endedAt = state.index;
+  state.playing = false;
+  select(state.index + 1, { play: true });
+  setTimeout(() => { endedAt = -1; }, 1500);
+}
 export const prev = () => select(state.index - 1);
 
 export function seek(fraction) {

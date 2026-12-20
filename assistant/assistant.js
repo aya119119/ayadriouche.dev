@@ -1,57 +1,87 @@
-// The little assistant: a tiny 3D Aya in the bottom-right corner. Click her
-// and she waves, asks "What's your question?", and answers questions about the
-// portfolio with Claude (through the Worker in assistant/worker/).
+// The little companion: a small liquid-chrome creature in the bottom-right
+// corner (assistant/companion.js). It floats, glances around, notices the
+// cursor; click it and it hops, and a small conversation opens.
 //
-// The avatar is the same file as Meet me (meet/avatar.vrm), unchanged. The 3D
-// bust loads when the page is idle on capable devices, or on first click
-// otherwise; until then a still picture of her stands in (assistant/bust.png).
+// Answers come first from assistant/answers.js: written from the site, free and
+// instant. Only questions it doesn't cover go to the AI Worker in
+// assistant/worker/ (free Cloudflare Workers AI), when one is connected;
+// otherwise the visitor is pointed to Aya's email.
+//
+// The creature is drawn in code (no model file). Until it is ready, or if 3D
+// isn't available, a drawn version of it stands in, so the chat always works.
 //
 // Where the Worker lives: <meta name="assistant-endpoint" content="https://…/chat">
-// On localhost the page talks to `npx wrangler dev` (http://127.0.0.1:8787/chat).
+// To test a local Worker: add ?assistant=http://127.0.0.1:8787/chat to the URL.
 
 import { bus } from '../universe/bus.js';
+import { match, fallback, loadToolkit, EMAIL } from './answers.js';
 
-const EMAIL = 'aya.driouche@eidia.ueuromed.org';
-const GREETING = 'Hi! I’m Aya’s little assistant. What’s your question?';
-const CHIPS = ['What has Aya built?', 'Any hackathon results?', 'What is she studying?'];
-const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const GREETING = 'Oh, hello! Looking for something in Aya’s universe?';
+const CHIPS = [
+  ['Explore her projects', 'What projects has she built?'],
+  ['What is she working on?', 'What is she working on right now?'],
+  ['Her AI journey', 'What is her AI journey?'],
+  ['Get in touch', 'How can I get in touch with her?']
+];
 
 function endpoint() {
   const params = new URLSearchParams(location.search);
   if (params.get('assistant')) return params.get('assistant');
-  if (LOCAL) return 'http://127.0.0.1:8787/chat';
   const meta = document.querySelector('meta[name="assistant-endpoint"]');
   return (meta && meta.content.trim()) || '';
 }
 
 const root = document.documentElement;
-let bust = null;        // the 3D bust, once loaded
-let loading = null;     // its loading promise
-let pendingWave = false; // clicked before the bust was ready
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pet = null;          // the 3D companion, once loaded
+let loading = null;      // its loading promise
+let pendingReact = false;
+
+// The creature, drawn: shown before the 3D is ready, and as the small identity
+// mark in the panel header.
+const MARK = (cls) => `
+  <svg class="${cls}" viewBox="0 0 64 72" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="${cls}-chrome" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f4f5f7"/><stop offset=".38" stop-color="#a9aeb7"/>
+        <stop offset=".52" stop-color="#2a2d33"/><stop offset=".7" stop-color="#8d939d"/><stop offset="1" stop-color="#dfe2e7"/>
+      </linearGradient>
+    </defs>
+    <path d="M41.5 9.5c1.6-6.2 9-8.6 12.6-4.4 2.2 2.6 1.4 6.2-1 7.6" fill="none" stroke="url(#${cls}-chrome)" stroke-width="2.4" stroke-linecap="round"/>
+    <ellipse cx="51.4" cy="9.2" rx="3.4" ry="1.6" transform="rotate(-35 51.4 9.2)" fill="url(#${cls}-chrome)"/>
+    <circle cx="52.6" cy="13.4" r="1.7" fill="#e4ebf4"/>
+    <path d="M32 67C16 67 8.5 56 9.5 45 10.6 33 22 23 34 15c3-2 6-4.4 7.4-6.6 1 6 3 13.6 8 21.4 6 9.4 7.4 21.4 1.4 29.4C46.6 64.6 40 67 32 67Z" fill="url(#${cls}-chrome)"/>
+    <ellipse cx="30.5" cy="46" rx="15" ry="11.2" fill="#07080a"/>
+    <ellipse cx="24.6" cy="46" rx="3.3" ry="4.3" fill="#eef1f5"/>
+    <path d="M33.4 44.6c1.6-.9 3.8-.9 5.2 0v4.2c0 1.6-1.2 2.8-2.6 2.8s-2.6-1.2-2.6-2.8Z" fill="#eef1f5"/>
+  </svg>`;
 
 // ── Markup ────────────────────────────────────────────────────────────────
 const box = document.createElement('div');
 box.className = 'aya-bot';
 box.innerHTML = `
-  <section class="aya-bot-panel" id="aya-bot-panel" role="dialog" aria-label="Ask about Aya" hidden>
+  <section class="aya-bot-panel" id="aya-bot-panel" role="dialog" aria-label="A little conversation" hidden>
     <header class="aya-bot-head">
-      <p class="aya-bot-title"><span class="aya-bot-dot" aria-hidden="true"></span>Ask about Aya</p>
-      <button class="aya-bot-close" type="button" aria-label="Close">×</button>
+      <p class="aya-bot-title">${MARK('aya-bot-mark')}<span>A little conversation</span></p>
+      <button class="aya-bot-close" type="button" aria-label="Close the conversation">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
     </header>
     <div class="aya-bot-log" aria-live="polite"></div>
     <div class="aya-bot-chips"></div>
     <form class="aya-bot-form">
       <label class="visually-hidden" for="aya-bot-input">Your question</label>
-      <textarea id="aya-bot-input" rows="1" maxlength="800" placeholder="Type your question…" autocomplete="off"></textarea>
-      <button class="aya-bot-send" type="submit" aria-label="Send">↑</button>
+      <textarea id="aya-bot-input" rows="1" maxlength="800" placeholder="Ask me anything…" autocomplete="off"></textarea>
+      <button class="aya-bot-send" type="submit" aria-label="Send">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3.5M4 7.2 8 3.2l4 4"/></svg>
+      </button>
     </form>
-    <p class="aya-bot-note">AI answers from this site. For anything else, <a href="mailto:${EMAIL}">email Aya</a>.</p>
+    <p class="aya-bot-note">Curious about something else? <a href="mailto:${EMAIL}">Get in touch with Aya.</a></p>
   </section>
-  <button class="aya-bot-pod" type="button" aria-controls="aya-bot-panel" aria-expanded="false" aria-label="Ask Aya’s assistant a question">
-    <img class="aya-bot-still" src="assistant/bust.png" alt="" width="200" height="200" decoding="async">
+  <button class="aya-bot-pod" type="button" aria-controls="aya-bot-panel" aria-expanded="false" aria-label="A little companion. Ask a question about Aya">
+    ${MARK('aya-bot-still')}
     <canvas class="aya-bot-canvas" aria-hidden="true"></canvas>
-    <span class="aya-bot-ring" aria-hidden="true"></span>
+    <span class="aya-bot-tip" aria-hidden="true">Curious? Ask me something.</span>
   </button>`;
 document.body.append(box);
 
@@ -63,15 +93,13 @@ const form = box.querySelector('.aya-bot-form');
 const input = box.querySelector('textarea');
 const send = box.querySelector('.aya-bot-send');
 const canvas = box.querySelector('canvas');
-const still = box.querySelector('.aya-bot-still');
-still.addEventListener('error', () => box.classList.add('aya-bot--no-still'));
 
-CHIPS.forEach((text) => {
+CHIPS.forEach(([label, question]) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.className = 'aya-bot-chip';
-  b.textContent = text;
-  b.addEventListener('click', () => ask(text));
+  b.textContent = label;
+  b.addEventListener('click', () => ask(question, label));
   chips.append(b);
 });
 
@@ -79,24 +107,29 @@ CHIPS.forEach((text) => {
 function updateVisibility() {
   const hide = root.classList.contains('intro-open') || bus.state.room === 'meet';
   box.classList.toggle('is-away', hide);
-  if (hide && isOpen()) close();
-  if (bust) bust.setActive(!hide && !document.hidden);
+  if (hide && isOpen()) close(true);
+  if (pet) pet.setActive(!hide && !document.hidden);
 }
 new MutationObserver(updateVisibility).observe(root, { attributes: true, attributeFilter: ['class'] });
 bus.on('room', updateVisibility);
 document.addEventListener('visibilitychange', updateVisibility);
 
-// ── Conversation ──────────────────────────────────────────────────────────
+// ── Opening and closing ───────────────────────────────────────────────────
 const history = []; // { role, content } sent to the Worker (greeting excluded)
 let busy = false;
 let greeted = false;
+let closeTimer = 0;
 
-function isOpen() { return !panel.hidden; }
+function isOpen() { return !panel.hidden && !panel.classList.contains('is-closing'); }
 
 function open() {
+  clearTimeout(closeTimer);
+  panel.classList.remove('is-closing');
   panel.hidden = false;
   box.classList.add('is-open');
   pod.setAttribute('aria-expanded', 'true');
+  if (pet) pet.setOpen(true);
+  loadToolkit();
   if (!greeted) {
     greeted = true;
     addBubble('bot', GREETING);
@@ -104,19 +137,29 @@ function open() {
   requestAnimationFrame(() => input.focus({ preventScroll: true }));
 }
 
-function close() {
-  panel.hidden = true;
+function close(now = false) {
   box.classList.remove('is-open');
   pod.setAttribute('aria-expanded', 'false');
+  if (pet) pet.setOpen(false);
+  if (now || reducedMotion) { panel.hidden = true; return; }
+  panel.classList.add('is-closing');
+  closeTimer = setTimeout(() => { panel.hidden = true; panel.classList.remove('is-closing'); }, 220);
 }
 
 pod.addEventListener('click', () => {
-  loadBust();
-  if (bust) bust.wave();
-  else pendingWave = true;
-  if (isOpen()) close();
-  else open();
+  loadPet();
+  if (isOpen()) { close(); return; }
+  // The creature reacts first, then the conversation rises beside it.
+  if (pet) pet.react();
+  else pendingReact = true;
+  pod.classList.remove('is-reacting');
+  void pod.offsetWidth;
+  pod.classList.add('is-reacting');
+  if (reducedMotion) open();
+  else setTimeout(open, 160);
 });
+pod.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && pet) pet.setHover(true); });
+pod.addEventListener('pointerleave', () => { if (pet) pet.setHover(false); });
 box.querySelector('.aya-bot-close').addEventListener('click', () => { close(); pod.focus(); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && isOpen()) { close(); pod.focus(); }
@@ -148,10 +191,13 @@ function addBubble(who, text = '') {
   return p;
 }
 
-// Plain text in, safe HTML out: links to case studies and the email address.
+// Plain text in, safe HTML out: [links](…), **bold**, case-study anchors, emails.
 function format(text) {
   const esc = text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   return esc
+    .replace(/\[([^\]]+)\]\((#[a-z0-9/-]+|resume\/[\w.-]+\.pdf|https:\/\/github\.com\/[\w./-]+)\)/g, (m, label, href) =>
+      href.startsWith('#') ? `<a href="${href}" data-bot-link>${label}</a>`
+        : `<a href="${href}" target="_blank" rel="noopener">${label}</a>`)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[\s(])#(projects\/[a-z0-9-]+|about|experiences|projects|toolkit|community|universe|contact|meet)\b/g, '$1<a href="#$2" data-bot-link>#$2</a>')
     .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, (m) => `<a href="mailto:${m}">${m}</a>`)
@@ -168,7 +214,10 @@ function fail(bubble, html) {
   bubble.innerHTML = html;
 }
 
-async function ask(raw) {
+const THINKING = '<span class="aya-bot-typing" role="img" aria-label="Thinking"><i></i><i></i><i></i></span>';
+
+// ── Conversation ──────────────────────────────────────────────────────────
+async function ask(raw, shown) {
   const question = String(raw || '').trim().slice(0, 800);
   if (!question || busy) return;
   busy = true;
@@ -176,17 +225,32 @@ async function ask(raw) {
   chips.hidden = true;
   input.value = '';
   autosize();
-  addBubble('me', question);
+  addBubble('me', shown || question);
   history.push({ role: 'user', content: question });
   const bubble = addBubble('bot');
   bubble.classList.add('is-thinking');
-  bubble.innerHTML = '<span class="aya-bot-typing" aria-label="Thinking"><i></i><i></i><i></i></span>';
+  bubble.innerHTML = THINKING;
+  if (pet) pet.setThinking(true);
 
-  const url = endpoint();
-  const mail = `<a href="mailto:${EMAIL}">${EMAIL}</a>`;
-  if (!url) {
+  // 1. The built-in answers (free, instant, checked).
+  const local = match(question);
+  if (local) {
+    await new Promise((r) => setTimeout(r, 450 + Math.min(local.length, 400)));
+    if (pet) { pet.setThinking(false); pet.happy(); }
     bubble.classList.remove('is-thinking');
-    fail(bubble, `I’m not connected yet. In the meantime, you can write to Aya at ${mail}.`);
+    bubble.innerHTML = format(local);
+    log.scrollTop = log.scrollHeight;
+    history.push({ role: 'assistant', content: local });
+    return done();
+  }
+
+  // 2. Not covered: ask the AI Worker if there is one, else point to email.
+  const url = endpoint();
+  if (!url) {
+    await new Promise((r) => setTimeout(r, 600));
+    if (pet) pet.setThinking(false);
+    bubble.classList.remove('is-thinking');
+    fail(bubble, format(fallback(question)));
     history.pop();
     return done();
   }
@@ -194,7 +258,6 @@ async function ask(raw) {
   let text = '';
   let stop = null;
   let error = null;
-  if (bust) bust.setTalking(true);
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -219,7 +282,10 @@ async function ask(raw) {
           let msg;
           try { msg = JSON.parse(line); } catch { continue; }
           if (msg.t) {
-            if (!text) bubble.classList.remove('is-thinking');
+            if (!text) {
+              bubble.classList.remove('is-thinking');
+              if (pet) { pet.setThinking(false); pet.setTalking(true); }
+            }
             text += msg.t;
             bubble.innerHTML = format(text);
             log.scrollTop = log.scrollHeight;
@@ -231,7 +297,7 @@ async function ask(raw) {
   } catch {
     error = 'unavailable';
   }
-  if (bust) bust.setTalking(false);
+  if (pet) { pet.setThinking(false); pet.setTalking(false); }
   bubble.classList.remove('is-thinking');
 
   if (error || stop === 'refusal' || !text.trim()) {
@@ -239,14 +305,12 @@ async function ask(raw) {
     const why = {
       limited: 'That’s a lot of questions at once. Try again in a minute.',
       busy: 'I’m a little busy right now. Try again in a moment.'
-    }[error] || (stop === 'refusal'
-      ? `I can’t help with that one, but Aya can: ${mail}.`
-      : `I couldn’t answer just now. You can write to Aya at ${mail}.`);
+    }[error] || format(fallback(question));
     fail(bubble, why);
   } else {
     if (stop === 'max_tokens') bubble.insertAdjacentHTML('beforeend', '…');
     history.push({ role: 'assistant', content: text });
-    if (bust) bust.smile();
+    if (pet) pet.happy();
   }
   done();
 }
@@ -257,230 +321,39 @@ function done() {
   if (history.length > 24) history.splice(0, history.length - 24);
 }
 
-// ── The 3D bust ───────────────────────────────────────────────────────────
-
-function loadBust() {
+// ── The 3D companion (lazy) ───────────────────────────────────────────────
+function loadPet() {
   if (loading) return loading;
-  loading = createBust(canvas)
-    .then((b) => {
-      bust = b;
+  loading = import('./companion.js')
+    .then(({ createCompanion }) => createCompanion(canvas, { reducedMotion }))
+    .then((p) => {
+      pet = p;
       box.classList.add('has-3d');
       updateVisibility();
-      if (pendingWave) { pendingWave = false; b.wave(); }
-      if (busy) b.setTalking(true);
+      if (isOpen()) p.setOpen(true);
+      if (pendingReact) { pendingReact = false; p.react(); }
+      if (busy) p.setThinking(true);
     })
     .catch((error) => {
-      console.warn('Assistant 3D bust unavailable:', error);
+      console.warn('Companion 3D unavailable; the drawn version stays.', error);
     });
   return loading;
 }
 
-// Load early only where it is cheap: a desktop-sized screen, no data saver,
-// a fast connection, and after the page has settled.
+// It's drawn in code (no download), so it can load on any device once the
+// page has settled; data savers and very weak devices keep the drawn version
+// until the first tap.
 function canPreload() {
   const c = navigator.connection;
-  if (c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || ''))) return false;
-  if ((navigator.hardwareConcurrency || 8) <= 4) return false;
-  return window.innerWidth >= 900;
+  if (c && c.saveData) return false;
+  return (navigator.hardwareConcurrency || 4) > 2;
 }
 if (canPreload()) {
   const later = () => {
     if (root.classList.contains('intro-open')) return setTimeout(later, 1500);
-    (window.requestIdleCallback || setTimeout)(() => loadBust(), { timeout: 4000 });
+    (window.requestIdleCallback || setTimeout)(() => loadPet(), { timeout: 4000 });
   };
-  if (document.readyState === 'complete') setTimeout(later, 2500);
-  else window.addEventListener('load', () => setTimeout(later, 2500), { once: true });
+  if (document.readyState === 'complete') setTimeout(later, 1800);
+  else window.addEventListener('load', () => setTimeout(later, 1800), { once: true });
 }
 updateVisibility();
-
-async function createBust(canvas) {
-  const THREE = await import('three');
-  const [{ GLTFLoader }, { VRMLoaderPlugin, VRMUtils }] = await Promise.all([
-    import('three/addons/loaders/GLTFLoader.js'),
-    import('@pixiv/three-vrm')
-  ]);
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, premultipliedAlpha: true });
-  renderer.setClearColor(0x000000, 0);
-  const loader = new GLTFLoader();
-  loader.register((parser) => new VRMLoaderPlugin(parser));
-  const gltf = await loader.loadAsync('meet/avatar.vrm');
-  const vrm = gltf.userData.vrm;
-  if (!vrm) throw new Error('no VRM data');
-  VRMUtils.removeUnnecessaryVertices(gltf.scene);
-  if (VRMUtils.combineSkeletons) VRMUtils.combineSkeletons(gltf.scene);
-  VRMUtils.rotateVRM0(vrm);
-  shrinkTextures(vrm.scene, 512);
-  vrm.scene.traverse((o) => { if (o.isMesh) o.frustumCulled = false; });
-
-  const scene = new THREE.Scene();
-  scene.add(vrm.scene);
-  scene.add(new THREE.HemisphereLight(0xdfe6ff, 0x1a1c24, 1.5));
-  const key = new THREE.DirectionalLight(0xfff1e0, 2.2);
-  key.position.set(-1.2, 2.2, 2.4);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0x8fa0ff, 1.4);
-  rim.position.set(1.8, 1.6, -1.6);
-  scene.add(rim);
-
-  const h = vrm.humanoid;
-  const bone = (name) => h.getNormalizedBoneNode(name);
-  const B = {
-    neck: bone('neck'), head: bone('head'), chest: bone('chest'), spine: bone('spine'),
-    lArm: bone('leftUpperArm'), rArm: bone('rightUpperArm'), lFore: bone('leftLowerArm'), rFore: bone('rightLowerArm')
-  };
-  // Relaxed pose (arms down from the T-pose), as in Meet me.
-  const pose = (breath) => {
-    B.lArm.rotation.set(0, 0, -1.25 + 0.02 * breath);
-    B.rArm.rotation.set(0, 0, 1.25 - 0.02 * breath);
-    B.lFore.rotation.set(0, 0, -0.12);
-    B.rFore.rotation.set(0, 0, 0.12);
-  };
-  pose(0);
-  vrm.update(0);
-  vrm.scene.updateMatrixWorld(true);
-  const headPos = B.head.getWorldPosition(new THREE.Vector3());
-  // Head size from the model's height, so the framing suits any proportions.
-  const box3 = new THREE.Box3().setFromObject(vrm.scene);
-  const tall = box3.max.y - box3.min.y;
-
-  const camera = new THREE.PerspectiveCamera(22, 1, 0.05, 20);
-  const frame = {
-    bust: { y: headPos.y - tall * 0.035, d: tall * 0.62 },
-    wave: { y: headPos.y - tall * 0.06, d: tall * 0.86 }
-  };
-  let camY = frame.bust.y;
-  let camD = frame.bust.d;
-
-  const lookTarget = new THREE.Object3D();
-  scene.add(lookTarget);
-  if (vrm.lookAt) vrm.lookAt.target = lookTarget;
-  const em = vrm.expressionManager;
-  const set = (name, v) => { if (em && em.getExpression(name)) em.setValue(name, Math.max(0, Math.min(1, v))); };
-
-  const pointer = { x: 0, y: 0 };
-  window.addEventListener('pointermove', (e) => {
-    const r = canvas.getBoundingClientRect();
-    pointer.x = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (window.innerWidth * 0.5)));
-    pointer.y = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (window.innerHeight * 0.5)));
-  }, { passive: true });
-
-  function resize() {
-    const r = canvas.getBoundingClientRect();
-    const w = Math.max(1, Math.round(r.width));
-    const hgt = Math.max(1, Math.round(r.height));
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(w, hgt, false);
-    camera.aspect = w / hgt;
-    camera.updateProjectionMatrix();
-  }
-  new ResizeObserver(resize).observe(canvas);
-  resize();
-
-  let waveT = -1;
-  let talking = false;
-  let smileT = 0;
-  let blink = 0;
-  let nextBlink = 2 + Math.random() * 3;
-  let active = true;
-  let raf = 0;
-  let last = performance.now();
-  let time = 0;
-  let headYaw = 0;
-  let headPitch = 0;
-  let mouth = 0;
-
-  function frameStep(now) {
-    raf = 0;
-    const dt = Math.min(0.05, (now - last) / 1000);
-    last = now;
-    time += dt;
-    const breath = Math.sin(time * 1.6);
-
-    pose(breath);
-    if (B.chest) B.chest.rotation.set(breath * 0.012, 0, 0);
-    if (B.spine) B.spine.rotation.set(0, 0, reducedMotion ? 0 : Math.sin(time * 0.5) * 0.012);
-
-    // Head turns a little toward the pointer (and to the visitor while waving).
-    const toYaw = waveT >= 0 ? 0 : pointer.x * 0.35;
-    const toPitch = waveT >= 0 ? -0.05 : pointer.y * 0.18;
-    headYaw += (toYaw - headYaw) * Math.min(1, dt * 4);
-    headPitch += (toPitch - headPitch) * Math.min(1, dt * 4);
-    const tilt = waveT >= 0 ? 0.08 * Math.min(1, waveT / 0.4) : Math.sin(time * 0.7) * 0.02;
-    B.head.rotation.set(headPitch * 0.6, headYaw * 0.6, tilt);
-    if (B.neck) B.neck.rotation.set(headPitch * 0.4, headYaw * 0.4, 0);
-
-    // Waving with her left hand (same motion as in Meet me).
-    if (waveT >= 0) {
-      waveT += dt;
-      const up = Math.min(1, waveT / 0.35) * (waveT > 2.2 ? Math.max(0, 1 - (waveT - 2.2) / 0.4) : 1);
-      B.lArm.rotation.set(0, 0, -1.25 + up * 2.45);
-      B.lFore.rotation.set(0, up * -0.3, up * (0.5 + Math.sin(waveT * 10) * 0.35));
-      if (waveT > 2.6) waveT = -1;
-    }
-
-    // Camera: close on the face, a step back while she waves so the hand shows.
-    const f = waveT >= 0 && waveT < 2.4 ? frame.wave : frame.bust;
-    camY += (f.y - camY) * Math.min(1, dt * 3.5);
-    camD += (f.d - camD) * Math.min(1, dt * 3.5);
-    camera.position.set(0, camY + tall * 0.01, camD);
-    camera.lookAt(0, camY, 0);
-    lookTarget.position.set(pointer.x * 0.6, camY + 0.05 - pointer.y * 0.3, camD);
-
-    // Blinks, a smile when greeting or after answering, the mouth while answering.
-    nextBlink -= dt;
-    if (nextBlink <= 0) { blink = 0.16; nextBlink = 2.5 + Math.random() * 3.5; }
-    blink = Math.max(0, blink - dt);
-    const closed = blink > 0 ? Math.sin((blink / 0.16) * Math.PI) : 0;
-    smileT = Math.max(0, smileT - dt);
-    const smile = waveT >= 0 ? 1 : Math.min(1, smileT / 0.6);
-    const targetMouth = talking ? 0.15 + 0.35 * Math.abs(Math.sin(time * 13) * Math.sin(time * 5.3 + 1)) : 0;
-    mouth += (targetMouth - mouth) * Math.min(1, dt * 16);
-    set('happy', smile * 0.45);
-    set('relaxed', 0.12 + smile * 0.2);
-    set('aa', mouth);
-    set('blink', closed);
-    vrm.update(dt);
-    renderer.render(scene, camera);
-    if (active) raf = requestAnimationFrame(frameStep);
-  }
-
-  function setActive(on) {
-    active = on;
-    if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(frameStep); }
-  }
-  setActive(true);
-
-  return {
-    wave() { waveT = 0; smileT = 2.4; },
-    smile() { smileT = 1.8; },
-    setTalking(on) { talking = on; },
-    setActive
-  };
-}
-
-// Keep graphics memory small: the bust is tiny on screen.
-function shrinkTextures(root3d, max) {
-  const seen = new Set();
-  const visit = (tex) => {
-    if (!tex || !tex.isTexture || seen.has(tex) || !tex.image) return;
-    seen.add(tex);
-    const img = tex.image;
-    const w = img.width || 0;
-    const h = img.height || 0;
-    if (Math.max(w, h) <= max) return;
-    const k = max / Math.max(w, h);
-    const c = document.createElement('canvas');
-    c.width = Math.round(w * k);
-    c.height = Math.round(h * k);
-    c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-    tex.image = c;
-    tex.needsUpdate = true;
-  };
-  root3d.traverse((o) => {
-    if (!o.isMesh) return;
-    (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
-      Object.values(m).forEach(visit);
-      if (m.uniforms) Object.values(m.uniforms).forEach((u) => visit(u && u.value));
-    });
-  });
-}

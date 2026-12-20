@@ -6,11 +6,15 @@
 // Real photo textures (CC0, Poly Haven, in meet/assets/): granite, meadow and
 // trail surfaces, and a photographed summer sky that also lights the scene.
 //
-// buildHike(THREE, { stops, labels, lowPower }) returns
-// (async)
+// buildHike(THREE, { lowPower, places, corridors, tulips }) returns (async)
 //   { group, sky, sunDir, fog, ready, setupSky(scene, renderer), curve, length,
-//     stopAt[], height(x, z), trees, update(dt, camera), puff(point),
-//     shakeTree(id) }
+//     height(x, z), trailInfo(x, z), samples, trees, colliders, update(dt, camera),
+//     puff(point), shakeTree(id), setNight(v), WATER_Y, LAKE, CENTER }
+//
+// places: [{ x, z, r, lift, blend, bare }] — open clearings (no trees or
+// stones; flattened ground; `lift` raises a knoll; `bare` also clears grass).
+// corridors: [[x1, z1, x2, z2]] — paths kept free of trees and boulders.
+// tulips: { x, z, w, d, rot } — a tulip field.
 const asset = (name) => new URL(`./assets/${name}`, import.meta.url).href;
 
 // ── Small deterministic noise ──────────────────────────────────────────────
@@ -96,7 +100,7 @@ const HERO = { x: -390, z: -955 }; // the high peak, seen across the lake from t
 // The sun, matched to the photographed sky (from the right of the trail).
 const SUN = [0.645, 0.745, -0.17];
 
-export async function buildHike(THREE, { stops, labels, lowPower = false }) {
+export async function buildHike(THREE, { stops = [], labels = [], lowPower = false, places = [], corridors = [], tulips = null }) {
   const [{ RGBELoader }, reflectorModule] = await Promise.all([
     import('three/addons/loaders/RGBELoader.js'),
     lowPower ? null : import('three/addons/objects/Reflector.js')
@@ -179,7 +183,7 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
     h += (ridged(x * 0.055 + 2, z * 0.055 + 9, 3) - 0.25) * 9 * rocky;
     return h;
   }
-  function heightAt(x, z, d) {
+  function rawHeight(x, z, d) {
     const base = (fbm(x * 0.016, z * 0.016, 3) - 0.5) * 6;
     const detail = (fbm(x * 0.07 + 10, z * 0.07, 3) - 0.5) * 1.6 * smooth(2.5, 10, d);
     const slopes = Math.pow(smooth(18, 150, d), 1.5) * 14 * (0.55 + fbm(x * 0.01, z * 0.01, 2));
@@ -189,6 +193,46 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
     const lake = smooth(LAKE.r + 9, LAKE.r - 3, ld);
     const h = base + detail + slopes + mtn;
     return h * (1 - lake) + (-2.6 - smooth(LAKE.r, 0, ld) * 3) * lake;
+  }
+  // Clearings: the ground flattened (and raised, for a knoll) around each place.
+  places.forEach((c) => {
+    c.blend = c.blend || 5;
+    c.y0 = rawHeight(c.x, c.z, trailInfo(c.x, c.z).d) + (c.lift || 0);
+    if (c.minY != null) c.y0 = Math.max(c.y0, c.minY);
+  });
+  function heightAt(x, z, d) {
+    let h = rawHeight(x, z, d);
+    for (const c of places) {
+      const dist = Math.hypot(x - c.x, z - c.z);
+      if (dist < c.r + c.blend) {
+        const w = smooth(c.r + c.blend, c.r * 0.7, dist);
+        h = h * (1 - w) + c.y0 * w;
+      }
+    }
+    return h;
+  }
+  // Is (x, z) inside a clearing (or `bareOnly`: a bare one) or on a path?
+  function blocked(x, z, pad = 0, bareOnly = false) {
+    for (const c of places) {
+      if (bareOnly && !c.bare) continue;
+      if (Math.hypot(x - c.x, z - c.z) < c.r + pad) return true;
+    }
+    if (bareOnly) return false;
+    for (const [x1, z1, x2, z2] of corridors) {
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const t = Math.max(0, Math.min(1, ((x - x1) * dx + (z - z1) * dz) / (dx * dx + dz * dz || 1)));
+      if (Math.hypot(x - (x1 + dx * t), z - (z1 + dz * t)) < 2.2 + pad) return true;
+    }
+    if (tulips && inField(x, z, pad)) return true;
+    return false;
+  }
+  function inField(x, z, pad = 0) {
+    const c = Math.cos(tulips.rot || 0);
+    const s2 = Math.sin(tulips.rot || 0);
+    const lx = (x - tulips.x) * c - (z - tulips.z) * s2;
+    const lz = (x - tulips.x) * s2 + (z - tulips.z) * c;
+    return Math.abs(lx) < tulips.w / 2 + pad && Math.abs(lz) < tulips.d / 2 + pad;
   }
   const height = (x, z) => heightAt(x, z, trailInfo(x, z).d);
   const WATER_Y = -0.9;
@@ -387,6 +431,7 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
     const z = CENTER.z + Math.sin(a) * rr;
     const { d, i } = trailInfo(x, z);
     if (Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + 7) continue;
+    if (blocked(x, z, 2)) continue;
     // The camera walks on the trail's right-hand side: keep that side open.
     const pa = samples[Math.max(0, i - 1)];
     const pb = samples[Math.min(samples.length - 1, i + 1)];
@@ -544,6 +589,7 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
       const { d } = trailInfo(x, z);
       if (d < 2.1) continue;
       if (Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + 6) continue;
+      if (blocked(x, z, 0.5, true) || (tulips && inField(x, z, -0.5))) continue;
       const y = height(x, z);
       if (gi < GRASS_N) {
         const s = (0.7 + rand() * 0.8) * smooth(2.1, 4, d);
@@ -575,6 +621,54 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
   grassMesh.receiveShadow = true;
   group.add(grassMesh, flowerMesh);
 
+  // ── Tulip field: rows in coloured bands, swaying with the meadow ─────────
+  if (tulips) {
+    const stemParts = [new THREE.CylinderGeometry(0.018, 0.024, 0.74, 5, 1, true).translate(0, 0.37, 0).toNonIndexed()];
+    // Two broad leaves at the foot of each stem.
+    [0, 2.6].forEach((a) => {
+      const leaf = new THREE.BufferGeometry();
+      const c = Math.cos(a);
+      const sn = Math.sin(a);
+      const pts = [[-0.05, 0, 0], [0.05, 0, 0], [0.02, 0.42, 0.12], [-0.05, 0, 0], [0.02, 0.42, 0.12], [-0.03, 0.3, 0.09]];
+      leaf.setAttribute('position', new THREE.Float32BufferAttribute(pts.flatMap(([x, y, z]) => [x * c + z * sn, y, -x * sn + z * c]), 3));
+      stemParts.push(leaf);
+    });
+    const stemGeo = mergeNonIndexed(THREE, stemParts);
+    stemGeo.computeVertexNormals();
+    const cup = new THREE.LatheGeometry([[0, 0], [0.045, 0.008], [0.078, 0.05], [0.086, 0.11], [0.074, 0.17], [0.058, 0.2]].map(([x, y]) => new THREE.Vector2(x, y)), 9);
+    cup.translate(0, 0.72, 0);
+    const cols = [0xc8283a, 0xe0647f, 0xf1ece4, 0x9e1a2c, 0xe98aa0].map((c) => new THREE.Color(c));
+    const spots = [];
+    const step = lowPower ? 0.46 : 0.32;
+    const cr = Math.cos(tulips.rot || 0);
+    const sr = Math.sin(tulips.rot || 0);
+    for (let lz = -tulips.d / 2 + 0.4, row = 0; lz < tulips.d / 2 - 0.3; lz += 0.56, row++) {
+      const band = cols[Math.floor((row / 4 + Math.floor(row / 9)) % cols.length)];
+      for (let lx = -tulips.w / 2 + 0.3; lx < tulips.w / 2 - 0.3; lx += step) {
+        const jx = lx + (rand() - 0.5) * 0.12;
+        const jz = lz + (rand() - 0.5) * 0.1;
+        // Ragged ends to the rows.
+        if (Math.abs(jx) > tulips.w / 2 - 1.2 && rand() < 0.45) continue;
+        spots.push([tulips.x + jx * cr + jz * sr, tulips.z - jx * sr + jz * cr, rand() < 0.06 ? cols[Math.floor(rand() * cols.length)] : band]);
+      }
+    }
+    const stemMesh = new THREE.InstancedMesh(stemGeo, swaying(new THREE.MeshStandardMaterial({ color: 0x4f7a34, roughness: 0.8, side: THREE.DoubleSide })), spots.length);
+    const headMesh = new THREE.InstancedMesh(cup, swaying(new THREE.MeshStandardMaterial({ roughness: 0.55, side: THREE.DoubleSide })), spots.length);
+    spots.forEach(([x, z, c], i) => {
+      const sc = 0.9 + rand() * 0.35;
+      dummy.position.set(x, height(x, z) - 0.02, z);
+      dummy.rotation.set((rand() - 0.5) * 0.12, rand() * 6.3, (rand() - 0.5) * 0.12);
+      dummy.scale.set(sc, sc * (0.9 + rand() * 0.25), sc);
+      dummy.updateMatrix();
+      stemMesh.setMatrixAt(i, dummy.matrix);
+      headMesh.setMatrixAt(i, dummy.matrix);
+      tmp.copy(c).multiplyScalar(0.88 + rand() * 0.2);
+      headMesh.setColorAt(i, tmp);
+    });
+    headMesh.castShadow = !lowPower;
+    group.add(stemMesh, headMesh);
+  }
+
   // ── Stones lining the trail, boulders in the meadow and on the shore ─────
   const stoneGeo = new THREE.IcosahedronGeometry(1, 3);
   {
@@ -596,6 +690,7 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
       const off = 2.0 + rand() * 0.6;
       const x = pt.x + tn.z * sd * off;
       const z = pt.z - tn.x * sd * off;
+      if (blocked(x, z, 0.5)) return;
       const s = 0.18 + rand() * 0.3;
       stones.push([x, z, s, s * (0.7 + rand() * 0.5)]);
     });
@@ -604,6 +699,7 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
     const x = CENTER.x + (rand() - 0.5) * 170;
     const z = CENTER.z + (rand() - 0.5) * 170;
     if (trailInfo(x, z).d < 4 || Math.hypot(x - LAKE.x, z - LAKE.z) < LAKE.r + 3) continue;
+    if (blocked(x, z, 2.5)) continue;
     const s = 0.5 + rand() * 1.9;
     stones.push([x, z, s, s * 0.8]);
   }
@@ -611,7 +707,10 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
     const a = rand() * Math.PI * 2;
     const rr = LAKE.r + 2 + rand() * 5;
     const s = 0.3 + rand() * 1.1;
-    stones.push([LAKE.x + Math.cos(a) * rr, LAKE.z + Math.sin(a) * rr, s, s * 0.7]);
+    const sx = LAKE.x + Math.cos(a) * rr;
+    const sz = LAKE.z + Math.sin(a) * rr;
+    if (blocked(sx, sz, 1)) continue;
+    stones.push([sx, sz, s, s * 0.7]);
   }
   const stoneMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.88, map: T.rock, normalMap: T.rockN });
   stoneMat.onBeforeCompile = (shader) => {
@@ -636,6 +735,15 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
   stoneMesh.castShadow = true;
   stoneMesh.receiveShadow = true;
   group.add(stoneMesh);
+
+  // What Aya cannot walk through: trunks near the valley floor and boulders.
+  const colliders = [];
+  treeData.forEach((t) => {
+    if (Math.hypot(t.x - CENTER.x, t.z - CENTER.z) < 130) colliders.push({ x: t.x, z: t.z, r: 0.55 * t.s });
+  });
+  stones.forEach(([x, z, sc]) => {
+    if (sc > 0.42) colliders.push({ x, z, r: sc * 1.05 });
+  });
 
   // ── Signposts at each stop (on the far side of the trail) ────────────────
   const woodMat = new THREE.MeshStandardMaterial({ color: WOOD, roughness: 0.85 });
@@ -676,13 +784,41 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
       horizon: { value: HORIZON.clone() },
       sunDir: { value: sunDir },
       tSky: { value: null },
-      uHas: { value: 0 }
+      uHas: { value: 0 },
+      uNight: { value: 0 },
+      uTime: { value: 0 }
     },
     vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `
       uniform vec3 top; uniform vec3 mid; uniform vec3 horizon; uniform vec3 sunDir;
-      uniform sampler2D tSky; uniform float uHas;
+      uniform sampler2D tSky; uniform float uHas; uniform float uNight; uniform float uTime;
       varying vec3 vDir;
+      float h3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+      float n3(vec3 p) {
+        vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+                   mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z);
+      }
+      // A midnight-blue sky: stars, and a faint Milky Way across it.
+      vec3 nightSky(vec3 d, float h) {
+        vec3 n = mix(vec3(0.016, 0.028, 0.07), vec3(0.004, 0.008, 0.026), smoothstep(0.0, 0.7, h));
+        n += vec3(0.04, 0.065, 0.13) * (1.0 - smoothstep(0.0, 0.3, h));
+        vec3 axis = normalize(vec3(0.42, 0.5, -0.76));
+        float band = 1.0 - abs(dot(d, axis));
+        float mw = smoothstep(0.8, 1.0, band);
+        float cl = n3(d * 7.0) * 0.6 + n3(d * 19.0) * 0.4;
+        n += vec3(0.13, 0.15, 0.24) * mw * cl;
+        n += vec3(0.16, 0.06, 0.07) * mw * mw * cl * cl * 0.35;
+        vec3 g = d * 260.0;
+        vec3 id = floor(g);
+        vec3 f = fract(g) - 0.5;
+        float r = h3(id);
+        vec3 o = (vec3(h3(id + 1.3), h3(id + 2.1), h3(id + 3.7)) - 0.5) * 0.5;
+        float star = step(0.991 - mw * 0.012, r) * smoothstep(0.2, 0.0, length(f - o));
+        float tw = 0.75 + 0.25 * sin(uTime * (1.5 + r * 3.0) + r * 40.0);
+        n += vec3(0.85, 0.9, 1.0) * star * (0.6 + 2.2 * fract(r * 37.0)) * tw * smoothstep(0.0, 0.06, d.y);
+        return n;
+      }
       void main(){
         vec3 d = normalize(vDir);
         float h = clamp(d.y, 0.0, 1.0);
@@ -695,7 +831,12 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
           float v = asin(h) * 0.63661977;
           c = texture2D(tSky, vec2(u, max(v, 0.003))).rgb;
         }
-        c = mix(c, horizon, smoothstep(0.015, -0.03, d.y));
+        vec3 hz = horizon;
+        if (uNight > 0.001) {
+          c = mix(c, nightSky(d, h), uNight);
+          hz = mix(horizon, vec3(0.03, 0.05, 0.1), uNight);
+        }
+        c = mix(c, hz, smoothstep(0.015, -0.03, d.y));
         gl_FragColor = vec4(c, 1.0);
         #include <colorspace_fragment>
       }`
@@ -782,6 +923,7 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
   function update(dt, camera, still) {
     time += still ? 0 : dt;
     wind.value = time;
+    skyMat.uniforms.uTime.value = time;
     sky.position.copy(camera.position);
     if (waterUniforms) waterUniforms.uTime.value = time;
 
@@ -822,7 +964,13 @@ export async function buildHike(THREE, { stops, labels, lowPower = false }) {
     return true; // grass and water move: keep animating while the room is open
   }
 
-  return { group, sky, sunDir, fog, ready, setupSky, curve, length, stopAt, height, trees: foliageMesh, update, puff, shakeTree };
+  const setNight = (v) => {
+    skyMat.uniforms.uNight.value = v;
+  };
+  return {
+    group, sky, sunDir, fog, ready, setupSky, curve, length, stopAt, height, trailInfo, samples, flat,
+    trees: foliageMesh, colliders, update, puff, shakeTree, setNight, WATER_Y, LAKE, CENTER
+  };
 }
 
 // ── Terrain material: photo textures blended by slope, height and trail ────

@@ -21,7 +21,8 @@
   <link rel="stylesheet" href="styles/music.css">
   <link rel="stylesheet" href="styles/calm.css?v=type1">
   <link rel="stylesheet" href="styles/refresh.css?v=5">
-  <link rel="stylesheet" href="assistant/assistant.css?v=1">
+  <link rel="stylesheet" href="assistant/assistant.css?v=4">
+  <link rel="stylesheet" href="meet/meet.css?v=world2">
   <!-- The little assistant: put the deployed Worker URL here (ends in /chat). -->
   <meta name="assistant-endpoint" content="">
   <script type="importmap">
@@ -41,10 +42,10 @@
   <script type="module" src="site/site.js"></script>
   <script type="module" src="site/intro.js"></script>
   <script type="module" src="site/lab.js"></script>
-  <script type="module" src="meet/meet.js?v=alps6"></script>
+  <script type="module" src="meet/meet.js?v=world1"></script>
   <script type="module" src="site/cursor.js"></script>
   <script type="module" src="archive/archive.js"></script>
-  <script type="module" src="assistant/assistant.js?v=1"></script>
+  <script type="module" src="assistant/assistant.js?v=4"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -1250,7 +1251,11 @@
             <article class="star-card">
               <p class="star-meta"><span>April 27–28, 2026</span><span>Organizing team</span></p>
               <h3>UN Alliance of Civilizations</h3>
-              <p>International Meetings at UEMF, April 27–28, 2026.</p>
+              <p>International Meetings at UEMF, on the future of human civilization in the age of AI: over 2,500 people from more than 70 countries.</p>
+              <div class="star-photos star-photos--two">
+                <figure class="photo"><img src="hackathons/unaoc_team.jpg" alt="The UEMF organizing team on stage at the UN Alliance of Civilizations International Meetings" width="1280" height="960" loading="lazy"></figure>
+                <figure class="photo"><img src="hackathons/unaoc_aya.jpg" alt="Aya, wearing an organizer badge, next to the event screen “L’avenir de la civilisation humaine à l’épreuve de l’IA”" width="800" height="1067" loading="lazy" style="object-position: 50% 30%"></figure>
+              </div>
             </article>
           </li>
           <li class="star reveal">
@@ -1263,6 +1268,17 @@
               <div class="star-photos star-photos--two">
                 <figure class="photo"><img src="hackathons/hack_days1.jpg" alt="Participants in the event room during Hack’Days" width="1280" height="853" loading="lazy"></figure>
                 <figure class="photo"><img src="hackathons/hack%29days2.jpg" alt="Group photo at Blue Space by Bank of Africa and UEMF" width="1280" height="853" loading="lazy"><figcaption>Blue Space by Bank of Africa &amp; UEMF</figcaption></figure>
+              </div>
+            </article>
+          </li>
+          <li class="star reveal">
+            <span class="star-node" aria-hidden="true"></span>
+            <article class="star-card">
+              <p class="star-meta"><span>March 8, 2026</span><span class="star-result">Participant</span></p>
+              <h3>Women in Cybersecurity CTF</h3>
+              <p>A capture-the-flag competition by SparkSec at UEMF, with ELITESEC (UM6P), 1337 Benguerir and Hack The Box.</p>
+              <div class="star-photos">
+                <figure class="photo"><img src="hackathons/women_in_cyber_ctf.jpg" alt="Group photo of the participants of the Women in Cybersecurity CTF at UEMF" width="1242" height="615" loading="lazy" style="aspect-ratio: 2 / 1"></figure>
               </div>
             </article>
           </li>
@@ -1287,15 +1303,14 @@
               <p class="star-meta"><span>January 30–31, 2026</span><span>Euromed Innovation Center</span></p>
               <h3>ActInSpace 2026</h3>
               <p>Astrea: a satellite AI cyberdefense telemetry concept, developed during a 48-hour sprint.</p>
-              <ul class="tag-list" aria-label="Focus"><li class="tag">Satellite defense</li>
+              <ul class="tag-list" aria-label="Focus"><li class="tag">Satellite defense</li><li class="tag">PyTorch</li><li class="tag">Telemetry AI</li></ul>
+              <div class="star-photos star-photos--two">
+                <figure class="photo"><img src="hackathons/act_in_space.jpg" alt="Four participants in front of the ActInSpace Morocco 2026 screen" width="948" height="711" loading="lazy"></figure>
+                <figure class="photo"><img src="hackathons/act_in_space2.jpg" alt="A team working at their table during ActInSpace 2026, with a mentor" width="1280" height="854" loading="lazy"></figure>
+              </div>
+            </article>
+          </li>
         </ol>
-      </div>
-      <div class="clubs reveal">
-        <h3 class="label">Clubs</h3>
-        <ul class="club-list">
-          <li><span class="club-role">Active member</span><span class="club-name">SparkSec Cybersecurity Club</span><span class="club-desc">Network defense investigations and capture-the-flag sprints at UEMF.</span></li>
-          <li><span class="club-role">Active member</span><span class="club-name">Masters of Speech Club</span><span class="club-desc">Oratory, structured discourse and public communication at UEMF.</span></li>
-        </ul>
       </div>
     </section>
 
@@ -1328,7 +1343,7 @@
           <p class="mu-status" role="status" aria-live="polite"></p>
           <ol class="mu-playlist" aria-label="Playlist"></ol>
           <div class="mu-embed" data-music-embed></div>
-          <p class="mu-note">Spotify songs play 30-second previews without a Spotify login. <a data-music-link href="https://open.spotify.com" target="_blank" rel="noreferrer">Open in Spotify <span aria-hidden="true">↗</span></a></p>
+          <p class="mu-note">Songs play 30-second previews. <a data-music-link href="https://open.spotify.com" target="_blank" rel="noreferrer">Open in Spotify <span aria-hidden="true">↗</span></a></p>
         </div>
       </div>
 
@@ -1392,7 +1407,7 @@
       </div>
     </section>
 
-    <!-- ── Meet me: a 3D Aya who introduces the portfolio (meet/meet.js) ── -->
+    <!-- ── Meet me: Aya's little world to explore (meet/meet.js) ── -->
     <section class="section wrap meet" id="meet" data-room-label="Meet me" data-avatar="meet/avatar.glb" aria-labelledby="meet-title">
       <div class="meet-head">
         <h2 id="meet-title" class="reveal reveal--rise">Meet me</h2>
@@ -1402,12 +1417,6 @@
         <div class="meet-bubble" role="status" aria-live="polite">
           <p class="meet-text"></p>
         </div>
-      </div>
-      <div class="meet-controls">
-        <button class="meet-prev music-btn" type="button" aria-label="Previous line"><span aria-hidden="true">‹</span></button>
-        <span class="meet-count">01 / 07</span>
-        <button class="meet-next music-btn" type="button" aria-label="Next line"><span aria-hidden="true">›</span></button>
-        <button class="meet-hi button" type="button">Say hi</button>
       </div>
     </section>
   </main>

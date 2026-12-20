@@ -1,54 +1,64 @@
 # The little assistant
 
-A tiny 3D Aya in the bottom-right corner. Click her: she waves, asks
-"What's your question?", and answers from the portfolio's own text using Claude.
+A small liquid-chrome creature in the bottom-right corner ([companion.js](companion.js), drawn in code with three.js, no model file). Visitors click it and ask questions about Aya. Before the 3D is ready, or without WebGL, a drawn version of it stands in.
 
-- `assistant.js`, `assistant.css`: the widget (loaded by index.html).
-- `worker/`: a Cloudflare Worker that holds the API key and talks to Claude.
-- `worker/src/knowledge.js`: what the assistant knows, generated from the site.
+Answers come from two places. Both are free.
 
-## 1. Try it on your computer
+1. **Built-in answers** in [answers.js](answers.js)
+   - These are written from the site's own text and are instant.
+   - They need no account and work offline.
+   - They cover studies, projects (what, how, stack, results, dates, team, code, limitations), achievements, technologies, contact, résumé and internships, in English and partly in French.
+2. **Free AI** for anything else: the Worker in [worker/](worker/)
+   - It runs on Cloudflare Workers AI (Llama 3.3) using the free daily allowance. There's no API key and no card.
+   - It only reads the parts of the site related to the question, and it's told never to invent anything.
+   - If it isn't connected, or the daily allowance runs out, the visitor gets Aya's email instead.
 
-You need an Anthropic API key (console.anthropic.com → API keys).
+## Changing an answer
 
-```
+Open `answers.js`:
+
+- **A project:** edit `PROJECTS`. Each project has `what`, `problem`, `how`, `stack`, `results`, `when`, `team`, `code`, `limits` and `demo`.
+- **An event:** edit `EVENTS`.
+- **A general topic:** edit `TOPICS`.
+  - `keys` lists the words that trigger the topic. In `['open', 'internship']`, both words must appear.
+  - `fr` is an optional French version of the answer.
+- **Technologies:** these are read from `toolkit/data.js`, so the toolkit is the only place to edit them.
+
+Answers may only say what the site says.
+
+## Connecting the free AI (one time, about 10 minutes)
+
+Run these commands in PowerShell, from this folder:
+
+```powershell
 cd C:\PORTFOLIO\ayadriouche.dev\assistant\worker
-echo ANTHROPIC_API_KEY=sk-ant-...your key... > .dev.vars
-npx wrangler dev --port 8787
+npm install
+npx wrangler login        # opens the browser: sign in or create a free Cloudflare account
+npx wrangler deploy       # prints a URL like https://aya-portfolio-assistant.<name>.workers.dev
 ```
 
-In a second terminal, run the site as usual (`python -m http.server 8765`) and
-open http://localhost:8765. On localhost the widget talks to port 8787 by itself.
-`.dev.vars` is ignored by git; never commit it.
-
-## 2. Put it online
-
-```
-cd C:\PORTFOLIO\ayadriouche.dev\assistant\worker
-npx wrangler login                          # free Cloudflare account
-npx wrangler secret put ANTHROPIC_API_KEY   # paste the key when asked
-npx wrangler deploy
-```
-
-Deploy prints a URL like `https://aya-portfolio-assistant.<name>.workers.dev`.
-Put it, with `/chat` at the end, in index.html:
+Then put that URL, with `/chat` added at the end, in `index.html`:
 
 ```html
 <meta name="assistant-endpoint" content="https://aya-portfolio-assistant.<name>.workers.dev/chat">
 ```
 
-If the site lives on another address, add it to `ALLOWED_ORIGINS` in
-`worker/wrangler.toml` and deploy again.
+### Testing the AI on your computer
 
-Set a monthly spend limit in the Anthropic Console (Settings → Limits).
-Each visitor can ask at most 8 questions a minute.
+Run `npx wrangler dev` in the worker folder, then open
+`http://localhost:8765/?assistant=http://127.0.0.1:8787/chat`.
 
-## 3. When the site's content changes
+### When the site text changes
 
-```
+Rebuild the AI's copy of the site, then redeploy:
+
+```powershell
 python tools/build_assistant_knowledge.py
-cd assistant/worker && npx wrangler deploy
+cd assistant\worker; npx wrangler deploy
 ```
 
-The assistant only knows what the site says. "[To add: …]" placeholders are
-left out, so it never repeats them.
+## Limits
+
+- **Free allowance:** 10,000 "neurons" a day, which is roughly 70 AI answers. Built-in answers don't count. It resets every day at 01:00 Morocco time (00:00 UTC). Nothing is ever charged on the free plan.
+- **Rate limit:** each visitor can ask at most 8 questions a minute (set in `wrangler.toml`).
+- **Allowed websites:** only `ayadriouche.dev`, `www.ayadriouche.dev`, `aya119119.github.io` and localhost can use the Worker (`ALLOWED_ORIGINS` in `wrangler.toml`).
