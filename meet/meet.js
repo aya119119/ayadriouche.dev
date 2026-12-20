@@ -25,9 +25,9 @@ const LINES = [
   ['I study Artificial Intelligence at UEMF EIDIA in Fez — I’m in the fourth year of the engineering cycle.', 'neutral'],
   ['I build AI systems that see, listen and read.', 'excited'],
   ['Seven projects so far — from spotting mosquitoes in photographs to coaching people on how they present.', 'happy'],
-  ['BrainConnect took 3rd place at the AMD Developer Hackathon Act II.', 'proud'],
+  ['I took part in the AMD Developer Hackathon Act II, where we built Picture Alive AI.', 'happy'],
   ['Right now I’m starting a research project — more on that soon.', 'thinking'],
-  ['I’m looking for an internship in applied AI. My résumé and contacts are just above — say hi!', 'happy']
+  ['Have a project you want to shape? An internship, a collaboration or just an idea — let’s build it together. Say hi!', 'happy']
 ];
 // Where each line is said along the trail (0 = trailhead, 1 = the lake shore),
 // and what its signpost reads.

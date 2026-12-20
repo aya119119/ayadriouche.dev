@@ -3,7 +3,12 @@
 
 import { bus } from '../universe/bus.js';
 import './moon.js';
-import { state, subscribe, current, toggle, select, next, prev, seek, setEmbedSlot, trackUrl, tracks } from './player.js';
+import { state, subscribe, current, toggle, select, next, prev, seek, setEmbedSlot, trackUrl, serviceOf, tracks } from './player.js';
+
+// A plain dark disc for songs that have no cover art.
+const NO_COVER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx=".38" cy=".32"><stop offset="0" stop-color="#3a3f4a"/><stop offset="1" stop-color="#0b0d11"/></radialGradient></defs><rect width="100" height="100" fill="url(#g)"/><circle cx="50" cy="50" r="6" fill="#c9cdd4" opacity=".5"/></svg>');
+const coverOf = (track) => track.cover || NO_COVER;
+const SERVICE = { spotify: 'Spotify', soundcloud: 'SoundCloud' };
 
 const pad = (n) => String(n).padStart(2, '0');
 const time = (ms) => {
@@ -23,7 +28,7 @@ let lastPlaying = null;
 subscribe((s) => {
   const track = current();
   document.querySelectorAll('[data-music-art]').forEach((img) => {
-    if (img.getAttribute('src') !== track.cover) img.src = track.cover;
+    if (img.getAttribute('src') !== coverOf(track)) img.src = coverOf(track);
   });
   document.querySelectorAll('[data-music-title]').forEach((node) => {
     node.textContent = track.title;
@@ -36,6 +41,7 @@ subscribe((s) => {
   });
   document.querySelectorAll('[data-music-link]').forEach((a) => {
     a.href = trackUrl(track);
+    if (a.firstChild && a.firstChild.nodeType === 3) a.firstChild.textContent = 'Open in ' + SERVICE[serviceOf(track)] + ' ';
   });
   document.querySelectorAll('[data-music-toggle]').forEach((button) => {
     button.setAttribute('aria-pressed', String(s.playing));
@@ -122,7 +128,7 @@ function initPlayer(root) {
     button.className = 'mu-track';
     button.dataset.index = String(i);
     button.innerHTML = `<span class="mu-track-num">${pad(i + 1)}</span><img alt="" width="44" height="44" loading="lazy" decoding="async"><span class="mu-track-text"><span class="mu-track-title"></span><span class="mu-track-artist"></span></span><span class="mu-track-state" aria-hidden="true"></span>`;
-    button.querySelector('img').src = track.cover;
+    button.querySelector('img').src = coverOf(track);
     button.querySelector('.mu-track-title').textContent = track.title;
     button.querySelector('.mu-track-artist').textContent = track.artist;
     button.addEventListener('click', () => {

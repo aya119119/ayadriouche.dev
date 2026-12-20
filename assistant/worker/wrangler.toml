@@ -1,0 +1,18 @@
+# Cloudflare Worker for the portfolio assistant.
+# Deploy:  npx wrangler deploy
+# Secret:  npx wrangler secret put ANTHROPIC_API_KEY
+name = "aya-portfolio-assistant"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+# Websites allowed to talk to the assistant (comma-separated).
+# localhost is always allowed for testing.
+ALLOWED_ORIGINS = "https://ayadriouche.dev,https://www.ayadriouche.dev,https://aya119119.github.io"
+
+# At most 8 questions per visitor per minute.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 8, period = 60 }

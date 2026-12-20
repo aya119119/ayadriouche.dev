@@ -14,13 +14,13 @@ export const PROJECT_NAMES = {
   mosquitovision: 'MosquitoVision AI',
   moodscope: 'MoodScope',
   pinkops: 'PINKOPS',
-  brainconnect: 'BrainConnect',
+  picturealive: 'Picture Alive AI',
   nood: 'NOOD',
   shifai: 'ShifAI',
   summarizer: 'AI Document Summarizer'
 };
 
-const ALL = ['mosquitovision', 'moodscope', 'pinkops', 'brainconnect', 'nood', 'shifai', 'summarizer'];
+const ALL = ['mosquitovision', 'moodscope', 'pinkops', 'picturealive', 'nood', 'shifai', 'summarizer'];
 const TODO = (what) => `[To add: ${what}]`;
 
 export const categories = [
@@ -81,7 +81,7 @@ export const categories = [
       { id: 'unet', name: 'U-Net', what: 'An encoder–decoder network for pixel-level segmentation.', uses: 'Segments the mosquito in MosquitoVision AI.', projects: ['mosquitovision'] },
       { id: 'convnext', name: 'ConvNeXt-Tiny', what: 'A modern convolutional image classifier.', uses: 'Classifier V2: genus identification in MosquitoVision AI.', projects: ['mosquitovision'] },
       { id: 'gradcam', name: 'Grad-CAM', what: 'A method that shows which image regions drove a CNN’s decision.', uses: 'Explains every MosquitoVision AI classification.', projects: ['mosquitovision'] },
-      { id: 'vlm', name: 'Vision-language models', what: 'Models that read images and text together.', uses: 'Extract structured clinical information from medical PDFs in BrainConnect, through Fireworks AI.', projects: ['brainconnect'] },
+      { id: 'vlm', name: 'Vision-language models', what: 'Models that read images and text together.', uses: 'Gemma 4 analyses each photo and writes the narration in Picture Alive AI.', projects: ['picturealive'] },
       { id: 'opencv', name: 'OpenCV', what: 'Image processing and computer-vision building blocks.', uses: TODO('where you used OpenCV'), projects: [] },
       { id: 'mlkit', name: 'Google ML Kit', what: 'Google’s on-device machine-learning APIs for mobile apps.', uses: 'Lab-report text recognition in ShifAI.', projects: ['shifai'] },
       { id: 'mediapipe', name: 'MediaPipe', what: 'Perception pipelines for pose, face and hand tracking.', uses: 'Body-language analysis in NOOD.', projects: ['nood'] },
@@ -99,11 +99,10 @@ export const categories = [
     summary: 'What turns models into usable systems: APIs, web and mobile apps.',
     orbit: 'A wide, steeply inclined orbit.',
     techs: [
-      { id: 'fastapi', name: 'FastAPI', what: 'A Python framework for typed web APIs.', uses: 'The backends of MosquitoVision AI, BrainConnect and NOOD.', projects: ['mosquitovision', 'brainconnect', 'nood'] },
+      { id: 'fastapi', name: 'FastAPI', what: 'A Python framework for typed web APIs.', uses: 'The backends of MosquitoVision AI, Picture Alive AI and NOOD.', projects: ['mosquitovision', 'picturealive', 'nood'] },
       { id: 'flask', name: 'Flask', what: 'A lightweight Python web framework.', uses: 'The AI Document Summarizer’s backend, with login, history and settings.', projects: ['summarizer'] },
       { id: 'nextjs', name: 'Next.js', what: 'A React framework for web applications.', uses: 'MosquitoVision AI’s frontend (Next.js 15).', projects: ['mosquitovision'] },
-      { id: 'react', name: 'React', what: 'A library for component-based interfaces.', uses: 'The MosquitoVision AI (React 19) and BrainConnect interfaces.', projects: ['mosquitovision', 'brainconnect'] },
-      { id: 'vite', name: 'Vite', what: 'A fast build tool for web frontends.', uses: 'BrainConnect’s React frontend.', projects: ['brainconnect'] },
+      { id: 'react', name: 'React', what: 'A library for component-based interfaces.', uses: 'The MosquitoVision AI interface (React 19).', projects: ['mosquitovision'] },
       { id: 'tailwind', name: 'Tailwind CSS', what: 'Utility-first CSS.', uses: 'Styling for MosquitoVision AI.', projects: ['mosquitovision'] },
       { id: 'flutter', name: 'Flutter', what: 'A cross-platform UI toolkit in Dart.', uses: 'The ShifAI app, in English, French and Arabic.', projects: ['shifai'] },
       { id: 'streamlit', name: 'Streamlit', what: 'A Python framework for data apps.', uses: 'MoodScope’s research application.', projects: ['moodscope'] },
@@ -126,13 +125,13 @@ export const categories = [
       { id: 'scipy', name: 'SciPy', what: 'Scientific computing in Python.', uses: 'Part of the PINKOPS analysis.', projects: ['pinkops'] },
       { id: 'plotly', name: 'Plotly', what: 'Interactive charts.', uses: 'MoodScope’s visualisations.', projects: ['moodscope'] },
       { id: 'folium', name: 'Folium', what: 'Interactive maps from Python.', uses: 'The PINKOPS threat map.', projects: ['pinkops'] },
-      { id: 'pymupdf', name: 'PyMuPDF', what: 'Fast PDF reading and rendering.', uses: 'PDF processing in BrainConnect and the AI Document Summarizer.', projects: ['brainconnect', 'summarizer'] },
+      { id: 'pymupdf', name: 'PyMuPDF', what: 'Fast PDF reading and rendering.', uses: 'PDF reading in the AI Document Summarizer.', projects: ['summarizer'] },
       { id: 'sqlite', name: 'SQLite', what: 'An embedded SQL database.', uses: 'Storage in MosquitoVision AI and ShifAI.', projects: ['mosquitovision', 'shifai'] },
       { id: 'musicapis', name: 'Spotify & Last.fm APIs', what: 'Music data through Spotipy and pylast.', uses: 'MoodScope’s liked songs (read-only OAuth) and mood tags.', projects: ['moodscope'] },
       { id: 'geodata', name: 'GBIF · NASA POWER', what: 'Biodiversity occurrence records and climate data.', uses: 'MosquitoVision AI’s environmental suitability model.', projects: ['mosquitovision'] },
       { id: 'airodump', name: 'Airodump-ng', what: '802.11 wireless capture.', uses: 'Wireless monitoring in PINKOPS.', projects: ['pinkops'] },
       { id: 'kali', name: 'Kali Linux', what: 'A Linux distribution for security testing.', uses: 'The PINKOPS environment.', projects: ['pinkops'] },
-      { id: 'git', name: 'Git & GitHub', what: 'Version control and collaboration.', uses: 'Every project with a public repository.', projects: ['mosquitovision', 'moodscope', 'brainconnect', 'nood', 'shifai', 'summarizer'] },
+      { id: 'git', name: 'Git & GitHub', what: 'Version control and collaboration.', uses: 'Every project with a public repository.', projects: ['mosquitovision', 'moodscope', 'picturealive', 'nood', 'shifai', 'summarizer'] },
       { id: 'pytest', name: 'Pytest', what: 'Python’s testing framework.', uses: TODO('where you used Pytest'), projects: [] },
       { id: 'matlab', name: 'MATLAB', what: 'Numerical computing and matrix-based experimentation.', uses: TODO('where you used MATLAB'), projects: [] },
       { id: 'vscode', name: 'VS Code', what: 'The everyday editor.', uses: TODO('anything worth saying about your setup'), projects: [] }

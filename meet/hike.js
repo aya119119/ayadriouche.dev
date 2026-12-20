@@ -1134,7 +1134,7 @@ function labelTexture(THREE, text) {
   g.fillStyle = '#3f3129';
   g.fillRect(0, 0, c.width, c.height);
   g.fillStyle = '#f1eadf';
-  g.font = '600 46px Sora, Inter, system-ui, sans-serif';
+  g.font = '600 46px Geist, system-ui, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.fillText(text, c.width / 2, c.height / 2 + 2, c.width - 40);

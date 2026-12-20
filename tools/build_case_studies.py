@@ -33,7 +33,7 @@ projects = [
     'keys': ['YOLOv8n', 'U-Net', 'ConvNeXt-Tiny', 'Random Forest', 'FastAPI'],
     'problem_line': 'Knowing which mosquitoes are present, and where to look, takes expertise and scattered data.',
     'lede': 'An integrated visual and environmental intelligence platform for mosquito surveillance: it identifies mosquitoes in photographs, maps where they have been recorded, and points to areas where more surveillance could be informative.',
-    'facts': [],
+    'facts': [('When', '2026 – present')],
     'repo': GH + 'aya119119/MosquitoVision-AI',
     'problem': 'Mosquito surveillance depends on two things: knowing which mosquitoes are present, and knowing where to look. Identifying a specimen to genus usually takes a trained eye, and occurrence records, environmental conditions and weather sit in separate sources that are hard to read together.',
     'why': 'Mosquitoes of the genera <em>Aedes</em>, <em>Anopheles</em> and <em>Culex</em> transmit diseases such as dengue, malaria and West Nile virus. Surveillance effort is limited, so tools that help identify specimens and show where conditions suit a genus can help decide where that effort goes.',
@@ -61,7 +61,7 @@ projects = [
       ('Data', ['GBIF', 'NASA POWER', 'Mosquito Alert']),
       ('Deployment', ['Vercel', 'Hugging Face Spaces']),
     ],
-    'contribution': todo('your role on MosquitoVision AI and what you personally built'),
+    'contribution': '',
     'decisions': [
       ('Audit the data before trusting it.', 'An audit of the original 3,000-image dataset found only 645 independent photographs.'),
       ('A pipeline of specialised models.', 'Detection (YOLOv8n), segmentation (U-Net) and genus classification (ConvNeXt-Tiny) are separate stages, each evaluated on its own.'),
@@ -77,23 +77,24 @@ projects = [
     'results_text': ['The <em>Aedes</em> environmental suitability model performed better than both baselines on new regions and later years.'],
     'limits': [
       '<em>Anopheles</em> and <em>Culex</em> suitability maps are unreliable.',
+      'Classifier V2 is weak on <em>Anopheles</em> (38.5% on 13 test crops), and accuracy drops to about 46% on the other dataset.',
       'Segmentation agreement with SAM 2 masks is not the same as accuracy against ground truth.',
       'No expert has verified the outputs yet.',
       'The platform does not diagnose diseases or predict outbreaks.',
     ],
     'media': [
-      ('globe', 'MosquitoVision — 3D globe screenshot', '16 / 9', 'wide'),
-      ('map', 'MosquitoVision — environmental exploration map', '4 / 3', ''),
-      ('pipeline', 'MosquitoVision — analysis pipeline', '4 / 3', ''),
+      ('globe', 'MosquitoVision — globe start page with GBIF mosquito records', '1400 / 875', 'wide'),
+      ('map', 'MosquitoVision — explore map: why an area may suit mosquitoes', '1400 / 1204', ''),
+      ('pipeline', 'MosquitoVision — photo analysis step by step', '1100 / 1843', ''),
     ],
   },
   {
-    'slug': 'moodscope', 'name': 'MoodScope',
+    'slug': 'moodscope', 'demo': 'A walk through the app.', 'name': 'MoodScope',
     'domain': 'Machine learning research · Music',
     'keys': ['NumPy', 'Custom K-Means', 'Custom MLP', 'Streamlit'],
     'problem_line': 'Music libraries are organised by artist and genre, but people often choose by mood.',
     'lede': 'A music intelligence research system that sorts a listener’s liked songs into four moods, combining unsupervised clustering with a supervised neural network, both written from scratch in NumPy.',
-    'facts': [],
+    'facts': [('Songs', 'Up to about 200 liked songs'), ('Demo', '<a href="https://aya119119-moodscope.streamlit.app" target="_blank" rel="noopener">Streamlit app</a> (whitelisted accounts)')],
     'repo': GH + 'aya119119/moodscope',
     'problem': 'Streaming libraries are organised by artist, album and genre, but people often choose music by mood. A personal library of liked songs carries no mood structure of its own.',
     'why': 'Mood is a natural way to explore music, and it makes a clear testbed for comparing unsupervised and supervised learning on the same songs, then explaining both in plain terms.',
@@ -125,26 +126,26 @@ projects = [
       ('Learning', ['NumPy', 'Custom K-Means', 'Custom MLP', 'Scikit-learn PCA', 'StandardScaler']),
       ('Data access', ['Spotipy', 'pylast']),
     ],
-    'contribution': todo('your role on MoodScope and what you personally built'),
+    'contribution': '',
     'decisions': [
       ('Write the models from scratch.', 'K-Means and the MLP are implemented in NumPy; scikit-learn is used only for PCA and feature scaling.'),
       ('Compare two kinds of learning.', 'Unsupervised clustering and a supervised classifier work on the same songs and the same four moods.'),
       ('Measure the clusters.', 'Cluster quality is assessed with two internal metrics, Silhouette Score and the Davies-Bouldin index.'),
     ],
     'metrics': [],
-    'results_text': ['Clusters are evaluated with Silhouette Score and the Davies-Bouldin index, and the results are explained in the app’s research-paper section. ' + todo('the measured scores, if you want to publish them')],
+    'results_text': ['Silhouette Score and the Davies-Bouldin index are computed for k = 2 to 8. The app keeps four moods (k = 4) for the classification, although both metrics score k = 2 best (Silhouette 0.745, Davies-Bouldin 0.424). Every step is explained in the app’s research-paper section.'],
     'limits': [
       'The mood vectors include synthetic augmentation, so results should be read as describing those constructed features.',
       'Spotify access is limited to manually whitelisted accounts while the app is in Spotify’s Development Mode.',
     ],
     'media': [
-      ('pca', 'MoodScope — PCA visualization', '16 / 9', 'wide'),
-      ('clusters', 'MoodScope — mood clustering', '4 / 3', ''),
-      ('paper', 'MoodScope — research-paper section', '4 / 3', ''),
+      ('pca', 'MoodScope — PCA map of the songs', '1600 / 806', 'wide'),
+      ('clusters', 'MoodScope — cluster evaluation for k = 2 to 8', '1600 / 806', ''),
+      ('paper', 'MoodScope — research-paper section: data acquisition', '1600 / 806', ''),
     ],
   },
   {
-    'slug': 'pinkops', 'name': 'PINKOPS',
+    'slug': 'pinkops', 'demo': 'A walk through the project.', 'name': 'PINKOPS',
     'subtitle': 'Wireless Security Detection System',
     'domain': 'Cybersecurity · Wireless networks',
     'keys': ['Airodump-ng', 'Trilateration', 'Folium'],
@@ -154,89 +155,98 @@ projects = [
     'repo': '',
     'problem': 'A rogue access point can imitate a legitimate network or sit quietly next to one. From a list of network names, it is hard to tell which transmitters are suspicious, and harder still to know where they are.',
     'why': 'Devices on campus and public networks often connect automatically, so a malicious access point can intercept traffic from many users. Locating it physically is part of removing it.',
-    'built_intro': 'A wireless-security monitoring project built around:',
+    'built_intro': 'An automated, end-to-end pipeline, from radio signals to a map of threats:',
     'built': [
-      ('Capture', '802.11 wireless monitoring with Airodump-ng on Kali Linux.'),
-      ('Detect', 'Identification of suspicious access points.'),
-      ('Locate', 'A trilateration algorithm to estimate where a transmitter is.'),
-      ('Visualise', 'Potential threats shown on an interactive Folium map.'),
+      ('Capture', 'Passive 802.11 scanning with airodump-ng on Kali Linux and high-gain Alfa adapters in monitor mode, from five positions on the UEMF campus, live or from saved CSV files.'),
+      ('Clean', 'A Python ETL step that reads the airodump-ng CSV files, keeps BSSID, SSID, signal strength, channel and security type, and handles hidden networks and malformed entries.'),
+      ('Score', 'Detection rules give each access point a risk score from 0 to 100, in five levels from minimal to critical.'),
+      ('Locate', 'Trilateration estimates where each transmitter is physically.'),
+      ('Report', 'A colour-coded terminal view, an interactive Folium map with the threat score of each access point, and a JSON export.'),
     ],
     'approach': [
-      'Airodump-ng on Kali Linux captures 802.11 wireless traffic. Suspicious access points are identified, a trilateration algorithm estimates where a transmitter is, and potential threats are drawn on an interactive Folium map. The analysis is written in Python, with SciPy.',
+      'Scanning is passive, so the system listens without announcing itself to an attacker or disturbing the network. Each scanner turns signal strength into a distance with a path-loss model, distance = 10^((TX power − RSSI) / (10 × path-loss exponent)), and SciPy’s minimize finds the position that best fits the distances from all five scanners.',
+      'Detection rules: known campus equipment is whitelisted by vendor prefix; the same network name broadcast by a different vendor is flagged as a possible evil twin; open or WEP networks using the campus name raise a critical alert; and names such as “free” or “honeypot” add suspicion.',
     ],
     'pipeline': [
-      ('Capture', ['Airodump-ng', 'Kali Linux']),
-      ('Detect', ['Suspicious access points']),
-      ('Locate', ['Trilateration algorithm']),
-      ('Visualise', ['Folium map']),
+      ('Capture', ['airodump-ng', 'Kali Linux', '5 campus positions']),
+      ('Clean', ['Python ETL', 'Pandas']),
+      ('Score', ['Detection rules', 'Risk score 0–100']),
+      ('Locate', ['Path-loss distance', 'SciPy trilateration']),
+      ('Report', ['Folium map', 'JSON export']),
     ],
     'stack': [
-      ('Environment', ['Kali Linux', 'Airodump-ng']),
-      ('Analysis', ['Python', 'SciPy', 'Trilateration']),
+      ('Environment', ['Kali Linux', 'airodump-ng', 'Alfa adapters (monitor mode)']),
+      ('Analysis', ['Python 3', 'Pandas', 'NumPy', 'SciPy']),
       ('Visualisation', ['Folium']),
     ],
     'team': ['Zahira Boulanouar', 'Salma El Messoussi', 'Aicha Zouine', 'Rabab Agoujim', 'Aya Driouche'],
-    'contribution': todo('your part of the PINKOPS work'),
-    'decisions': [],
+    'contribution': '',
+    'decisions': [
+      ('Listen, don’t probe.', 'Passive scanning keeps the tool invisible to attackers and leaves the network undisturbed.'),
+      ('Locate, not only detect.', 'Trilateration from several scanners turns a suspicious name in a list into a place on the campus map.'),
+      ('Practice without hardware.', 'A test mode runs the whole pipeline on built-in example data, and stopping a scan saves the data and releases the Wi-Fi card cleanly.'),
+    ],
     'metrics': [],
     'results_text': [],
-    'limits': [],
+    'limits': ['Next step: a database to follow devices over time.'],
     'media': [
-      ('interface', 'PINKOPS — project interface', '16 / 9', 'wide'),
-      ('map', 'PINKOPS — threat map (Folium)', '4 / 3', ''),
-      ('capture', 'PINKOPS — Airodump-ng capture session', '4 / 3', ''),
+      ('interface', 'PINKOPS — campus threat map with one access point’s details', '1600 / 806', 'wide'),
+      ('map', 'PINKOPS — access points on the campus satellite map', '1600 / 806', ''),
+      ('capture', 'PINKOPS — risk, location and signal details for an access point', '1600 / 806', ''),
     ],
   },
   {
-    'slug': 'brainconnect', 'name': 'BrainConnect',
-    'subtitle': 'AI Multi-Agent Medical Consensus System',
-    'domain': 'Healthcare · Multimodal AI',
-    'keys': ['Vision-language models', 'FastAPI', 'React'],
-    'problem_line': 'Clinical information locked in PDF documents has to be found and re-typed by hand.',
-    'lede': 'A medical document analysis system that reads PDF documents and extracts structured clinical information with vision-language models, returned as JSON.',
-    'award': '3rd place · AMD Developer Hackathon Act II',
-    'facts': [('Context', 'AMD Developer Hackathon Act II'), ('When', 'July 2026'), ('Outcome', '3rd place', True)],
-    'repo': GH + 'Poppenspel-Advies/brainconnect-ai-multiagent-medical-consensus-system',
-    'problem': 'Clinical information often arrives as PDF documents. Their content is readable by people but not structured, so getting it into a form that can be searched, compared or passed on is manual work.',
-    'why': 'Structured clinical data can be reviewed and reused; information locked inside documents has to be found and re-typed by hand, which is slow and easy to get wrong.',
-    'built_intro': 'A web application with:',
+    'slug': 'picturealive', 'name': 'Picture Alive AI',
+    'domain': 'Multimodal AI · Vision and speech',
+    'keys': ['Gemma 4', 'Kokoro-82M', 'FastAPI', 'AMD ROCm'],
+    'problem_line': 'A photo says a lot, but not to everyone, and not out loud.',
+    'lede': 'A multimodal platform that turns a photograph into a spoken explanation: it describes what is in the image, writes a narration for the chosen purpose, and reads it aloud.',
+    'facts': [('Context', 'AMD Developer Hackathon Act II · participant'), ('When', 'July 2026')],
+    'repo': GH + 'Poppenspel-Advies/picture-alive-ai',
+    'problem': 'Images carry information that not everyone can reach: a person with low vision cannot see the scene, a visitor in front of a monument may not know its story, and a student may not know what to look for.',
+    'why': 'Turning an image into clear spoken explanation makes visual content accessible, and serves learning, tourism and storytelling from the same photo.',
+    'built_intro': 'A web platform with five modes, each with its own prompts:',
     'built': [
-      ('Upload', 'A React and Vite interface for submitting PDF documents.'),
-      ('Process', 'A FastAPI backend that processes the PDFs with PyMuPDF.'),
-      ('Extract', 'Vision-language models, integrated through Fireworks AI, that extract structured clinical information.'),
-      ('Return', 'The extracted information as JSON responses.'),
+      ('Education', 'An image explained as a lesson, with quiz questions.'),
+      ('Accessibility', 'A detailed spoken description for someone who cannot see the image: objects, people, distances and directions.'),
+      ('Heritage &amp; tourism', 'A landmark or artwork narrated like an audio guide.'),
+      ('Digital world &amp; content creation', 'Narrations and stories for products, scenes and creative content.'),
+      ('Voice', 'Every text can be turned into speech and downloaded as audio.'),
     ],
     'approach': [
-      'A React and Vite interface sends PDF documents to a FastAPI backend. PyMuPDF processes each document, vision-language models accessed through Fireworks AI extract the structured clinical information, and the result comes back as JSON.',
+      'An uploaded photo (JPEG or PNG, up to 10 MB) goes to a FastAPI backend. Gemma 4 first analyses the image, then writes a mode-specific text from that analysis; the text streams back to the page as it is written (server-sent events).',
+      'Kokoro-82M, a small open text-to-speech model running locally with AMD Radeon GPU acceleration through ROCm, turns the text into a WAV narration.',
     ],
     'pipeline': [
-      ('Input', ['PDF document', 'React · Vite']),
-      ('API', ['FastAPI']),
-      ('Process', ['PyMuPDF']),
-      ('Extract', ['Vision-language models', 'Fireworks AI']),
-      ('Output', ['Structured JSON']),
+      ('Upload', ['Photo · JPEG or PNG']),
+      ('See', ['Gemma 4 vision analysis']),
+      ('Write', ['Mode-specific text', 'Streamed (SSE)']),
+      ('Speak', ['Kokoro-82M text-to-speech', 'AMD ROCm']),
+      ('Output', ['Narration · WAV audio']),
     ],
     'stack': [
-      ('Frontend', ['React', 'Vite']),
-      ('Backend', ['FastAPI', 'PyMuPDF']),
-      ('Models', ['Vision-language models via Fireworks AI']),
+      ('Backend', ['Python 3.12', 'FastAPI', 'Server-sent events']),
+      ('Models', ['Gemma 4 (gemma-4-26b-a4b-it)', 'Kokoro-82M']),
+      ('Hardware', ['AMD Radeon', 'ROCm']),
+      ('Testing', ['pytest']),
     ],
-    'contribution': todo('your role in the BrainConnect team and what you personally built'),
+    'contribution': '',
     'decisions': [
-      ('Structured output.', 'Results come back as JSON rather than free text, so the extracted information can be used by other software.'),
-      ('Vision-language models.', 'Extraction uses vision-language models, integrated through Fireworks AI, alongside PyMuPDF’s PDF processing.'),
+      ('Look first, then write.', 'Each request makes two model calls: a visual analysis of the image, then the narration written from that analysis for the chosen mode.'),
+      ('One image, five purposes.', 'The same photo can become a lesson, an accessibility description, an audio guide or a story, depending on the mode.'),
+      ('A small local voice.', 'Text-to-speech runs on Kokoro-82M locally, accelerated on an AMD GPU, instead of a paid cloud voice.'),
     ],
     'metrics': [],
-    'results_text': ['3rd place at the AMD Developer Hackathon Act II, July 2026.'],
+    'results_text': ['Built during the AMD Developer Hackathon Act II as participants. A demo video is on YouTube: <a href="https://www.youtube.com/watch?v=_9gH0ES8FBw" target="_blank" rel="noopener">watch the demo</a>.'],
     'limits': [],
     'media': [
-      ('analysis', 'BrainConnect — medical document analysis', '16 / 9', 'wide'),
-      ('json', 'BrainConnect — structured JSON output', '4 / 3', ''),
-      ('team', 'BrainConnect — team at the AMD Developer Hackathon', '4 / 3', ''),
+      ('heritage', 'Picture Alive AI — heritage and tourism mode', '1347 / 669', 'wide'),
+      ('access', 'Picture Alive AI — accessibility mode', '1351 / 675', ''),
+      ('architecture', 'Picture Alive AI — architecture diagram', '2000 / 1414', ''),
     ],
   },
   {
-    'slug': 'nood', 'name': 'NOOD',
+    'slug': 'nood', 'demo': 'A walk through NOOD.', 'name': 'NOOD',
     'subtitle': 'AI Presentation Coach',
     'domain': 'Multimodal AI · Speech and vision',
     'keys': ['MediaPipe', 'Whisper', 'wav2vec2', 'LLM tone analysis'],
@@ -244,7 +254,7 @@ projects = [
     'lede': 'A multimodal AI system that analyses a presentation video for body language, speech delivery and tone–content alignment, then returns a score, a grade and coaching feedback.',
     'award': 'STARTECH Incubator · 3rd edition',
     'award_neutral': True,
-    'facts': [('Role', 'AI &amp; ML Lead / Co-founder'), ('Context', 'STARTECH Incubator · 3rd edition'), ('When', '2026')],
+    'facts': [('Context', 'STARTECH Incubator · 3rd edition'), ('When', '2026')],
     'repo': GH + 'kdeeey/NOOD-',
     'problem': 'Feedback on presenting usually depends on a coach or an audience, arrives after the fact and is hard to make specific. Practising alone gives no feedback at all.',
     'why': 'Presenting well matters in study, work and pitching. Specific, repeatable feedback on body, voice and message lets people practise on their own.',
@@ -273,7 +283,7 @@ projects = [
       ('Audio &amp; speech', ['Whisper', 'librosa', 'pYIN', 'wav2vec2']),
       ('Language', ['LLM-based tone analysis']),
     ],
-    'contribution': '<strong>AI &amp; ML Lead / Co-founder.</strong> Co-engineered NOOD. The work included adapting acoustic voice models for Moroccan Darija and pitching to investors at MRTB. ' + todo('the parts of the system you led'),
+    'contribution': 'Co-engineered NOOD, including adapting acoustic voice models for Moroccan Darija, and pitched it to investors at MRTB.',
     'decisions': [
       ('Three separate dimensions.', 'Body language, speech delivery and tone–content alignment are scored separately before being combined.'),
       ('Explicit weighting.', 'The overall score weights speech at 40%, body language at 30% and tone–content fit at 30%.'),
@@ -283,8 +293,8 @@ projects = [
     'results_text': ['Each analysis returns a JSON report with an overall score, a grade and coaching feedback, shown on an interactive video timeline.', 'Developed within the STARTECH Incubator (3rd edition) and pitched to investors at MRTB.'],
     'limits': [],
     'media': [
-      ('dashboard', 'NOOD — presentation analysis dashboard', '16 / 9', 'wide'),
-      ('report', 'NOOD — coaching report', '4 / 3', ''),
+      ('dashboard', 'NOOD — starting a new analysis', '1237 / 687', 'wide'),
+      ('report', 'NOOD — session history and scores (sample data)', '1281 / 835', ''),
       ('pitch', 'NOOD — pitch at MRTB', '4 / 3', ''),
     ],
   },
@@ -294,7 +304,7 @@ projects = [
     'keys': ['Flutter', 'Logistic regression', 'Neural network', 'Supabase'],
     'problem_line': 'Insulin resistance and prediabetes develop quietly, and lab values mean little without explanation.',
     'lede': 'A multilingual health-awareness app focused on insulin-resistance and prediabetes risk indicators, available in English, French and Arabic.',
-    'facts': [],
+    'facts': [('When', '2026 – present')],
     'repo': GH + 'Rabaaab/ShifAI-',
     'problem': 'Insulin resistance and prediabetes usually develop without obvious symptoms. Lab values that could point to them, such as fasting glucose and insulin, mean little without an explanation.',
     'why': 'Prediabetes can progress to type 2 diabetes. Understanding risk indicators early, in your own language and with food guidance that fits local habits, is the first step towards changing them.',
@@ -302,7 +312,7 @@ projects = [
     'built': [
       ('Risk estimation', 'Logistic regression and a small neural network, trained in Python, as a basic model and a lab model.'),
       ('HOMA-IR', 'Calculation of the HOMA-IR insulin-resistance index.'),
-      ('Lab reports', 'Text recognition on lab reports with Google ML Kit.'),
+      ('Lab reports', 'On-device text recognition on lab-report photos with Google ML Kit; values can be checked and edited before saving.'),
       ('Daily life', 'Health trends and history, Moroccan food guidance and activity tracking.'),
       ('Languages', 'English, French and Arabic.'),
       ('Accounts', 'Supabase authentication and cloud synchronisation, with a local encrypted record cache.'),
@@ -320,9 +330,9 @@ projects = [
     'stack': [
       ('App', ['Flutter', 'Dart', 'Google ML Kit']),
       ('Models', ['Python', 'Logistic regression', 'Neural network']),
-      ('Data &amp; accounts', ['Supabase', 'SQLite / local storage']),
+      ('Data &amp; accounts', ['Supabase', 'Row-Level Security', 'AES-GCM encrypted local cache', 'Secure storage']),
     ],
-    'contribution': todo('your role on ShifAI and what you personally built'),
+    'contribution': '',
     'decisions': [
       ('Two models.', 'A basic model and a lab model, evaluated separately.'),
       ('Awareness, not diagnosis.', 'The app presents risk indicators to inform; it is not a diagnostic device.'),
@@ -343,18 +353,18 @@ projects = [
       'The experimental skin-photo model is not integrated into the application.',
     ],
     'media': [
-      ('screens', 'ShifAI — app screens in English, French and Arabic', '16 / 9', 'wide'),
-      ('risk', 'ShifAI — risk result and HOMA-IR screen', '9 / 16', 'phone'),
-      ('lab', 'ShifAI — lab-report recognition screen', '9 / 16', 'phone'),
+      ('screens', 'ShifAI — Home, Trends and Eat and move (sample data)', '1500 / 986', 'wide'),
+      ('risk', 'ShifAI — Home in Arabic, right to left', '585 / 1188', 'phone'),
+      ('lab', 'ShifAI — HOMA-IR trends', '585 / 1188', 'phone'),
     ],
   },
   {
-    'slug': 'summarizer', 'name': 'AI Document Summarizer',
+    'slug': 'summarizer', 'demo': 'A walk through the summarizer.', 'name': 'AI Document Summarizer',
     'domain': 'Natural language processing',
     'keys': ['Word2Vec', 'K-Means', 'NLTK', 'Flask'],
     'problem_line': 'Long documents take time to read, and their key points are hard to find.',
     'lede': 'A document summarisation application that extracts the most representative sentences from PDF, DOCX and TXT files.',
-    'facts': [('When', 'Summer 2026')],
+    'facts': [('Context', 'Internship at Tig’R, Meknès'), ('When', 'Jul 1 – Aug 8, 2026')],
     'repo': GH + 'aya119119/ai-document-summarizer',
     'problem': 'Long documents take time to read, and finding their key points is manual work, especially when they arrive in different formats.',
     'why': 'A faithful summary helps decide what needs reading in full. Because an extractive summary only uses sentences from the document itself, it cannot introduce statements the source never made.',
@@ -379,9 +389,10 @@ projects = [
     'stack': [
       ('Backend', ['Flask', 'PyMuPDF', 'python-docx']),
       ('NLP', ['NLTK', 'Porter Stemmer', 'Gensim Word2Vec', 'Scikit-learn K-Means', 'NumPy']),
-      ('Frontend', ['HTML', 'CSS', 'JavaScript']),
+      ('Frontend', ['HTML', 'CSS', 'JavaScript', 'Tailwind CSS']),
+      ('Testing', ['pytest']),
     ],
-    'contribution': 'Engineered the summarisation pipeline: extractive summarisation with Word2Vec and K-Means, served by a Flask backend with a client frontend. Built during a summer internship at Tig’R, Meknes (Jul — Aug 2026).',
+    'contribution': 'Engineered the summarisation pipeline: extractive summarisation with Word2Vec and K-Means, served by a Flask backend with a client frontend. Built during an AI development internship at Tig’R, Meknès (Jul 1 – Aug 8, 2026).',
     'decisions': [
       ('Extractive, not generative.', 'The summary is made of sentences selected from the document, chosen as representatives of K-Means sentence clusters.'),
       ('Embeddings per document.', 'Word2Vec embeddings are built for the specific document rather than taken from a general-purpose model.'),
@@ -390,10 +401,14 @@ projects = [
     'metrics': [('26', 'Test functions', 'across six modules, documented in the README')],
     'metrics_label': 'Testing',
     'results_text': ['No benchmark of summary quality is reported.'],
-    'limits': [],
+    'limits': [
+      'The free-text instruction box is not yet connected: the summary is purely extractive.',
+      'Word2Vec trained on a single short document gives weaker word vectors than a model trained on a large corpus.',
+      'A next step could add an abstractive LLM layer while keeping extraction to limit factual errors.',
+    ],
     'media': [
-      ('app', 'AI Document Summarizer — application screenshot', '16 / 9', 'wide'),
-      ('stats', 'AI Document Summarizer — summary statistics and compression ratio', '4 / 3', ''),
+      ('app', 'AI Document Summarizer — home screen', '1825 / 863', 'wide'),
+      ('stats', 'AI Document Summarizer — summary cards and compression ratio', '1827 / 857', ''),
     ],
   },
 ]
@@ -420,11 +435,18 @@ def media(p, key, label, ratio, kind):
     return slot((extra, f'data-image-slot="projects/{p["slug"]}/{key}" data-src="{src}"'), 'Image placeholder', label, src, ratio)
 
 
+def demo(p):
+    """A demo video slot: site/site.js plays videos/<slug>-demo.mp4 once that file exists."""
+    src = f'videos/{p["slug"]}-demo.mp4'
+    label = f'{p["name"]} — demo video'
+    return slot((' cs-media--wide', f'data-video="{src}"'), 'Video placeholder', label, src, p.get('demo_ratio', '16 / 9'))
+
+
 TAGLINES = {
     'mosquitovision': 'Identifying mosquitoes from photographs, and mapping where to look.',
     'moodscope': 'Sorting a listener’s liked songs into four moods.',
     'pinkops': 'Finding suspicious Wi-Fi access points — and where they are.',
-    'brainconnect': 'Structured clinical information from medical PDFs.',
+    'picturealive': 'Photos turned into spoken explanations.',
     'nood': 'Coaching feedback on presentation videos.',
     'shifai': 'Insulin-resistance and prediabetes awareness, in three languages.',
     'summarizer': 'Extractive summaries of PDF, DOCX and TXT files.',
@@ -480,6 +502,9 @@ def case(i, p):
         body += f'\n          <div class="cs-gallery{kinds}">\n          {figs}\n          </div>'
     chapters.append(('built', 'What I built', body))
 
+    if p.get('demo'):
+        chapters.append(('demo', 'Demo', f'          <p class="cs-quiet">{p["demo"]}</p>\n          ' + demo(p)))
+
     stages = '\n'.join(
         f'            <li><span class="cs-step">{k + 1:02d}</span><span class="cs-step-name">{name}</span><span class="cs-step-items">{" · ".join(its)}</span></li>'
         for k, (name, its) in enumerate(p['pipeline']))
@@ -505,10 +530,10 @@ def case(i, p):
     body += paras(p['results_text']) if p['results_text'] else ('' if p['metrics'] else f'          <p>{todo("results or evaluation")}</p>')
     chapters.append(('results', 'Results', body.rstrip('\n')))
 
-    body = f'          <p>{p["contribution"]}</p>'
+    body = f'          <p>{p["contribution"]}</p>' if p['contribution'] else ''
     if p.get('team'):
-        body += f'\n          <p class="cs-quiet">A collaborative project by a team of {len(p["team"])}: {", ".join(p["team"])}.</p>'
-    chapters.append(('contribution', 'My contribution', body))
+        body += ('\n' if body else '') + f'          <p class="cs-quiet">A collaborative project by a team of {len(p["team"])}: {", ".join(p["team"])}.</p>'
+    chapters.append(('contribution', 'My contribution' if p['contribution'] else 'Team', body))
 
     if p['limits']:
         ls = '\n'.join(f'            <li>{t}</li>' for t in p['limits'])
@@ -522,7 +547,7 @@ def case(i, p):
         short = p['repo'].replace(GH, 'github.com/')
         body += f'\n          <a class="cs-code-link" href="{p["repo"]}" target="_blank" rel="noopener"><span class="icon" data-icon="github" aria-hidden="true"></span>{short} <span aria-hidden="true">↗</span></a>'
     else:
-        body += f'\n          <p class="cs-quiet">No public repository. {todo("a repository link, if one becomes public")}</p>'
+        body += f'\n          <p class="cs-quiet">No public repository.</p>'
     chapters.append(('stack', 'Stack &amp; code', body))
 
     # Leave out chapters that only hold a "[To add …]" placeholder for now.
@@ -570,37 +595,30 @@ def case(i, p):
 
 
 def index():
-    """Projects, one at a time: a card between two arrows with only the
-    essentials, and a small list of all seven. Details live in the case study."""
-    n = len(projects)
-    cards = []
-    items = []
+    """Projects, all at once: one row per project. Hovering (or focusing) a row
+    opens its one-line summary; the row itself opens the case study. No arrows,
+    nothing to step through."""
+    rows = []
     for i, p in enumerate(projects):
         year = year_of(p)
         tag = p['domain'].split('·')[0].strip()
         award = f'<span class="lab-award">{p["award"]}</span>' if p.get('award') and not p.get('award_neutral') else ''
-        cards.append(f"""          <article class="lab-card" data-slug="{p["slug"]}" aria-labelledby="lab-{p["slug"]}">
-            <p class="lab-meta"><span class="lab-num">{i + 1:02d}</span><span class="lab-of">/ {n:02d}</span>{f'<span class="lab-year">{year}</span>' if year else ''}</p>
-            <h3 class="lab-name" id="lab-{p["slug"]}">{p["name"]}</h3>
-            <p class="lab-line">{TAGLINES.get(p["slug"], "")}</p>
-            <p class="lab-tags"><span class="cs-pill cs-pill--on">{tag}</span>{award}</p>
-            <a class="lab-view" href="#projects/{p["slug"]}" data-project="{p["slug"]}">Read case study <span aria-hidden="true">→</span></a>
-          </article>""")
-        items.append(f'            <li><button type="button" data-slug="{p["slug"]}"><span>{i + 1:02d}</span>{p["name"]}</button></li>')
+        rows.append(f"""          <li class="lab-row" data-slug="{p["slug"]}">
+            <a class="lab-link" href="#projects/{p["slug"]}" data-project="{p["slug"]}" aria-labelledby="lab-{p["slug"]}">
+              <span class="lab-num">{i + 1:02d}</span>
+              <span class="lab-main">
+                <h3 class="lab-name" id="lab-{p["slug"]}">{p["name"]}</h3>
+                <span class="lab-more"><span class="lab-line">{TAGLINES.get(p["slug"], "")}</span>{award}</span>
+              </span>
+              <span class="lab-tag">{tag}</span>
+              <span class="lab-year">{year or ''}</span>
+              <span class="lab-go" aria-hidden="true">→</span>
+            </a>
+          </li>""")
     return (f"""      <div class="lab" data-lab>
-        <div class="lab-stage">
-          <button class="lab-arrow lab-arrow--prev" type="button" aria-label="Previous project"><span aria-hidden="true">‹</span></button>
-          <button class="lab-arrow lab-arrow--next" type="button" aria-label="Next project"><span aria-hidden="true">›</span></button>
-          <div class="lab-cards" aria-live="polite">
-{chr(10).join(cards)}
-          </div>
-        </div>
-        <nav class="lab-list" aria-label="All projects">
-          <p class="lab-list-title">All projects</p>
-          <ol>
-{chr(10).join(items)}
-          </ol>
-        </nav>
+        <ol class="lab-rows">
+{chr(10).join(rows)}
+        </ol>
       </div>""")
 
 

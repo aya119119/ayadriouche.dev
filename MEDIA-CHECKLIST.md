@@ -38,14 +38,6 @@ Résumé: `resume/Aya-Driouche-Resume.pdf`
 - [ ] `images/projects/pinkops-map.jpg` — PINKOPS — threat map (Folium) (4/3)
 - [ ] `images/projects/pinkops-capture.jpg` — PINKOPS — Airodump-ng capture session (4/3)
 
-## Project: brainconnect
-
-- [ ] `images/projects/brainconnect-analysis.jpg` — BrainConnect — medical document analysis (16/9)
-
-## brainconnect-built
-
-- [ ] `images/projects/brainconnect-json.jpg` — BrainConnect — structured JSON output (4/3)
-- [ ] `images/projects/brainconnect-team.jpg` — BrainConnect — team at the AMD Developer Hackathon (4/3)
 
 ## Project: nood
 

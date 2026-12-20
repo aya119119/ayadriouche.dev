@@ -1,0 +1,468 @@
+/* ══ Refresh: new type, full-width frame, Contact, projects list ═════════════
+   Loaded after calm.css. */
+
+/* ── Type: Geist everywhere (one family, clean and technical) ─────────── */
+:root {
+  --sans: "Geist", system-ui, sans-serif;
+  --display: "Geist", system-ui, sans-serif;
+  --serif: "Geist", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Consolas, monospace;
+}
+
+body {
+  font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Accent words (were a serif italic): same family, lighter, in silver. */
+h2 em,
+.hero-statement em {
+  font-style: normal;
+  font-weight: 300;
+  letter-spacing: -0.02em;
+}
+
+.hero-name {
+  font-weight: 600;
+  letter-spacing: -0.05em;
+}
+
+/* ── The frame: content uses the whole screen width ──────────────────── */
+.wrap {
+  width: min(100% - var(--gutter) * 2, 1920px);
+}
+
+/* The header no longer carries the email: name on the left, menu on the right. */
+.site-header {
+  grid-template-columns: auto 1fr;
+}
+
+/* ══ Contact: email and a message, filling the frame ═════════════════════ */
+.rooms-ready .room > .contact {
+  justify-content: center !important;
+}
+
+.contact-frame {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  align-items: center;
+  gap: clamp(2.5rem, 7vw, 8rem);
+}
+
+.contact-say {
+  max-width: 15ch;
+  margin: clamp(1rem, 3vh, 1.6rem) 0 clamp(1.6rem, 4vh, 2.6rem);
+  color: var(--paper);
+  font-size: clamp(2rem, 4vw, 3.6rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+
+.contact-mailrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.1rem;
+}
+
+.contact-mail-big {
+  padding-bottom: 0.3rem;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--paper);
+  font-size: clamp(1.05rem, 1.6vw, 1.4rem);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+
+.contact-mail-big:hover,
+.contact-mail-big:focus-visible {
+  border-color: var(--blue);
+}
+
+.contact-copy {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--secondary);
+  font: 500 0.72rem/1 var(--sans);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 200ms ease, color 200ms ease;
+}
+
+.contact-copy:hover,
+.contact-copy:focus-visible {
+  border-color: var(--paper);
+  color: var(--paper);
+}
+
+.contact-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem clamp(2rem, 5vw, 4rem);
+  margin: clamp(2rem, 6vh, 3.5rem) 0 0;
+}
+
+.contact-meta dt {
+  margin-bottom: 0.35rem;
+  color: var(--muted);
+  font-size: var(--t-label);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.contact-meta dd {
+  margin: 0;
+  color: var(--paper);
+}
+
+.contact-resume {
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--paper);
+}
+
+.contact-resume:hover,
+.contact-resume:focus-visible {
+  border-color: var(--paper);
+}
+
+/* The form: a quiet glass card. */
+.contact .contact-form {
+  position: relative;
+  display: grid;
+  gap: 1.15rem;
+  padding: clamp(1.4rem, 3vw, 2.5rem);
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(20, 22, 28, 0.78), rgba(8, 9, 12, 0.82));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.contact-form-title {
+  margin: 0 0 0.2rem;
+  color: var(--paper);
+  font-size: var(--t-item);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.15rem;
+}
+
+.contact .form-field label {
+  color: var(--secondary);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+}
+
+.contact .form-field input,
+.contact .form-field textarea {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--paper);
+  font: inherit;
+  transition: border-color 200ms ease, box-shadow 200ms ease, background-color 200ms ease;
+}
+
+.contact .form-field input:hover,
+.contact .form-field textarea:hover {
+  border-color: var(--line-strong);
+}
+
+.contact .form-field input:focus,
+.contact .form-field textarea:focus {
+  border-color: var(--blue);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: 0 0 0 3px rgba(70, 92, 255, 0.22);
+}
+
+.contact .form-field textarea {
+  min-height: 9rem;
+}
+
+.contact .form-field.is-invalid input,
+.contact .form-field.is-invalid textarea {
+  border-color: #ff8a80;
+  box-shadow: 0 0 0 3px rgba(255, 138, 128, 0.15);
+}
+
+.form-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.form-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.3rem;
+  margin-top: 0.3rem;
+}
+
+.contact .submit-button {
+  gap: 0.6rem;
+  border-radius: 999px;
+}
+
+.contact-form.is-sending .submit-button {
+  cursor: progress;
+}
+
+.contact .form-status {
+  flex: 1 1 14rem;
+  min-height: 0;
+  font-size: 0.9rem;
+}
+
+.contact .form-status:empty {
+  display: none;
+}
+
+.contact .form-status[data-state="success"] {
+  color: #d7f36a;
+}
+
+.contact .form-status[data-state="error"] {
+  color: #ffb4ab;
+}
+
+.contact .form-status a {
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .contact-frame {
+    grid-template-columns: 1fr;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Contact details: plain text links, no old boxes. */
+.contact .contact-copy {
+  width: auto;
+  flex: none;
+  display: inline-flex;
+}
+
+.contact .contact-meta .contact-resume {
+  display: inline;
+  min-height: 0;
+  padding: 0 0 0.15rem;
+  border: 0;
+  border-bottom: 1px solid var(--line-strong);
+  background: none;
+  font-size: 1rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.contact-say {
+  max-width: 19ch;
+  text-wrap: balance;
+}
+
+/* ── Rooms fill the frame: short rooms sit in the middle of the screen ── */
+.rooms-ready .room > .section:not(.hero):not(.case-study) {
+  justify-content: center;
+}
+
+.about-portrait {
+  max-width: clamp(300px, 30vw, 480px);
+}
+
+.hero-name {
+  font-size: clamp(3.2rem, 6.4vw, 7rem) !important;
+  line-height: 0.95;
+}
+
+/* ══ Projects: all seven at once, no stepping ═════════════════════════════
+   A quiet index. Hover or focus a row: the others dim, it slides a little
+   and opens its one-line summary; click anywhere on it for the case study. */
+.lab-rows {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+}
+
+.lab-row {
+  border-bottom: 1px solid var(--line);
+}
+
+.lab-link {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3rem minmax(0, 1fr) minmax(9rem, auto) 3.5rem 1.5rem;
+  align-items: center;
+  gap: 0 clamp(1rem, 2.5vw, 2.5rem);
+  padding: clamp(0.85rem, 2vh, 1.3rem) 0;
+  color: var(--paper);
+  transition: opacity 350ms ease;
+}
+
+.lab-link::after {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, var(--paper), var(--blue));
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 600ms var(--ease-out);
+}
+
+.lab-rows:hover .lab-link:not(:hover),
+.lab-rows:focus-within .lab-link:not(:focus-visible):not(:hover) {
+  opacity: 0.36;
+}
+
+.lab-num,
+.lab-year {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+.lab-main {
+  min-width: 0;
+}
+
+.lab-row .lab-name {
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.6rem) !important;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  transition: transform 600ms var(--ease-out);
+}
+
+.lab-more {
+  display: block;
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: max-height 500ms var(--ease-out), opacity 350ms ease;
+}
+
+.lab-line {
+  display: block;
+  padding-top: 0.45rem;
+  color: var(--secondary);
+  font-size: 1rem;
+}
+
+.lab-row .lab-award {
+  display: inline-block;
+  margin-top: 0.35rem;
+  color: #d7f36a;
+  font-size: 0.85rem;
+}
+
+.lab-tag {
+  color: var(--secondary);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.lab-go {
+  color: var(--secondary);
+  font-size: 1.2rem;
+  opacity: 0;
+  transform: translateX(-0.6rem);
+  transition: opacity 300ms ease, transform 500ms var(--ease-out), color 300ms ease;
+}
+
+.lab-link:hover::after,
+.lab-link:focus-visible::after {
+  transform: scaleX(1);
+}
+
+.lab-link:hover .lab-name,
+.lab-link:focus-visible .lab-name {
+  transform: translateX(0.5rem);
+}
+
+.lab-link:hover .lab-more,
+.lab-link:focus-visible .lab-more {
+  max-height: 5rem;
+  opacity: 1;
+}
+
+.lab-link:hover .lab-go,
+.lab-link:focus-visible .lab-go {
+  color: var(--paper);
+  opacity: 1;
+  transform: none;
+}
+
+.lab-link:focus-visible {
+  outline: none;
+}
+
+/* Touch screens and phones: summaries always shown, nothing to hover. */
+@media (hover: none), (max-width: 760px) {
+  .lab-link {
+    grid-template-columns: 2.2rem minmax(0, 1fr) 1.2rem;
+  }
+
+  .lab-tag,
+  .lab-year {
+    display: none;
+  }
+
+  .lab-more {
+    max-height: none;
+    opacity: 1;
+  }
+
+  .lab-go {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lab-rows:hover .lab-link:not(:hover) {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lab-link::after,
+  .lab-row .lab-name,
+  .lab-more,
+  .lab-go {
+    transition: none;
+  }
+}
+
+/* The About portrait stays true black and white (no colour wash). */
+.about-portrait::after {
+  display: none;
+}
+
+.about-portrait img {
+  filter: grayscale(1) contrast(1.05);
+}

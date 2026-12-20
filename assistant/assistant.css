@@ -1,0 +1,334 @@
+/* ── The little assistant (assistant/assistant.js) ─────────────────────────
+   A small round portrait of Aya in the bottom-right corner; a quiet glass
+   panel above it. Black, chrome and one blue accent, like the rest. */
+
+.aya-bot {
+  --pod: 76px;
+  position: fixed;
+  z-index: 60;
+  right: clamp(1rem, 2vw, 2rem);
+  bottom: clamp(1rem, 2.2vw, 2rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.8rem;
+  font-family: var(--sans);
+  transition: opacity 400ms ease, transform 400ms var(--ease-out);
+}
+
+.aya-bot.is-away {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+
+/* ── The portrait button ── */
+.aya-bot-pod {
+  position: relative;
+  width: var(--pod);
+  height: var(--pod);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #232733, #0b0d11 70%);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 300ms var(--ease-out), box-shadow 300ms ease;
+}
+
+.aya-bot-pod:hover,
+.aya-bot-pod:focus-visible {
+  transform: translateY(-2px) scale(1.04);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.12), 0 0 26px rgba(70, 92, 255, 0.28);
+}
+
+.aya-bot-pod:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
+.aya-bot-still,
+.aya-bot-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+
+.aya-bot-still {
+  object-fit: cover;
+  transition: opacity 500ms ease;
+}
+
+.aya-bot-canvas {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.aya-bot.has-3d .aya-bot-canvas { opacity: 1; }
+.aya-bot.has-3d .aya-bot-still { opacity: 0; }
+
+/* No picture yet: a plain monogram. */
+.aya-bot--no-still:not(.has-3d) .aya-bot-still { display: none; }
+.aya-bot--no-still:not(.has-3d) .aya-bot-pod::before {
+  content: "A";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--paper);
+  font-size: 1.6rem;
+  font-weight: 300;
+}
+
+/* Chrome rim, with a soft blue glint. */
+.aya-bot-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 1.5px;
+  background: conic-gradient(from 200deg, #ffffff, #8b919c 18%, #2a2e36 32%, #d9dce2 50%, #465cff 62%, #3a3f49 76%, #ffffff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+/* Online dot. */
+.aya-bot-pod::after {
+  content: "";
+  position: absolute;
+  right: 9%;
+  bottom: 9%;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 2.5px #0b0d11, 0 0 10px rgba(70, 92, 255, 0.8);
+}
+
+.aya-bot.is-open .aya-bot-pod::after { display: none; }
+
+/* ── The panel ── */
+.aya-bot-panel {
+  display: flex;
+  flex-direction: column;
+  width: min(370px, calc(100vw - 2rem));
+  max-height: min(560px, calc(100vh - var(--pod) - 4.5rem));
+  border: 1px solid var(--line-strong);
+  border-radius: 20px;
+  background: rgba(10, 12, 16, 0.86);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  overflow: hidden;
+  transform-origin: 100% 100%;
+  animation: aya-bot-in 360ms var(--ease-out);
+}
+
+.aya-bot-panel[hidden] { display: none; }
+
+@keyframes aya-bot-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+}
+
+.aya-bot-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.85rem 0.9rem 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.aya-bot-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  color: var(--paper);
+  font-size: 0.86rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.aya-bot-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 8px rgba(70, 92, 255, 0.9);
+}
+
+.aya-bot-close {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--secondary);
+  font-size: 1.25rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.aya-bot-close:hover { background: rgba(255, 255, 255, 0.06); color: var(--paper); }
+
+.aya-bot-log {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-height: 120px;
+  padding: 1rem 1rem 0.4rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.aya-bot-msg {
+  max-width: 88%;
+  padding: 0.6rem 0.85rem;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  animation: aya-bot-msg 260ms var(--ease-out);
+}
+
+@keyframes aya-bot-msg {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+.aya-bot-msg--bot {
+  align-self: flex-start;
+  border-bottom-left-radius: 4px;
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--silver);
+}
+
+.aya-bot-msg--me {
+  align-self: flex-end;
+  border-bottom-right-radius: 4px;
+  background: var(--blue);
+  color: #fff;
+}
+
+.aya-bot-msg--note { color: var(--secondary); }
+
+.aya-bot-msg a {
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: rgba(70, 92, 255, 0.8);
+  text-underline-offset: 3px;
+}
+
+.aya-bot-msg strong { color: var(--paper); font-weight: 500; }
+
+.aya-bot-typing { display: inline-flex; gap: 4px; padding: 0.2rem 0; }
+.aya-bot-typing i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--secondary);
+  animation: aya-bot-dot 1s ease-in-out infinite;
+}
+.aya-bot-typing i:nth-child(2) { animation-delay: 0.15s; }
+.aya-bot-typing i:nth-child(3) { animation-delay: 0.3s; }
+
+@keyframes aya-bot-dot {
+  0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+  30% { opacity: 1; transform: translateY(-3px); }
+}
+
+.aya-bot-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.4rem 1rem 0.2rem;
+}
+
+.aya-bot-chips[hidden] { display: none; }
+
+.aya-bot-chip {
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--silver);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color 200ms ease, color 200ms ease, background 200ms ease;
+}
+
+.aya-bot-chip:hover { border-color: var(--blue); color: var(--paper); background: rgba(70, 92, 255, 0.1); }
+
+.aya-bot-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0.7rem 0.8rem 0;
+  padding: 0.35rem 0.35rem 0.35rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  transition: border-color 200ms ease;
+}
+
+.aya-bot-form:focus-within { border-color: rgba(70, 92, 255, 0.7); }
+
+.aya-bot-form textarea {
+  flex: 1;
+  min-height: 22px;
+  max-height: 120px;
+  padding: 0.45rem 0;
+  border: 0;
+  outline: 0;
+  resize: none;
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.aya-bot-form textarea::placeholder { color: var(--muted); }
+
+.aya-bot-send {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 200ms ease, opacity 200ms ease;
+}
+
+.aya-bot-send:hover { background: #fff; }
+.aya-bot-send:disabled { opacity: 0.35; cursor: default; }
+
+.aya-bot-note {
+  margin: 0;
+  padding: 0.55rem 1rem 0.8rem;
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-align: center;
+}
+
+.aya-bot-note a { color: var(--secondary); text-underline-offset: 2px; }
+
+@media (max-width: 640px) {
+  .aya-bot { --pod: 60px; right: 0.85rem; bottom: 0.85rem; }
+  .aya-bot-panel { width: calc(100vw - 1.7rem); max-height: calc(100dvh - var(--pod) - 3rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aya-bot-panel,
+  .aya-bot-msg { animation: none; }
+}

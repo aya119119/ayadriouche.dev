@@ -1,12 +1,16 @@
-// One shared player for the whole site. Playback goes through Spotify's
-// official embed (iFrame API), loaded only after the first click; nothing
-// ever plays on its own. Without a Spotify login, Spotify plays 30-second
+// One shared player for the whole site. Songs come from Spotify or SoundCloud,
+// each played through its service's official embed (Spotify iFrame API,
+// SoundCloud Widget API), loaded only after the first click; nothing ever
+// plays on its own. Without a Spotify login, Spotify plays 30-second
 // previews. Every music control on the page reads and writes this state.
 
 import { tracks } from './tracks.js';
 
 const SPOTIFY_API = 'https://open.spotify.com/embed/iframe-api/v1';
-export const trackUrl = (track) => 'https://open.spotify.com/track/' + track.id;
+const SOUNDCLOUD_API = 'https://w.soundcloud.com/player/api.js';
+
+export const serviceOf = (track) => (track.soundcloud ? 'soundcloud' : 'spotify');
+export const trackUrl = (track) => track.soundcloud || 'https://open.spotify.com/track/' + track.id;
 const trackUri = (track) => 'spotify:track:' + track.id;
 
 const listeners = new Set();
@@ -32,91 +36,195 @@ export function subscribe(fn) {
 
 export const current = () => tracks[state.index];
 
-let controller = null;
-let controllerPromise = null;
-let resumeOnReady = false;
 let embedSlot = null;
-
 export function setEmbedSlot(element) {
   embedSlot = element;
 }
 
-function loadSpotifyApi() {
-  if (!loadSpotifyApi.promise) {
-    loadSpotifyApi.promise = new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('Spotify iFrame API timed out')), 12000);
-      window.onSpotifyIframeApiReady = (api) => {
-        clearTimeout(timer);
-        resolve(api);
-      };
-      const script = document.createElement('script');
-      script.src = SPOTIFY_API;
-      script.async = true;
-      script.onerror = () => {
-        clearTimeout(timer);
-        reject(new Error('Spotify iFrame API failed to load'));
-      };
-      document.head.appendChild(script);
-    });
-  }
-  return loadSpotifyApi.promise;
+function loadScript(src, ready) {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(src + ' timed out')), 12000);
+    const script = document.createElement('script');
+    script.src = src;
+    script.async = true;
+    script.onload = () => { if (!ready) { clearTimeout(timer); resolve(); } };
+    script.onerror = () => { clearTimeout(timer); reject(new Error(src + ' failed to load')); };
+    if (ready) ready((value) => { clearTimeout(timer); resolve(value); });
+    document.head.appendChild(script);
+  });
 }
 
-export function ensureController() {
-  if (!controllerPromise) {
-    state.loading = true;
-    emit();
-    const target = document.createElement('div');
-    (embedSlot || document.body).appendChild(target);
-    controllerPromise = loadSpotifyApi()
-      .then((api) => new Promise((resolve) => {
-        api.createController(target, { uri: trackUri(current()), width: '100%', height: 80 }, (instance) => {
-          instance.addListener('ready', () => {
-            state.loading = false;
+function makeHost(service) {
+  const host = document.createElement('div');
+  host.className = 'mu-embed-host mu-embed-host--' + service;
+  (embedSlot || document.body).appendChild(host);
+  return host;
+}
+
+// ── Drivers: the same small interface for each service ───────────────────
+// create(track) → Promise<driver>; driver.load(track, play), play(), pause(),
+// toggle(), seek(seconds), show(visible).
+
+function spotifyDriver() {
+  let api = null;
+  let instance = null;
+  let host = null;
+  let resumeOnReady = false;
+  let isReady = false;
+  const self = {
+    async create(track) {
+      api = await loadScript(SPOTIFY_API, (done) => { window.onSpotifyIframeApiReady = done; });
+      host = makeHost('spotify');
+      const target = document.createElement('div');
+      host.appendChild(target);
+      await new Promise((resolve) => {
+        api.createController(target, { uri: trackUri(track), width: '100%', height: 80 }, (ctrl) => {
+          ctrl.addListener('ready', () => {
+            isReady = true;
             state.ready = true;
+            state.loading = false;
             emit();
-            if (resumeOnReady) {
-              resumeOnReady = false;
-              instance.play();
-            }
+            if (resumeOnReady) { resumeOnReady = false; ctrl.play(); }
           });
-          instance.addListener('playback_update', (event) => {
+          ctrl.addListener('playback_update', (event) => {
+            if (active !== self) return;
             const { isPaused, position, duration } = event.data;
             state.playing = !isPaused;
             state.position = position || 0;
             state.duration = duration || 0;
             emit();
           });
-          controller = instance;
-          resolve(instance);
+          instance = ctrl;
+          resolve();
         });
-      }))
-      .catch((error) => {
-        console.warn('[music]', error);
-        state.loading = false;
-        state.unavailable = true;
-        emit();
-        return null;
       });
+      return self;
+    },
+    load(track, play) {
+      resumeOnReady = play;
+      instance.loadUri(trackUri(track));
+      if (play) setTimeout(() => instance.play(), 400);
+    },
+    play() { if (isReady) instance.play(); else resumeOnReady = true; },
+    pause() { if (instance) instance.pause(); },
+    toggle() { instance.togglePlay(); },
+    seek(seconds) { instance.seek(seconds); },
+    show(visible) { if (host) host.hidden = !visible; }
+  };
+  return self;
+}
+
+function soundcloudDriver() {
+  let widget = null;
+  let host = null;
+  const src = (track) => 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(track.soundcloud) +
+    '&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false&color=%23465cff';
+  const self = {
+    async create(track) {
+      if (!window.SC) await loadScript(SOUNDCLOUD_API);
+      host = makeHost('soundcloud');
+      const iframe = document.createElement('iframe');
+      iframe.title = 'SoundCloud player';
+      iframe.allow = 'autoplay';
+      iframe.width = '100%';
+      iframe.height = '120';
+      iframe.style.border = '0';
+      iframe.src = src(track);
+      host.appendChild(iframe);
+      widget = window.SC.Widget(iframe);
+      const E = window.SC.Widget.Events;
+      await new Promise((resolve) => widget.bind(E.READY, resolve));
+      const update = () => {
+        if (active !== self) return;
+        widget.getDuration((d) => { state.duration = d || 0; emit(); });
+      };
+      widget.bind(E.PLAY, () => { if (active === self) { state.playing = true; state.loading = false; update(); } });
+      widget.bind(E.PAUSE, () => { if (active === self) { state.playing = false; emit(); } });
+      widget.bind(E.FINISH, () => { if (active === self) { state.playing = false; emit(); } });
+      widget.bind(E.PLAY_PROGRESS, (e) => {
+        if (active !== self) return;
+        state.position = e.currentPosition || 0;
+        emit();
+      });
+      state.ready = true;
+      state.loading = false;
+      emit();
+      return self;
+    },
+    load(track, play) {
+      widget.load(track.soundcloud, { auto_play: play, hide_related: true, show_comments: false, show_reposts: false, visual: false, color: '#465cff' });
+    },
+    play() { widget.play(); },
+    pause() { widget.pause(); },
+    toggle() { widget.toggle(); },
+    seek(seconds) { widget.seekTo(seconds * 1000); },
+    show(visible) { if (host) host.hidden = !visible; }
+  };
+  return self;
+}
+
+const drivers = { spotify: spotifyDriver(), soundcloud: soundcloudDriver() };
+const created = {}; // service → Promise<driver | null>
+let active = null;  // the driver that owns the current track
+let activeService = null;
+
+function driverFor(track) {
+  const service = serviceOf(track);
+  if (!created[service]) {
+    state.loading = true;
+    emit();
+    created[service] = drivers[service].create(track).catch((error) => {
+      console.warn('[music]', error);
+      state.loading = false;
+      state.unavailable = true;
+      emit();
+      return null;
+    });
   }
-  return controllerPromise;
+  return created[service];
+}
+
+// Make sure the current track's service is loaded and shown, the other paused.
+async function activate(play) {
+  const track = current();
+  const service = serviceOf(track);
+  const fresh = !created[service];
+  const driver = await driverFor(track);
+  if (!driver || track !== current()) return null;
+  if (activeService && activeService !== service) {
+    drivers[activeService].pause();
+    drivers[activeService].show(false);
+  }
+  const switched = activeService !== service;
+  active = driver;
+  activeService = service;
+  driver.show(true);
+  state.unavailable = false;
+  if (fresh) {
+    if (play) driver.play();
+  } else if (switched || driver.loaded !== track) {
+    driver.load(track, play);
+  } else if (play) {
+    driver.play();
+  }
+  driver.loaded = track;
+  return driver;
+}
+
+export function ensureController() {
+  return activate(false);
 }
 
 export function toggle() {
-  if (controller) controller.togglePlay();
-  else ensureController().then((instance) => {
-    if (instance) {
-      if (state.ready) instance.play();
-      else resumeOnReady = true;
-    }
-  });
+  if (active && active.loaded === current()) active.toggle();
+  else activate(true);
 }
 
 export function select(index, { play } = {}) {
-  const next = (index + tracks.length) % tracks.length;
+  const nextIndex = (index + tracks.length) % tracks.length;
   const wasPlaying = state.playing;
-  const changed = next !== state.index;
-  state.index = next;
+  const changed = nextIndex !== state.index;
+  state.index = nextIndex;
   if (changed) {
     state.position = 0;
     state.duration = 0;
@@ -124,14 +232,15 @@ export function select(index, { play } = {}) {
   }
   emit();
   const shouldPlay = play ?? wasPlaying;
-  if (controller) {
+  if (active) {
     if (changed) {
-      resumeOnReady = shouldPlay;
-      controller.loadUri(trackUri(current()));
-      if (shouldPlay) setTimeout(() => controller.play(), 400);
-    } else if (shouldPlay && !state.playing) controller.play();
+      if (activeService === serviceOf(current())) {
+        active.load(current(), shouldPlay);
+        active.loaded = current();
+      } else activate(shouldPlay);
+    } else if (shouldPlay && !state.playing) active.play();
   } else if (shouldPlay) {
-    toggle();
+    activate(true);
   }
 }
 
@@ -139,9 +248,9 @@ export const next = () => select(state.index + 1);
 export const prev = () => select(state.index - 1);
 
 export function seek(fraction) {
-  if (!controller || !state.duration) return;
+  if (!active || !state.duration) return;
   const seconds = (Math.min(1, Math.max(0, fraction)) * state.duration) / 1000;
-  controller.seek(seconds);
+  active.seek(seconds);
   state.position = seconds * 1000;
   emit();
 }

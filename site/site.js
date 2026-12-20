@@ -147,34 +147,77 @@ if ('ResizeObserver' in window) {
 scheduleDraw();
 
 // ── Contact form ───────────────────────────────────────────────────────────
+// Sends through FormSubmit (the form's action) and shows the result in place.
+// If the service can't be reached, offers the same message as an email.
 const form = document.getElementById('contact-form');
 const status = document.getElementById('form-status');
 if (form && status) {
   const submit = form.querySelector('button[type="submit"]');
+  const label = submit.firstElementChild;
+  const inbox = 'aya.driouche@eidia.ueuromed.org';
+  const fields = ['name', 'email', 'message'].map((name) => form.elements[name]);
+
+  function say(text, state, mailto) {
+    status.textContent = text;
+    if (state) status.dataset.state = state;
+    else status.removeAttribute('data-state');
+    if (mailto) {
+      const link = document.createElement('a');
+      link.href = mailto;
+      link.textContent = 'Send it from your email app instead';
+      status.append(' ', link);
+    }
+  }
+
+  function check() {
+    let first = null;
+    fields.forEach((field) => {
+      const value = field.value.trim();
+      const bad = !value || (field.type === 'email' && !field.checkValidity());
+      field.closest('.form-field').classList.toggle('is-invalid', bad);
+      field.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      if (bad && !first) first = field;
+    });
+    return first;
+  }
+  fields.forEach((field) => field.addEventListener('input', () => {
+    if (field.closest('.form-field').classList.contains('is-invalid')) check();
+  }));
+
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    status.textContent = '';
-    status.removeAttribute('data-state');
-    if (form.action.includes('your-form-id')) {
-      status.textContent = 'The form isn’t connected yet. Please email me directly in the meantime.';
-      status.dataset.state = 'error';
+    say('');
+    const missing = check();
+    if (missing) {
+      say(missing.type === 'email' && missing.value ? 'That email address doesn’t look right.' : 'Please fill in your name, email and message.', 'error');
+      missing.focus();
       return;
     }
-    submit.disabled = true;
-    submit.firstElementChild.textContent = 'Sending…';
-    try {
-      const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-      if (!response.ok) throw new Error('Form service returned HTTP ' + response.status);
+    // A filled spam trap means a bot: pretend it worked.
+    if (form.elements._honey && form.elements._honey.value) {
       form.reset();
-      status.textContent = 'Your message was sent. Thank you for reaching out.';
-      status.dataset.state = 'success';
+      say('Thank you — your message is on its way.', 'success');
+      return;
+    }
+    const data = new FormData(form);
+    const mailto = `mailto:${inbox}?subject=${encodeURIComponent('Hello from ' + data.get('name'))}&body=${encodeURIComponent(data.get('message') + '\n\n— ' + data.get('name') + ' (' + data.get('email') + ')')}`;
+    submit.disabled = true;
+    form.classList.add('is-sending');
+    label.textContent = 'Sending…';
+    try {
+      const response = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || String(result.success) !== 'true') throw new Error(result.message || 'HTTP ' + response.status);
+      form.reset();
+      fields.forEach((field) => field.closest('.form-field').classList.remove('is-invalid'));
+      say('Thank you — your message is on its way. I’ll reply by email.', 'success');
     } catch (error) {
       console.error('Contact form submission failed:', error);
-      status.textContent = 'Your message could not be sent. Please try again or email me directly.';
-      status.dataset.state = 'error';
+      say('Your message couldn’t be sent right now.', 'error', mailto);
     } finally {
       submit.disabled = false;
-      submit.firstElementChild.textContent = 'Send a message';
+      form.classList.remove('is-sending');
+      label.textContent = 'Send message';
     }
   });
 }
