@@ -17,14 +17,14 @@
 // Her eyes follow the cursor; click her and she waves.
 
 import { bus } from '../universe/bus.js';
-import { loadVRM, loadAvatar, proceduralRig } from './avatar.js?v=world1';
-import { buildHike } from './hike.js?v=world1';
-import { LAYOUT, clearings } from './layout.js?v=world1';
-import { buildPlaces } from './places.js?v=world1';
-import { createExplorer } from './explore.js?v=world1';
-import { createUI } from './ui.js?v=world1';
-import { createAudio } from './audio.js?v=world1';
-import { INTRO_LINE, FINAL_LINE, GREETINGS, DISCOVERIES, DESTINATIONS } from './content.js?v=world1';
+import { loadVRM, loadAvatar, proceduralRig } from './avatar.js?v=world2';
+import { buildHike } from './hike.js?v=world2';
+import { LAYOUT, clearings } from './layout.js?v=world2';
+import { buildPlaces } from './places.js?v=world2';
+import { createExplorer } from './explore.js?v=world2';
+import { createUI } from './ui.js?v=world2';
+import { createAudio } from './audio.js?v=world2';
+import { INTRO_LINE, FINAL_LINE, GREETINGS, DISCOVERIES, DESTINATIONS } from './content.js?v=world2';
 
 // Expression presets: smile, mouth open, brows up, brow tilt (thinking),
 // squint, blush, head tilt.
@@ -127,7 +127,7 @@ function init(root) {
         errorNote.textContent = 'The 3D world could not start (' + (error && error.message ? error.message : String(error)) + '). Here is the story instead.';
         if (!storyShown) {
           storyShown = true;
-          import('./ui.js?v=world1').then(({ createUI: mk }) => {
+          import('./ui.js?v=world2').then(({ createUI: mk }) => {
             const tmp = document.createElement('div');
             const ui = mk(tmp, new Proxy({}, { get: () => () => {} }));
             ui.staticStory(stage);
@@ -699,6 +699,7 @@ function init(root) {
     const markerGoal = new THREE.Vector3();
     let currentNear = null;
     const fwdV = new THREE.Vector3();
+    const panV = new THREE.Vector3();
 
     function frame(now) {
       if (dead) return;
@@ -732,7 +733,17 @@ function init(root) {
       }
 
       // ── Movement, camera ──
-      const view = mode === 'focus' && active ? active.view() : mode === 'sit' && seat ? seat.view() : null;
+      let view = mode === 'focus' && active ? active.view() : mode === 'sit' && seat ? seat.view() : null;
+      // With a panel open on the right, pan so the object sits on the left.
+      if (view && mode === 'focus' && ui.isOpen() && ui.isOpen() !== 'telescope' && !explorer.state.narrow && stage.clientWidth > 640) {
+        const fx = view.look.x - view.pos.x;
+        const fz = view.look.z - view.pos.z;
+        const fl = Math.hypot(fx, fz) || 1;
+        const dist = view.pos.distanceTo(view.look);
+        const s = dist * Math.tan((camera.fov * Math.PI) / 360) * camera.aspect * 0.42;
+        panV.set(-fz / fl, 0, fx / fl).multiplyScalar(s);
+        view = { pos: view.pos.clone().add(panV), look: view.look.clone().add(panV) };
+      }
       const camMode = mode === 'intro' ? 'intro' : view ? 'focus' : 'free';
       if (mode === 'sit' && explorer.hasInput()) standUp();
       explorer.update(dt, { mode: camMode, view, reducedMotion, freeze });

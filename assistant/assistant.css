@@ -1,11 +1,11 @@
-/* ── The little companion (assistant/assistant.js, assistant/companion.js) ──
-   A small liquid-chrome creature in the bottom-right corner, and a quiet
-   conversation that rises beside it. Near-black glass, silver type, Geist.
-   No blue, no bubbles for the companion's words. */
+/* ── The little companion (assistant/assistant.js, assistant/jelly.js) ─────
+   A tiny wobbly drop of dark liquid chrome with two soft eyes in the
+   bottom-right corner, and a quiet conversation that rises beside it.
+   Near-black glass, silver type, Geist. No blue, no bubbles for its words. */
 
 .aya-bot {
-  --pod-w: 84px;
-  --pod-h: 98px;
+  --pod-w: 40px;
+  --pod-h: 46px;
   --glass: rgba(9, 10, 12, 0.84);
   --hair: rgba(225, 228, 234, 0.14);
   --hair-strong: rgba(225, 228, 234, 0.26);
@@ -13,8 +13,8 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: fixed;
   z-index: 60;
-  right: clamp(0.9rem, 1.8vw, 1.75rem);
-  bottom: clamp(0.6rem, 1.6vw, 1.4rem);
+  right: clamp(1.1rem, 2vw, 1.9rem);
+  bottom: clamp(0.9rem, 1.8vw, 1.5rem);
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -44,32 +44,14 @@
   touch-action: manipulation;
 }
 
-.aya-bot-canvas,
-.aya-bot-still {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.aya-bot-canvas { display: none; }
-.aya-bot.has-3d .aya-bot-canvas { display: block; }
-.aya-bot.has-3d .aya-bot-still { display: none; }
-
-/* The drawn stand-in floats too, and hops on click. */
-.aya-bot-still {
-  padding: 16% 18% 10%;
-  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
-  animation: aya-float 4.6s ease-in-out infinite;
-}
-.aya-bot-pod.is-reacting .aya-bot-still { animation: aya-hop 480ms var(--ease), aya-float 4.6s ease-in-out 480ms infinite; }
-@keyframes aya-float { 50% { transform: translateY(-3px); } }
-@keyframes aya-hop { 0% { transform: scale(1.04, 0.92); } 45% { transform: translateY(-9px) scale(0.97, 1.05); } 100% { transform: none; } }
+.aya-bot-body { position: absolute; inset: 0; pointer-events: none; }
+.aya-jelly { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* Tooltip: small type on dark glass, beside the creature. */
 .aya-bot-tip {
   position: absolute;
-  right: calc(100% - 0.2rem);
-  top: 38%;
+  right: calc(100% + 0.5rem);
+  top: 22%;
   padding: 0.38rem 0.6rem;
   border: 1px solid var(--hair);
   border-radius: 8px;
@@ -93,9 +75,9 @@
 .aya-bot-pod:focus-visible::after {
   content: "";
   position: absolute;
-  inset: 8% 10% 2%;
+  inset: -5px;
   border: 1px solid var(--hair-strong);
-  border-radius: 40% 40% 46% 46%;
+  border-radius: 50%;
 }
 
 /* ── The conversation ── */
@@ -306,14 +288,12 @@
 
 /* ── Phones ── */
 @media (max-width: 640px) {
-  .aya-bot { --pod-w: 58px; --pod-h: 68px; right: 0.55rem; bottom: 0.45rem; }
+  .aya-bot { --pod-w: 32px; --pod-h: 38px; right: 0.8rem; bottom: 0.7rem; }
   .aya-bot-panel { width: calc(100vw - 1.1rem); max-height: 72dvh; margin-right: 0; }
   .aya-bot-tip { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .aya-bot-still,
-  .aya-bot-pod.is-reacting .aya-bot-still,
   .aya-bot-panel,
   .aya-bot-panel.is-closing,
   .aya-bot-msg,

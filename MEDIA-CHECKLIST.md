@@ -9,7 +9,6 @@ Résumé: `resume/Aya-Driouche-Resume.pdf`
 
 ## experiences
 
-- [ ] `images/experiences/nood-startech.jpg` — NOOD at STARTECH Incubator — photo (4/3)
 
 ## Project: mosquitovision
 
@@ -46,7 +45,6 @@ Résumé: `resume/Aya-Driouche-Resume.pdf`
 ## nood-built
 
 - [ ] `images/projects/nood-report.jpg` — NOOD — coaching report (4/3)
-- [ ] `images/projects/nood-pitch.jpg` — NOOD — pitch at MRTB (4/3)
 
 ## Project: shifai
 
@@ -67,8 +65,6 @@ Résumé: `resume/Aya-Driouche-Resume.pdf`
 
 ## community
 
-- [ ] `images/achievements/amd-hackathon.jpg` — AMD Developer Hackathon Act II — photo (4/3)
-- [ ] `images/achievements/startech-nood-pitch.jpg` — NOOD pitch at STARTECH Incubator — photo (4/3)
 
 ## archive-title
 

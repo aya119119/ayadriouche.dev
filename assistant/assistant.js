@@ -1,20 +1,19 @@
-// The little companion: a small liquid-chrome creature in the bottom-right
-// corner (assistant/companion.js). It floats, glances around, notices the
-// cursor; click it and it hops, and a small conversation opens.
+// The little companion: a tiny wobbly drop of dark liquid chrome with two soft
+// pill eyes, in the bottom-right corner (assistant/jelly.js). It floats,
+// glances around and notices the cursor; click it and it hops, and a small
+// conversation opens.
 //
 // Answers come first from assistant/answers.js: written from the site, free and
 // instant. Only questions it doesn't cover go to the AI Worker in
 // assistant/worker/ (free Cloudflare Workers AI), when one is connected;
 // otherwise the visitor is pointed to Aya's email.
 //
-// The creature is drawn in code (no model file). Until it is ready, or if 3D
-// isn't available, a drawn version of it stands in, so the chat always works.
-//
 // Where the Worker lives: <meta name="assistant-endpoint" content="https://…/chat">
 // To test a local Worker: add ?assistant=http://127.0.0.1:8787/chat to the URL.
 
 import { bus } from '../universe/bus.js';
 import { match, fallback, loadToolkit, EMAIL } from './answers.js';
+import { createJelly, jellyMark } from './jelly.js';
 
 const GREETING = 'Oh, hello! Looking for something in Aya’s universe?';
 const CHIPS = [
@@ -33,28 +32,6 @@ function endpoint() {
 
 const root = document.documentElement;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-let pet = null;          // the 3D companion, once loaded
-let loading = null;      // its loading promise
-let pendingReact = false;
-
-// The creature, drawn: shown before the 3D is ready, and as the small identity
-// mark in the panel header.
-const MARK = (cls) => `
-  <svg class="${cls}" viewBox="0 0 64 72" aria-hidden="true" focusable="false">
-    <defs>
-      <linearGradient id="${cls}-chrome" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stop-color="#f4f5f7"/><stop offset=".38" stop-color="#a9aeb7"/>
-        <stop offset=".52" stop-color="#2a2d33"/><stop offset=".7" stop-color="#8d939d"/><stop offset="1" stop-color="#dfe2e7"/>
-      </linearGradient>
-    </defs>
-    <path d="M41.5 9.5c1.6-6.2 9-8.6 12.6-4.4 2.2 2.6 1.4 6.2-1 7.6" fill="none" stroke="url(#${cls}-chrome)" stroke-width="2.4" stroke-linecap="round"/>
-    <ellipse cx="51.4" cy="9.2" rx="3.4" ry="1.6" transform="rotate(-35 51.4 9.2)" fill="url(#${cls}-chrome)"/>
-    <circle cx="52.6" cy="13.4" r="1.7" fill="#e4ebf4"/>
-    <path d="M32 67C16 67 8.5 56 9.5 45 10.6 33 22 23 34 15c3-2 6-4.4 7.4-6.6 1 6 3 13.6 8 21.4 6 9.4 7.4 21.4 1.4 29.4C46.6 64.6 40 67 32 67Z" fill="url(#${cls}-chrome)"/>
-    <ellipse cx="30.5" cy="46" rx="15" ry="11.2" fill="#07080a"/>
-    <ellipse cx="24.6" cy="46" rx="3.3" ry="4.3" fill="#eef1f5"/>
-    <path d="M33.4 44.6c1.6-.9 3.8-.9 5.2 0v4.2c0 1.6-1.2 2.8-2.6 2.8s-2.6-1.2-2.6-2.8Z" fill="#eef1f5"/>
-  </svg>`;
 
 // ── Markup ────────────────────────────────────────────────────────────────
 const box = document.createElement('div');
@@ -62,7 +39,7 @@ box.className = 'aya-bot';
 box.innerHTML = `
   <section class="aya-bot-panel" id="aya-bot-panel" role="dialog" aria-label="A little conversation" hidden>
     <header class="aya-bot-head">
-      <p class="aya-bot-title">${MARK('aya-bot-mark')}<span>A little conversation</span></p>
+      <p class="aya-bot-title">${jellyMark('aya-bot-mark')}<span>A little conversation</span></p>
       <button class="aya-bot-close" type="button" aria-label="Close the conversation">
         <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
       </button>
@@ -79,8 +56,7 @@ box.innerHTML = `
     <p class="aya-bot-note">Curious about something else? <a href="mailto:${EMAIL}">Get in touch with Aya.</a></p>
   </section>
   <button class="aya-bot-pod" type="button" aria-controls="aya-bot-panel" aria-expanded="false" aria-label="A little companion. Ask a question about Aya">
-    ${MARK('aya-bot-still')}
-    <canvas class="aya-bot-canvas" aria-hidden="true"></canvas>
+    <span class="aya-bot-body" aria-hidden="true"></span>
     <span class="aya-bot-tip" aria-hidden="true">Curious? Ask me something.</span>
   </button>`;
 document.body.append(box);
@@ -92,7 +68,7 @@ const chips = box.querySelector('.aya-bot-chips');
 const form = box.querySelector('.aya-bot-form');
 const input = box.querySelector('textarea');
 const send = box.querySelector('.aya-bot-send');
-const canvas = box.querySelector('canvas');
+const pet = createJelly(box.querySelector('.aya-bot-body'), { reducedMotion });
 
 CHIPS.forEach(([label, question]) => {
   const b = document.createElement('button');
@@ -108,7 +84,7 @@ function updateVisibility() {
   const hide = root.classList.contains('intro-open') || bus.state.room === 'meet';
   box.classList.toggle('is-away', hide);
   if (hide && isOpen()) close(true);
-  if (pet) pet.setActive(!hide && !document.hidden);
+  pet.setActive(!hide && !document.hidden);
 }
 new MutationObserver(updateVisibility).observe(root, { attributes: true, attributeFilter: ['class'] });
 bus.on('room', updateVisibility);
@@ -128,7 +104,7 @@ function open() {
   panel.hidden = false;
   box.classList.add('is-open');
   pod.setAttribute('aria-expanded', 'true');
-  if (pet) pet.setOpen(true);
+  pet.setOpen(true);
   loadToolkit();
   if (!greeted) {
     greeted = true;
@@ -140,26 +116,21 @@ function open() {
 function close(now = false) {
   box.classList.remove('is-open');
   pod.setAttribute('aria-expanded', 'false');
-  if (pet) pet.setOpen(false);
+  pet.setOpen(false);
   if (now || reducedMotion) { panel.hidden = true; return; }
   panel.classList.add('is-closing');
   closeTimer = setTimeout(() => { panel.hidden = true; panel.classList.remove('is-closing'); }, 220);
 }
 
 pod.addEventListener('click', () => {
-  loadPet();
   if (isOpen()) { close(); return; }
   // The creature reacts first, then the conversation rises beside it.
-  if (pet) pet.react();
-  else pendingReact = true;
-  pod.classList.remove('is-reacting');
-  void pod.offsetWidth;
-  pod.classList.add('is-reacting');
+  pet.react();
   if (reducedMotion) open();
   else setTimeout(open, 160);
 });
-pod.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && pet) pet.setHover(true); });
-pod.addEventListener('pointerleave', () => { if (pet) pet.setHover(false); });
+pod.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') pet.setHover(true); });
+pod.addEventListener('pointerleave', () => pet.setHover(false));
 box.querySelector('.aya-bot-close').addEventListener('click', () => { close(); pod.focus(); });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && isOpen()) { close(); pod.focus(); }
@@ -230,13 +201,13 @@ async function ask(raw, shown) {
   const bubble = addBubble('bot');
   bubble.classList.add('is-thinking');
   bubble.innerHTML = THINKING;
-  if (pet) pet.setThinking(true);
+  pet.setThinking(true);
 
   // 1. The built-in answers (free, instant, checked).
   const local = match(question);
   if (local) {
     await new Promise((r) => setTimeout(r, 450 + Math.min(local.length, 400)));
-    if (pet) { pet.setThinking(false); pet.happy(); }
+    pet.setThinking(false); pet.happy();
     bubble.classList.remove('is-thinking');
     bubble.innerHTML = format(local);
     log.scrollTop = log.scrollHeight;
@@ -248,7 +219,7 @@ async function ask(raw, shown) {
   const url = endpoint();
   if (!url) {
     await new Promise((r) => setTimeout(r, 600));
-    if (pet) pet.setThinking(false);
+    pet.setThinking(false);
     bubble.classList.remove('is-thinking');
     fail(bubble, format(fallback(question)));
     history.pop();
@@ -284,7 +255,7 @@ async function ask(raw, shown) {
           if (msg.t) {
             if (!text) {
               bubble.classList.remove('is-thinking');
-              if (pet) { pet.setThinking(false); pet.setTalking(true); }
+              pet.setThinking(false); pet.setTalking(true);
             }
             text += msg.t;
             bubble.innerHTML = format(text);
@@ -297,7 +268,7 @@ async function ask(raw, shown) {
   } catch {
     error = 'unavailable';
   }
-  if (pet) { pet.setThinking(false); pet.setTalking(false); }
+  pet.setThinking(false); pet.setTalking(false);
   bubble.classList.remove('is-thinking');
 
   if (error || stop === 'refusal' || !text.trim()) {
@@ -310,7 +281,7 @@ async function ask(raw, shown) {
   } else {
     if (stop === 'max_tokens') bubble.insertAdjacentHTML('beforeend', '…');
     history.push({ role: 'assistant', content: text });
-    if (pet) pet.happy();
+    pet.happy();
   }
   done();
 }
@@ -321,39 +292,4 @@ function done() {
   if (history.length > 24) history.splice(0, history.length - 24);
 }
 
-// ── The 3D companion (lazy) ───────────────────────────────────────────────
-function loadPet() {
-  if (loading) return loading;
-  loading = import('./companion.js')
-    .then(({ createCompanion }) => createCompanion(canvas, { reducedMotion }))
-    .then((p) => {
-      pet = p;
-      box.classList.add('has-3d');
-      updateVisibility();
-      if (isOpen()) p.setOpen(true);
-      if (pendingReact) { pendingReact = false; p.react(); }
-      if (busy) p.setThinking(true);
-    })
-    .catch((error) => {
-      console.warn('Companion 3D unavailable; the drawn version stays.', error);
-    });
-  return loading;
-}
-
-// It's drawn in code (no download), so it can load on any device once the
-// page has settled; data savers and very weak devices keep the drawn version
-// until the first tap.
-function canPreload() {
-  const c = navigator.connection;
-  if (c && c.saveData) return false;
-  return (navigator.hardwareConcurrency || 4) > 2;
-}
-if (canPreload()) {
-  const later = () => {
-    if (root.classList.contains('intro-open')) return setTimeout(later, 1500);
-    (window.requestIdleCallback || setTimeout)(() => loadPet(), { timeout: 4000 });
-  };
-  if (document.readyState === 'complete') setTimeout(later, 1800);
-  else window.addEventListener('load', () => setTimeout(later, 1800), { once: true });
-}
 updateVisibility();

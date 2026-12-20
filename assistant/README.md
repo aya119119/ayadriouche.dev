@@ -1,6 +1,6 @@
 # The little assistant
 
-A small liquid-chrome creature in the bottom-right corner ([companion.js](companion.js), drawn in code with three.js, no model file). Visitors click it and ask questions about Aya. Before the 3D is ready, or without WebGL, a drawn version of it stands in.
+A tiny wobbly drop of dark liquid chrome with two soft eyes, in the bottom-right corner ([jelly.js](jelly.js), drawn as SVG, nothing to download). Visitors click it and ask questions about Aya.
 
 Answers come from two places. Both are free.
 

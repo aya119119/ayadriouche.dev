@@ -294,8 +294,7 @@ projects = [
     'limits': [],
     'media': [
       ('dashboard', 'NOOD — starting a new analysis', '1237 / 687', 'wide'),
-      ('report', 'NOOD — session history and scores (sample data)', '1281 / 835', ''),
-      ('pitch', 'NOOD — pitch at MRTB', '4 / 3', ''),
+      ('report', 'NOOD — session history and scores (sample data)', '1281 / 835', 'wide'),
     ],
   },
   {

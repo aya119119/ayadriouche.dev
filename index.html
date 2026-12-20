@@ -21,7 +21,7 @@
   <link rel="stylesheet" href="styles/music.css">
   <link rel="stylesheet" href="styles/calm.css?v=type1">
   <link rel="stylesheet" href="styles/refresh.css?v=5">
-  <link rel="stylesheet" href="assistant/assistant.css?v=4">
+  <link rel="stylesheet" href="assistant/assistant.css?v=5">
   <link rel="stylesheet" href="meet/meet.css?v=world2">
   <!-- The little assistant: put the deployed Worker URL here (ends in /chat). -->
   <meta name="assistant-endpoint" content="">
@@ -42,10 +42,10 @@
   <script type="module" src="site/site.js"></script>
   <script type="module" src="site/intro.js"></script>
   <script type="module" src="site/lab.js"></script>
-  <script type="module" src="meet/meet.js?v=world1"></script>
+  <script type="module" src="meet/meet.js?v=world2"></script>
   <script type="module" src="site/cursor.js"></script>
   <script type="module" src="archive/archive.js"></script>
-  <script type="module" src="assistant/assistant.js?v=4"></script>
+  <script type="module" src="assistant/assistant.js?v=5"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -185,12 +185,7 @@
         <ol class="xp-list">
           <li class="xp-entry xp-scene reveal" style="--x: 0">
             <span class="xp-node" aria-hidden="true"></span>
-            <article class="xp-card" aria-labelledby="xp-nood-title">
-              <div class="xp-frame reveal">
-                <figure class="cs-media" data-image-slot="experiences/nood" data-src="images/experiences/nood-startech.jpg" data-alt="NOOD at STARTECH Incubator — photo" style="--ratio: 4 / 3">
-                    <div class="cs-placeholder" role="img" aria-label="Image placeholder: NOOD at STARTECH Incubator — photo"><span class="cs-placeholder-tag">Image placeholder</span><span class="cs-placeholder-name">NOOD at STARTECH Incubator — photo</span><span class="cs-placeholder-file">images/experiences/nood-startech.jpg</span><span class="cs-placeholder-ratio">4/3</span></div>
-                  </figure>
-              </div>
+            <article class="xp-card xp-card--solo" aria-labelledby="xp-nood-title">
               <div class="xp-info">
                 <p class="xp-meta"><span>Venture · Incubator</span><span>2026</span><span>BlueSpace · UEMF, Fès</span></p>
                 <h3 class="xp-title" id="xp-nood-title">AI &amp; ML Lead / Co-founder</h3>
@@ -846,6 +841,14 @@
             <span class="cs-placeholder-ratio">1237/687</span>
           </div>
         </figure>
+        <figure class="cs-media cs-media--wide" data-image-slot="projects/nood/report" data-src="images/projects/nood-report.jpg" data-alt="NOOD — session history and scores (sample data)" style="--ratio: 1281 / 835">
+          <div class="cs-placeholder" role="img" aria-label="Image placeholder: NOOD — session history and scores (sample data)">
+            <span class="cs-placeholder-tag">Image placeholder</span>
+            <span class="cs-placeholder-name">NOOD — session history and scores (sample data)</span>
+            <span class="cs-placeholder-file">images/projects/nood-report.jpg</span>
+            <span class="cs-placeholder-ratio">1281/835</span>
+          </div>
+        </figure>
         <section class="cs-chapter" id="nood-overview" aria-labelledby="nood-overview-title">
           <h3 id="nood-overview-title">Overview</h3>
           <p class="cs-lede">A multimodal AI system that analyses a presentation video for body language, speech delivery and tone–content alignment, then returns a score, a grade and coaching feedback.</p>
@@ -865,24 +868,6 @@
             <li><b>Tone–content fit</b> LLM-based tone analysis of whether the delivery matches what is being said.</li>
             <li><b>Feedback</b> An interactive frontend with a video timeline, scores and coaching suggestions.</li>
           </ul>
-          <div class="cs-gallery">
-          <figure class="cs-media" data-image-slot="projects/nood/report" data-src="images/projects/nood-report.jpg" data-alt="NOOD — session history and scores (sample data)" style="--ratio: 1281 / 835">
-          <div class="cs-placeholder" role="img" aria-label="Image placeholder: NOOD — session history and scores (sample data)">
-            <span class="cs-placeholder-tag">Image placeholder</span>
-            <span class="cs-placeholder-name">NOOD — session history and scores (sample data)</span>
-            <span class="cs-placeholder-file">images/projects/nood-report.jpg</span>
-            <span class="cs-placeholder-ratio">1281/835</span>
-          </div>
-        </figure>
-          <figure class="cs-media" data-image-slot="projects/nood/pitch" data-src="images/projects/nood-pitch.jpg" data-alt="NOOD — pitch at MRTB" style="--ratio: 4 / 3">
-          <div class="cs-placeholder" role="img" aria-label="Image placeholder: NOOD — pitch at MRTB">
-            <span class="cs-placeholder-tag">Image placeholder</span>
-            <span class="cs-placeholder-name">NOOD — pitch at MRTB</span>
-            <span class="cs-placeholder-file">images/projects/nood-pitch.jpg</span>
-            <span class="cs-placeholder-ratio">4/3</span>
-          </div>
-        </figure>
-          </div>
         </section>
         <section class="cs-chapter" id="nood-demo" aria-labelledby="nood-demo-title">
           <h3 id="nood-demo-title">Demo</h3>
@@ -1228,11 +1213,6 @@
               <h3>AMD Developer Hackathon Act II</h3>
               <p>Picture Alive AI: photos turned into spoken explanations with Gemma 4 and a text-to-speech model running on AMD GPUs.</p>
               <a class="text-link" href="#projects/picturealive">Read the case study <span aria-hidden="true">→</span></a>
-              <div class="star-photos">
-                <figure class="cs-media" data-image-slot="achievements/amd" data-src="images/achievements/amd-hackathon.jpg" data-alt="AMD Developer Hackathon Act II — photo" style="--ratio: 4 / 3">
-                  <div class="cs-placeholder" role="img" aria-label="Image placeholder: AMD Developer Hackathon Act II — photo"><span class="cs-placeholder-tag">Image placeholder</span><span class="cs-placeholder-name">AMD Developer Hackathon Act II — photo</span><span class="cs-placeholder-file">images/achievements/amd-hackathon.jpg</span><span class="cs-placeholder-ratio">4/3</span></div>
-                </figure>
-              </div>
             </article>
           </li>
           <li class="star reveal">
@@ -1290,11 +1270,6 @@
               <p>NOOD, an AI presentation coach, developed within the incubator at BlueSpace, UEMF Fès, and pitched to investors at MRTB.</p>
               <p class="star-role">AI &amp; ML Lead / Co-founder</p>
               <a class="text-link" href="#projects/nood">Read the case study <span aria-hidden="true">→</span></a>
-              <div class="star-photos">
-                <figure class="cs-media" data-image-slot="achievements/startech" data-src="images/achievements/startech-nood-pitch.jpg" data-alt="NOOD pitch at STARTECH Incubator — photo" style="--ratio: 4 / 3">
-                  <div class="cs-placeholder" role="img" aria-label="Image placeholder: NOOD pitch at STARTECH Incubator — photo"><span class="cs-placeholder-tag">Image placeholder</span><span class="cs-placeholder-name">NOOD pitch at STARTECH Incubator — photo</span><span class="cs-placeholder-file">images/achievements/startech-nood-pitch.jpg</span><span class="cs-placeholder-ratio">4/3</span></div>
-                </figure>
-              </div>
             </article>
           </li>
           <li class="star reveal">

@@ -160,6 +160,7 @@ export function createUI(stage, on) {
   const closeBtn = '<button type="button" class="mx-close" aria-label="Close (Esc)">×</button>';
   function open(kind, ctx = {}) {
     settingsBox.hidden = true;
+    help(false);
     openKind = kind;
     panel.className = `mx-panel mx-panel--${kind}`;
     panel.hidden = false;

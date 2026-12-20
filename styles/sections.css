@@ -656,6 +656,11 @@
   align-items: center;
 }
 
+.xp-card--solo {
+  grid-template-columns: 1fr;
+  max-width: 44rem;
+}
+
 .xp-entry--next .xp-card {
   grid-template-columns: 1fr;
   max-width: 40rem;
