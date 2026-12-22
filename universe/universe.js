@@ -12,7 +12,7 @@
 import { bus } from './bus.js';
 import { studioEnvironment, chrome, planetNormalMap, softDot, seeded } from './materials.js';
 import { createAtmosphere } from './atmosphere.js';
-import { stationFor, toolkitStation, frameStation, TOOLKIT_ORIGIN } from './stations.js';
+import { stationFor, toolkitStation, frameStation, TOOLKIT_ORIGIN } from './stations.js?v=tk2';
 import { createHud } from './hud.js';
 
 const root = document.documentElement;
@@ -181,9 +181,9 @@ async function start(canvasEl) {
   let orbits = null;
   async function ensureOrbits() {
     if (orbits) return orbits;
-    const [{ createOrbits }, { categories }] = await Promise.all([import('./orbits.js'), import('../toolkit/data.js')]);
+    const [{ createOrbits }, { categories }] = await Promise.all([import('./orbits.js?v=tk2'), import('../toolkit/data.js')]);
     if (!orbits) {
-      orbits = createOrbits(THREE, { origin: TOOLKIT_ORIGIN, categories, reducedMotion, lowDetail: low });
+      orbits = createOrbits(THREE, { origin: TOOLKIT_ORIGIN, categories, reducedMotion, lowDetail: low || tier === 'mobile' });
       scene.add(orbits.group);
       bus.emit('orbits:ready', api);
     }
@@ -230,7 +230,8 @@ async function start(canvasEl) {
     if (s && s.toolkit) {
       const stage = document.querySelector('.tk-viewport');
       let rect = stage && stage.getBoundingClientRect();
-      const r = orbits ? orbits.radius : 18;
+      // On mobile only one zone is shown, so the camera frames just that zone.
+      const r = orbits ? orbits.frameRadius : 18;
       // While the detail panel floats over the stage, frame the system in the space beside it.
       const panel = document.querySelector('.tk-stage > .tk-detail:not([hidden])');
       if (rect && panel) {
