@@ -17,14 +17,14 @@
 // Her eyes follow the cursor; click her and she waves.
 
 import { bus } from '../universe/bus.js';
-import { loadVRM, loadAvatar, proceduralRig } from './avatar.js?v=world3';
-import { buildHike } from './hike.js?v=world3';
-import { LAYOUT, clearings } from './layout.js?v=world3';
-import { buildPlaces } from './places.js?v=world3';
-import { createExplorer } from './explore.js?v=world3';
-import { createUI } from './ui.js?v=world3';
-import { createAudio } from './audio.js?v=world3';
-import { INTRO_LINE, FINAL_LINE, DISCOVERIES, DESTINATIONS } from './content.js?v=world3';
+import { loadVRM, loadAvatar, proceduralRig } from './avatar.js?v=world4';
+import { buildHike } from './hike.js?v=world4';
+import { LAYOUT, clearings } from './layout.js?v=world4';
+import { buildPlaces } from './places.js?v=world4';
+import { createExplorer } from './explore.js?v=world4';
+import { createUI } from './ui.js?v=world4';
+import { createAudio } from './audio.js?v=world4';
+import { INTRO_LINE, FINAL_LINE, DISCOVERIES, DESTINATIONS } from './content.js?v=world4';
 
 // Expression presets: smile, mouth open, brows up, brow tilt (thinking),
 // squint, blush, head tilt.
@@ -50,6 +50,9 @@ const PLACE_NAMES = [
   ['bench', 'Viewpoint', 7],
   ['flowers', 'Deep in the forest', 6]
 ];
+
+// Objects she uses standing: once open, she turns round to face the visitor.
+const FACE_VISITOR = new Set(['sign', 'notebook', 'camera', 'mailbox']);
 
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } },
@@ -127,7 +130,7 @@ function init(root) {
         errorNote.textContent = 'The 3D world could not start (' + (error && error.message ? error.message : String(error)) + '). Here is the story instead.';
         if (!storyShown) {
           storyShown = true;
-          import('./ui.js?v=world3').then(({ createUI: mk }) => {
+          import('./ui.js?v=world4').then(({ createUI: mk }) => {
             const tmp = document.createElement('div');
             const ui = mk(tmp, new Proxy({}, { get: () => () => {} }));
             ui.staticStory(stage);
@@ -232,11 +235,7 @@ function init(root) {
       sound: (v) => (v ? audio.enable() : audio.disable()),
       ambience: (v) => audio.setAmbience(v),
       music: (v) => audio.setMusic(v),
-      sky: (v) => {
-        nightSetting = v === 'night';
-        store.set('meet-sky', v);
-        wake(4);
-      },
+      sky: (v) => setSky(v),
       quality: (v) => {
         store.set('meet-quality', v);
         if (v !== 'low') store.sset('meet-light', '');
@@ -257,6 +256,12 @@ function init(root) {
     });
     ui.settings({ quality, night: nightSetting });
     cleanups.push(() => ui.root.remove());
+    function setSky(v) {
+      nightSetting = v === 'night';
+      store.set('meet-sky', v);
+      ui.settings({ quality, night: nightSetting });
+      wake(4);
+    }
 
     const explorer = createExplorer({ THREE, stage, world, places, camera, touch: ui.touch, eyeLevel: rig.eyeLevel });
     explorer.onStep = () => audio.step(walkingOnWood() ? 1 : 0);
@@ -266,14 +271,32 @@ function init(root) {
     explorer.pos.set(LAYOUT.start.x, world.height(LAYOUT.start.x, LAYOUT.start.z), LAYOUT.start.z);
     explorer.state.yaw = Math.PI; // looking down the valley
 
-    // The marker above the nearest object: a small chrome diamond.
+    // The marker above the nearest object: a small glowing diamond with a
+    // soft halo, so it reads clearly against sky and trees.
     const marker = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.22, 0),
-      new THREE.MeshStandardMaterial({ color: 0xdfe3ea, metalness: 1, roughness: 0.22, emissive: 0xffffff, emissiveIntensity: 0.05 })
+      new THREE.MeshStandardMaterial({ color: 0xfff6e8, metalness: 0.3, roughness: 0.3, emissive: 0xfff1dc, emissiveIntensity: 0.6, toneMapped: false })
     );
     marker.scale.set(1, 1.5, 1);
     marker.visible = false;
     scene.add(marker);
+    const haloTex = (() => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255,246,230,1)');
+      grad.addColorStop(0.25, 'rgba(255,236,205,0.55)');
+      grad.addColorStop(1, 'rgba(255,236,205,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    })();
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }));
+    halo.visible = false;
+    scene.add(halo);
 
     // ── State ──────────────────────────────────────────────────────────────
     let mode = 'intro'; // intro | greet | free | focus | sit
@@ -365,7 +388,7 @@ function init(root) {
     }
     let openTimer = 0;
     function use(it) {
-      explorer.state.wantYaw = Math.atan2(it.face.x - explorer.pos.x, it.face.z - explorer.pos.z);
+      explorer.state.wantYaw = it.seat && it.facing != null ? it.facing : Math.atan2(it.face.x - explorer.pos.x, it.face.z - explorer.pos.z);
       glanceAt(it.face, 1200);
       if (it.kind === 'seat') return sit(it);
       mode = 'focus';
@@ -389,7 +412,20 @@ function init(root) {
         const ctx = {};
         if (it.id === 'camera') ctx.covers = await import('../music/tracks.js').then((m) => m.tracks.slice(0, 4)).catch(() => []);
         if (it.id === 'mailbox') ctx.line = FINAL_LINE;
-        if (active === it) ui.open(it.id, ctx);
+        if (active !== it) return;
+        ui.open(it.id, ctx);
+        // The stars only show at night: offer to switch the sky.
+        if (it.id === 'telescope' && !nightSetting) {
+          ui.ask('The stars only come out at night. Switch the sky to Night to see them?', [
+            { label: 'Switch to night', run: () => setSky('night') },
+            { label: 'Not now' }
+          ]);
+        }
+        // Standing objects: once it's open, she turns to face you.
+        if (FACE_VISITOR.has(it.id)) {
+          const v = it.view();
+          explorer.state.wantYaw = Math.atan2(v.pos.x - explorer.pos.x, v.pos.z - explorer.pos.z);
+        }
       }, delay);
       wake(4);
     }
@@ -402,8 +438,18 @@ function init(root) {
       clearTimeout(openTimer);
       it.close();
       ui.close();
+      ui.ask(null);
       active = null;
       mode = 'free';
+      // Done stargazing: offer the daytime sky again.
+      if (it.id === 'telescope' && nightSetting) {
+        setTimeout(() => ui.ask('Back to daylight?', [
+          { label: 'Switch to day', run: () => setSky('day') },
+          { label: 'Stay in the night' }
+        ]), 400);
+      }
+      // Up from the desk chair: a step back to where she stood.
+      if (it.seat) explorer.goTo([it.stand], () => {});
       // Ease back to walking from where the camera already is (no swing).
       explorer.state.camYaw = Math.atan2(explorer.pos.x - camera.position.x, explorer.pos.z - camera.position.z);
       explorer.state.softUntil = performance.now() + 2200;
@@ -601,13 +647,19 @@ function init(root) {
     let idleNext = 0;
     let idleLook = null;
     let idleKind = '';
+    let stillSince = 0;
     function idleBehaviour(now) {
       const still = explorer.state.speed < 0.1 && !explorer.state.route;
       if (mode !== 'free' || !still) {
         idleLook = null;
         idleNext = now + 3500;
+        stillSince = now;
         if (mode === 'free') explorer.state.wantYaw = null;
         return;
+      }
+      // Standing still: after a moment she turns round to face you (not her back).
+      if (now - stillSince > 700) {
+        explorer.state.wantYaw = Math.atan2(camera.position.x - explorer.pos.x, camera.position.z - explorer.pos.z);
       }
       if (now < idleNext) return;
       idleNext = now + 3000 + Math.random() * 3500;
@@ -615,10 +667,8 @@ function init(root) {
       idleKind = options[Math.floor(Math.random() * options.length)];
       const head = rig.headWorld(new THREE.Vector3());
       const fwd = new THREE.Vector3(Math.sin(explorer.state.yaw), 0, Math.cos(explorer.state.yaw));
-      explorer.state.wantYaw = null;
       if (idleKind === 'visitor') {
         idleLook = null;
-        explorer.state.wantYaw = Math.atan2(camera.position.x - explorer.pos.x, camera.position.z - explorer.pos.z) - 0.2;
         if (now - lastWave > 45000 && now - explorer.lastInput() > 15000) setTimeout(wave, 700);
       } else if (idleKind === 'sky') idleLook = head.clone().addScaledVector(fwd, 6).add(new THREE.Vector3(0, 7, 0));
       else if (idleKind === 'flowers') idleLook = explorer.pos.clone().addScaledVector(fwd, 2.4).add(new THREE.Vector3(0.8, 0, 0));
@@ -707,6 +757,9 @@ function init(root) {
     let currentNear = null;
     const fwdV = new THREE.Vector3();
     const panV = new THREE.Vector3();
+    let deskAmount = 0;
+    let lastDesk = null;
+    let nextPoint = 0;
 
     function frame(now) {
       if (dead) return;
@@ -732,8 +785,8 @@ function init(root) {
         if (introT >= 1) endIntro(false);
       }
 
-      // ── Night: the setting, or the telescope ──
-      const nightGoal = active && active.night ? 1 : nightSetting ? 1 : 0;
+      // ── Night: the setting (the telescope asks the visitor to switch) ──
+      const nightGoal = nightSetting ? 1 : 0;
       if (Math.abs(nightGoal - night) > 0.001) {
         night += Math.sign(nightGoal - night) * Math.min(Math.abs(nightGoal - night), dt * (reducedMotion ? 10 : 0.7));
         applyNight(night);
@@ -756,14 +809,25 @@ function init(root) {
       explorer.update(dt, { mode: camMode, view, reducedMotion, freeze });
       const pos = explorer.pos;
 
-      // Sitting: settle onto the seat.
-      sitAmount += ((mode === 'sit' ? 1 : 0) - sitAmount) * (1 - Math.exp(-dt * 3.5));
-      if (mode === 'sit' && seat) {
+      // Sitting: settle onto the seat (a bench, or the desk chair).
+      const seatNow = mode === 'sit' ? seat : mode === 'focus' && active && active.seat ? active : null;
+      sitAmount += ((seatNow ? 1 : 0) - sitAmount) * (1 - Math.exp(-dt * 3.5));
+      if (seatNow) {
         const k = 1 - Math.exp(-dt * 4);
-        pos.x += (seat.seat.x - pos.x) * k;
-        pos.z += (seat.seat.z - pos.z) * k;
-        pos.y += (seat.seat.y - pos.y) * k;
+        pos.x += (seatNow.seat.x - pos.x) * k;
+        pos.z += (seatNow.seat.z - pos.z) * k;
+        pos.y += (seatNow.seat.y - pos.y) * k;
       }
+      // At the desk: hands to the keyboard once seated; she points at the
+      // screen when the project changes, and now and then by herself.
+      const atDesk = mode === 'focus' && active && active.desk ? active : null;
+      deskAmount += ((atDesk && sitAmount > 0.6 ? 1 : 0) - deskAmount) * (1 - Math.exp(-dt * 3));
+      if (atDesk && deskAmount > 0.9 && now > nextPoint) {
+        nextPoint = now + 7000 + Math.random() * 4000;
+        if (atDesk.page) atDesk.page();
+      }
+      if (atDesk) lastDesk = atDesk;
+      const pointAmount = lastDesk && lastDesk.pointing ? lastDesk.pointing(dt) : 0;
       rig.root.position.set(pos.x, pos.y + Math.abs(Math.sin(explorer.state.walk.phase)) * 0.04 * explorer.state.walk.amount, pos.z);
       rig.root.rotation.y = explorer.state.yaw;
 
@@ -814,9 +878,14 @@ function init(root) {
         marker.userData.ready = true;
         marker.rotation.y += dt * 1.2;
         const inRange = mk === currentNear;
-        marker.material.emissiveIntensity = inRange ? 0.18 + Math.sin(time * 3) * 0.08 : 0.04;
-        marker.scale.setScalar(inRange ? 0.7 : 0.5).multiply(new THREE.Vector3(1, 1.5, 1));
+        const pulse = 0.5 + 0.5 * Math.sin(time * 3);
+        marker.material.emissiveIntensity = inRange ? 1.1 + pulse * 0.6 : 0.7;
+        marker.scale.setScalar(inRange ? 0.75 : 0.6).multiply(new THREE.Vector3(1, 1.5, 1));
+        halo.position.copy(marker.position);
+        halo.scale.setScalar((inRange ? 1.5 : 1.1) * (0.9 + pulse * 0.2));
+        halo.material.opacity = inRange ? 0.75 : 0.5;
       } else marker.userData.ready = false;
+      halo.visible = marker.visible;
 
       // ── Her face and gaze ──
       idleBehaviour(now);
@@ -870,7 +939,8 @@ function init(root) {
         face: { ...face, open, closed },
         waveT,
         walk: { amount: explorer.state.walk.amount, phase: explorer.state.walk.phase },
-        sit: sitAmount
+        sit: sitAmount,
+        desk: lastDesk && deskAmount > 0.001 ? { amount: deskAmount, point: pointAmount, keyL: lastDesk.desk.keyL, keyR: lastDesk.desk.keyR, screen: lastDesk.desk.screen } : null
       });
       if (waveT >= 0) {
         waveT += dt;

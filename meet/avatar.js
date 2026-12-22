@@ -1,9 +1,11 @@
 // Aya's avatar: her VRoid model (meet/avatar.vrm, driven by @pixiv/three-vrm),
 // or a rigged .glb, or the built-in figure. Moved unchanged from meet.js; the
-// only addition is an optional sitting pose (pose.sit, 0..1) for benches.
+// additions are an optional sitting pose (pose.sit, 0..1) for benches and the
+// desk chair, a working pose at the desk (pose.desk: hands on the keyboard,
+// typing, pointing at the screen), and a darker brown tint for her hair.
 //
 // Each rig: { root, eyeLevel, seatHeight, headWorld(out), bubbleAnchor(),
-//             update({ dt, time, look, headYaw, headPitch, face, waveT, walk, sit }) }
+//             update({ dt, time, look, headYaw, headPitch, face, waveT, walk, sit, desk }) }
 
 import { buildCharacter } from './character.js?v=hike3';
 
@@ -100,14 +102,23 @@ async function loadVRM(THREE, lowPower) {
   VRMUtils.rotateVRM0(vrm);
   // Keep graphics memory modest: textures at most 1024 px (512 on weak devices).
   shrinkTextures(vrm.scene, lowPower ? 512 : 1024);
+  // Her hair, a deeper dark brown than the model's own colour.
+  darkenHair(vrm.scene);
 
   const h = vrm.humanoid;
   const bone = (name) => h.getNormalizedBoneNode(name);
   const B = {
     hips: bone('hips'), spine: bone('spine'), chest: bone('chest'), neck: bone('neck'), head: bone('head'),
     lUpLeg: bone('leftUpperLeg'), rUpLeg: bone('rightUpperLeg'), lLeg: bone('leftLowerLeg'), rLeg: bone('rightLowerLeg'),
-    lArm: bone('leftUpperArm'), rArm: bone('rightUpperArm'), lFore: bone('leftLowerArm'), rFore: bone('rightLowerArm')
+    lArm: bone('leftUpperArm'), rArm: bone('rightUpperArm'), lFore: bone('leftLowerArm'), rFore: bone('rightLowerArm'),
+    lHand: bone('leftHand'), rHand: bone('rightHand')
   };
+  // Fingers (proximal, intermediate, distal), for typing and pointing.
+  const FINGERS = ['Index', 'Middle', 'Ring', 'Little'];
+  const fingers = { left: [], right: [] };
+  ['left', 'right'].forEach((side) => FINGERS.forEach((f, i) => {
+    fingers[side].push(['Proximal', 'Intermediate', 'Distal'].map((part) => bone(`${side}${f}${part}`)).concat(i));
+  }));
 
   // Scale her to the world (the built-in figure is ~3.1 units tall).
   vrm.scene.updateMatrixWorld(true);
@@ -127,6 +138,39 @@ async function loadVRM(THREE, lowPower) {
   const hipW = B.lUpLeg.getWorldPosition(new THREE.Vector3());
   const thighW = kneeW.distanceTo(hipW);
   const seatHeight = B.hips.getWorldPosition(new THREE.Vector3()).y - thighW - 0.09 * scale;
+  // Arm lengths, for reaching the keyboard and the screen.
+  const wp = (b) => b.getWorldPosition(new THREE.Vector3());
+  const upperLen = wp(B.lFore).distanceTo(wp(B.lArm));
+  const foreLen = B.lHand ? wp(B.lHand).distanceTo(wp(B.lFore)) : upperLen;
+  const ik = { S: new THREE.Vector3(), E: new THREE.Vector3(), T: new THREE.Vector3(), d: new THREE.Vector3(), p: new THREE.Vector3(), u: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), qt: new THREE.Quaternion(), pole: new THREE.Vector3(), aim: new THREE.Vector3() };
+  const REST = { left: new THREE.Vector3(1, 0, 0), right: new THREE.Vector3(-1, 0, 0) };
+  // Two-bone reach: turn the upper arm and forearm so the wrist lands on `target`.
+  function reach(upper, fore, side, target, poleLocal, k) {
+    if (!upper || !fore || k <= 0) return;
+    const { S, E, T, d, p, u, q, q2, qt, pole } = ik;
+    upper.getWorldPosition(S);
+    d.subVectors(target, S);
+    const dist = Math.max(0.05, Math.min((upperLen + foreLen) * 0.995, d.length()));
+    d.normalize();
+    T.copy(S).addScaledVector(d, dist);
+    const cosA = Math.max(-1, Math.min(1, (upperLen * upperLen + dist * dist - foreLen * foreLen) / (2 * upperLen * dist)));
+    const sinA = Math.sqrt(1 - cosA * cosA);
+    pole.copy(poleLocal).applyQuaternion(root.quaternion);
+    p.copy(pole).addScaledVector(d, -pole.dot(d)).normalize();
+    E.copy(S).addScaledVector(d, upperLen * cosA).addScaledVector(p, upperLen * sinA);
+    upper.parent.getWorldQuaternion(q);
+    u.subVectors(E, S).normalize().applyQuaternion(q2.copy(q).invert());
+    qt.setFromUnitVectors(REST[side], u);
+    upper.quaternion.slerp(qt, k);
+    q.multiply(upper.quaternion);
+    u.subVectors(T, E).normalize().applyQuaternion(q2.copy(q).invert());
+    qt.setFromUnitVectors(REST[side], u);
+    fore.quaternion.slerp(qt, k);
+  }
+  const POLE = { left: new THREE.Vector3(0.8, -1, -0.5), right: new THREE.Vector3(-0.8, -1, -0.5) };
+  const wristL = new THREE.Vector3();
+  const wristR = new THREE.Vector3();
+  const towards = new THREE.Vector3();
 
   const lookTarget = new THREE.Object3D();
   if (vrm.lookAt) vrm.lookAt.target = lookTarget;
@@ -145,7 +189,7 @@ async function loadVRM(THREE, lowPower) {
       // Beside her head, on her left (the viewer's right), not over the face.
       return B.head.localToWorld(tmp.set(0.2, 0.12, 0));
     },
-    update({ dt, time, look, headYaw, headPitch, face, waveT, walk = { amount: 0, phase: 0 }, sit = 0 }) {
+    update({ dt, time, look, headYaw, headPitch, face, waveT, walk = { amount: 0, phase: 0 }, sit = 0, desk = null }) {
       const a = walk.amount;
       const still = 1 - a;
       const sw = Math.sin(walk.phase) * a;
@@ -182,6 +226,50 @@ async function loadVRM(THREE, lowPower) {
         B.hips.position.y -= (thighW / scale) * k;
         if (B.spine) B.spine.rotation.x += 0.06 * k;
       }
+      // At the desk (added): lean in a little, hands on the keyboard, fingers
+      // typing; now and then the right hand rises to point at the screen.
+      const dk = desk ? desk.amount * desk.amount * (3 - 2 * desk.amount) : 0;
+      const point = desk ? desk.point || 0 : 0;
+      if (dk > 0.001) {
+        if (B.spine) B.spine.rotation.x += 0.1 * dk;
+        root.updateMatrixWorld(true);
+        // Wrists sit a hand's length short of the keys, towards her.
+        const hand = foreLen * 0.55;
+        towards.set(0, 0, -1).applyQuaternion(root.quaternion);
+        wristL.copy(desk.keyL).addScaledVector(towards, hand).add(ik.aim.set(0, 0.06, 0));
+        wristR.copy(desk.keyR).addScaledVector(towards, hand).add(ik.aim.set(0, 0.06, 0));
+        if (point > 0) {
+          // Point: the wrist stops a hand and a bit short of the screen.
+          B.rArm.getWorldPosition(ik.S);
+          ik.aim.subVectors(desk.screen, ik.S).normalize();
+          ik.T.copy(desk.screen).addScaledVector(ik.aim, -hand * 1.6);
+          wristR.lerp(ik.T, point);
+        }
+        reach(B.lArm, B.lFore, 'left', wristL, POLE.left, dk);
+        reach(B.rArm, B.rFore, 'right', wristR, POLE.right, dk);
+        if (B.lHand) B.lHand.rotation.set(0, 0, -0.18 * dk);
+        if (B.rHand) B.rHand.rotation.set(0, 0, (0.18 - point * 0.3) * dk);
+      } else {
+        if (B.lHand) B.lHand.rotation.set(0, 0, 0);
+        if (B.rHand) B.rHand.rotation.set(0, 0, 0);
+      }
+      // Fingers: straight (the model's rest) unless working at the desk.
+      ['left', 'right'].forEach((side) => {
+        const s = side === 'left' ? -1 : 1; // curl direction
+        fingers[side].forEach(([p1, p2, p3, i]) => {
+          let curl = 0;
+          if (dk > 0.001) {
+            const tap = Math.max(0, Math.sin(time * 11 + i * 1.9 + (s > 0 ? 0.8 : 0))) ** 3 * 0.35;
+            curl = 0.38 + tap * (1 - point);
+            // Pointing: index straight, the others folded.
+            if (side === 'right' && point > 0) curl += (i === 0 ? -0.38 : 0.9) * point;
+            curl *= dk;
+          }
+          if (p1) p1.rotation.set(0, 0, s * curl);
+          if (p2) p2.rotation.set(0, 0, s * curl * 0.9);
+          if (p3) p3.rotation.set(0, 0, s * curl * 0.7);
+        });
+      });
       // Expressions, kept subtle and natural.
       set('happy', face.smile * 0.38);
       set('relaxed', face.smile * 0.35 + face.squint * 0.2);
@@ -193,6 +281,21 @@ async function loadVRM(THREE, lowPower) {
       vrm.update(dt);
     }
   };
+}
+
+// Deepen the hair colour (the hair materials are named …_HAIR in VRoid).
+function darkenHair(root) {
+  const tint = [0.36, 0.3, 0.27];
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+      if (!m || !/hair/i.test(m.name || '') || m.userData.darkened) return;
+      m.userData.darkened = true;
+      if (m.color) m.color.setRGB(m.color.r * tint[0], m.color.g * tint[1], m.color.b * tint[2]);
+      if (m.shadeColorFactor) m.shadeColorFactor.setRGB(m.shadeColorFactor.r * tint[0] * 0.9, m.shadeColorFactor.g * tint[1] * 0.9, m.shadeColorFactor.b * tint[2] * 0.9);
+      if (m.uniforms && m.uniforms.litFactor && !m.color) m.uniforms.litFactor.value.multiply({ r: tint[0], g: tint[1], b: tint[2] });
+    });
+  });
 }
 
 function shrinkTextures(root, max) {

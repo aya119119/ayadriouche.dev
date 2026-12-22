@@ -47,7 +47,7 @@ const LANDSCAPE = {
 const PORTRAIT = {
   home: { pos: [16, 9, 112], target: [0, 1, 0], sx: 0.28, sy: -0.39, fov: 34, dolly: [0, 6, 30] },
   about: { pos: [-40, 70, 120], target: [0, 0, 0], sx: 0.36, sy: -0.36, fov: 34, dolly: [-20, 30, 60] },
-  experiences: { pos: [26, 6, 60], target: [0, 0, 0], sx: 0.52, sy: -0.34, fov: 36, dolly: [20, -4, 40] },
+  experiences: { pos: [26, 6, 60], target: [0, 0, 0], sx: 0.78, sy: -0.62, fov: 36, dolly: [20, -4, 40] },
   projects: { pos: [0, 30, 150], target: [0, 120, 600], sx: 0, sy: 0, fov: 36 },
   toolkit: { toolkit: true, fov: 36 },
   community: { pos: [-120, -30, 260], target: [0, 0, 0], sx: 0.34, sy: -0.37, fov: 34, dolly: [-40, 0, 80] },

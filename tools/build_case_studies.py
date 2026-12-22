@@ -435,10 +435,21 @@ def media(p, key, label, ratio, kind):
 
 
 def demo(p):
-    """A demo video slot: site/site.js plays videos/<slug>-demo.mp4 once that file exists."""
-    src = f'videos/{p["slug"]}-demo.mp4'
-    label = f'{p["name"]} — demo video'
-    return slot((' cs-media--wide', f'data-video="{src}"'), 'Video placeholder', label, src, p.get('demo_ratio', '16 / 9'))
+    """Demo video slots: site/site.js plays videos/<slug>-<key>.mp4 once that file
+    exists. Most projects have one video (key "demo"); demo_parts lists several,
+    shown one after another with a small label."""
+    parts = p.get('demo_parts')
+    if not parts:
+        src = f'videos/{p["slug"]}-demo.mp4'
+        label = f'{p["name"]} — demo video'
+        return slot((' cs-media--wide', f'data-video="{src}"'), 'Video placeholder', label, src, p.get('demo_ratio', '16 / 9'))
+    out = []
+    for key, part in parts:
+        src = f'videos/{p["slug"]}-{key}.mp4'
+        label = f'{p["name"]} — demo video, {part.lower()}'
+        out.append(f'<p class="cs-part">{part}</p>\n          '
+                   + slot((' cs-media--wide', f'data-video="{src}"'), 'Video placeholder', label, src, p.get('demo_ratio', '16 / 9')))
+    return '\n          '.join(out)
 
 
 TAGLINES = {

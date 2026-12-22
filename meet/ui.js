@@ -4,10 +4,10 @@
 // for each object, its own panel: notebook pages, a computer screen, the
 // telescope's eyepiece, a polaroid, a letter, the trail sign's arms.
 //
-// createUI(stage, on) → { hint, place, progress, toast, open, close, isOpen,
+// createUI(stage, on) → { hint, place, progress, toast, ask, open, close, isOpen,
 //   help, intro, flash, settings, touch, staticStory(root) }
 
-import { NOTEBOOK, PROJECTS, SKY, PHOTOS, CONTACT, DESTINATIONS } from './content.js';
+import { NOTEBOOK, PROJECTS, SKY, PHOTOS, CONTACT, DESTINATIONS, LETTER } from './content.js';
 
 const OBJECTS = ['sign', 'notebook', 'computer', 'telescope', 'camera', 'mailbox'];
 const NAMES = { sign: 'Trail sign', notebook: 'Notebook', computer: 'Computer', telescope: 'Telescope', camera: 'Camera', mailbox: 'Mailbox' };
@@ -44,6 +44,7 @@ export function createUI(stage, on) {
     <div class="mx-progress" aria-label="Objects found"><span class="mx-marks"></span><span class="mx-count"></span></div>
     <p class="mx-hint" hidden><kbd>E</kbd><span></span></p>
     <p class="mx-toast" aria-live="polite"></p>
+    <div class="mx-ask" role="dialog" aria-live="polite" hidden><p class="mx-ask-text"></p><div class="mx-ask-actions"></div></div>
     <div class="mx-help" hidden>
       <p class="mx-help-title">Explore at your own pace</p>
       <ul class="mx-keys mx-keys--desk">
@@ -137,6 +138,33 @@ export function createUI(stage, on) {
     el.classList.add('is-on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => el.classList.remove('is-on'), 3200);
+  }
+  // A small question with one or two answers (e.g. switch the sky to night).
+  const askEl = $('.mx-ask');
+  let askTimer = 0;
+  function ask(text, actions = [], ms = 25000) {
+    clearTimeout(askTimer);
+    if (!text) {
+      askEl.hidden = true;
+      return;
+    }
+    askEl.querySelector('.mx-ask-text').textContent = text;
+    const row = askEl.querySelector('.mx-ask-actions');
+    row.innerHTML = '';
+    actions.forEach((a, k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = k ? 'mx-ask-btn' : 'mx-ask-btn is-main';
+      b.textContent = a.label;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        askEl.hidden = true;
+        if (a.run) a.run();
+      });
+      row.append(b);
+    });
+    askEl.hidden = false;
+    askTimer = setTimeout(() => { askEl.hidden = true; }, ms);
   }
   function help(show) {
     $('.mx-help').hidden = !show;
@@ -253,12 +281,12 @@ export function createUI(stage, on) {
         <p class="mx-links"><a href="#projects/${p.slug}" class="mx-focus">Read the case study →</a>${p.repo ? `<a href="${p.repo}" target="_blank" rel="noopener">Code ↗</a>` : '<span>No public repository</span>'}</p>
         <div class="mx-pager"><button type="button" class="mx-prev" aria-label="Previous project">‹</button><button type="button" class="mx-next" aria-label="Next project">›</button></div>`;
       view.classList.add('is-in');
-      view.querySelector('.mx-prev').addEventListener('click', () => { i = (i + PROJECTS.length - 1) % PROJECTS.length; render(); });
-      view.querySelector('.mx-next').addEventListener('click', () => { i = (i + 1) % PROJECTS.length; render(); });
+      view.querySelector('.mx-prev').addEventListener('click', () => { i = (i + PROJECTS.length - 1) % PROJECTS.length; render(); on.page(); });
+      view.querySelector('.mx-next').addEventListener('click', () => { i = (i + 1) % PROJECTS.length; render(); on.page(); });
       view.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => on.leave()));
       panel.querySelectorAll('.mx-projlist button').forEach((b) => b.setAttribute('aria-current', String(Number(b.dataset.k) === i)));
     }
-    panel.querySelectorAll('.mx-projlist button').forEach((b) => b.addEventListener('click', () => { i = Number(b.dataset.k); render(); }));
+    panel.querySelectorAll('.mx-projlist button').forEach((b) => b.addEventListener('click', () => { i = Number(b.dataset.k); render(); on.page(); }));
     render();
   }
 
@@ -324,24 +352,20 @@ export function createUI(stage, on) {
     render();
   }
 
-  // The letter: aged paper, an old-fashioned italic hand, her signature.
-  // The two script fonts load only when a letter is opened.
-  function letterFonts() {
-    if (document.getElementById('mx-letter-fonts')) return;
-    const l = document.createElement('link');
-    l.id = 'mx-letter-fonts';
-    l.rel = 'stylesheet';
-    l.href = 'https://fonts.googleapis.com/css2?family=Petit+Formal+Script&family=Mrs+Saint+Delafield&display=swap';
-    document.head.append(l);
-  }
-  function mailboxPanel({ line }) {
+  // The letter: aged paper, an old-fashioned italic hand, her signature
+  // (the two script fonts are in the site's font link; the browser fetches
+  // them only when a letter is opened).
+  function mailboxPanel() {
     panel.setAttribute('aria-label', 'A letter from Aya');
     panel.innerHTML = `${closeBtn}
       <div class="mx-letter">
-        <p class="mx-dear">Dear visitor,</p>
-        <p>${line}</p>
+        <p class="mx-dear">${LETTER.greeting}</p>
+        ${LETTER.body.map((t) => `<p class="mx-hand">${t}</p>`).join('')}
         <ul class="mx-contact">${CONTACT.map((c, k) => `<li><span>${c.label}</span><a class="${k ? '' : 'mx-focus'}" href="${c.href}"${/^https?:/.test(c.href) ? ' target="_blank" rel="noopener"' : ''}${/\.pdf$/.test(c.href) ? ' download' : ''}>${c.value}</a></li>`).join('')}</ul>
-        <p class="mx-sign">— Aya</p>
+        <p class="mx-closing-line">${LETTER.closing}</p>
+        <p class="mx-sign" aria-label="${LETTER.signature}">${LETTER.signature}
+          <svg class="mx-flourish" viewBox="0 0 200 30" aria-hidden="true"><path d="M4 20 C 40 8, 70 26, 110 16 S 170 6, 196 14"/><path d="M60 24 C 90 20, 120 22, 150 19"/></svg>
+        </p>
         <span class="mx-seal" aria-hidden="true"></span>
       </div>
       <p class="mx-note">You can keep exploring — the valley stays open.</p>`;
@@ -395,7 +419,7 @@ export function createUI(stage, on) {
   }
 
   return {
-    root, hint, place, progress, toast, open, close, help, intro, flash, settings, touch, staticStory,
+    root, hint, place, progress, toast, ask, open, close, help, intro, flash, settings, touch, staticStory,
     isOpen: () => openKind,
     panelEl: panel
   };

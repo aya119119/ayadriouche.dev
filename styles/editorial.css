@@ -355,3 +355,345 @@ body[data-room="universe"] { --accent: #b9bbbf; --accent-2: #e9e7e2; }
     display: none;
   }
 }
+
+/* ── Shared details: links and tags ───────────────────────────────────── */
+.text-link {
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.tag {
+  border-radius: 999px;
+  color: var(--secondary);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.02em;
+}
+
+/* A small mono label used as a section's quiet heading. */
+.about-label,
+.xpe-label,
+.projects-meta,
+.about-portrait figcaption,
+.xpe-when {
+  font-family: var(--mono);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* ══ About: a magazine spread ═════════════════════════════════════════════
+   The portrait on the left, set a little low; the introduction large on the
+   right, in the grotesk with the serif for the closing words. */
+.about .about-spread {
+  grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1.28fr);
+  align-items: start;
+  gap: clamp(2.5rem, 7vw, 8rem);
+  margin-bottom: 0;
+}
+
+.about .about-portrait {
+  max-width: clamp(260px, 26vw, 420px);
+  margin-top: clamp(2rem, 10vh, 6rem);
+}
+
+.about .about-portrait figcaption {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.8rem;
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+
+.about .about-label {
+  margin: 0 0 clamp(1.4rem, 4vh, 2.4rem) !important;
+  color: var(--muted);
+  font-size: 0.7rem !important;
+  line-height: 1;
+}
+
+.about .about-label::before {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-right: 0.7rem;
+  border-radius: 50%;
+  background: var(--burgundy);
+  vertical-align: 0.15em;
+  content: "";
+}
+
+.about .about-lede {
+  max-width: 22ch;
+  margin: 0 0 clamp(1.8rem, 5vh, 3rem);
+  color: var(--paper);
+  font-size: clamp(1.9rem, 3.4vw, 3.5rem) !important;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.08 !important;
+}
+
+.about .about-lede em {
+  color: var(--silver);
+  font-family: var(--serif);
+  font-style: italic;
+  letter-spacing: -0.01em;
+}
+
+.about-text {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.2rem, 3vw, 3rem);
+  max-width: 46rem;
+  margin: 0 0 clamp(1.8rem, 5vh, 3rem);
+}
+
+.about-text p {
+  margin: 0;
+  color: var(--secondary);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.about .about-ids {
+  max-width: 46rem;
+}
+
+.about .about-ids dt {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+.about .about-ids dd {
+  font-family: var(--sans);
+  font-size: 0.98rem !important;
+  font-weight: 450;
+}
+
+@media (max-width: 900px) {
+  .about .about-spread {
+    grid-template-columns: 1fr;
+  }
+
+  .about .about-portrait {
+    max-width: 280px;
+    margin-top: 0;
+  }
+
+  .about-text {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ══ Experience: a year, then the work ════════════════════════════════════
+   One entry set like a printed timeline: the year large in the serif on the
+   left, the role and what it involved on the right, technical and product
+   side by side. */
+.xpe {
+  display: grid;
+  gap: clamp(2rem, 6vh, 4rem);
+}
+
+.experiences .xpe-title {
+  margin: 0;
+  font-size: var(--t-title) !important;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.xpe-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+  gap: clamp(2rem, 6vw, 7rem);
+  padding-top: clamp(1.5rem, 4vh, 2.5rem);
+  border-top: 1px solid var(--line);
+}
+
+.xpe-when {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.xpe-year {
+  margin-bottom: 0.6rem;
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: clamp(4.5rem, 9vw, 9rem);
+  font-style: italic;
+  font-weight: 300;
+  letter-spacing: -0.03em;
+  line-height: 0.85;
+  text-transform: none;
+}
+
+.xpe-org {
+  margin: 0 0 0.6rem;
+  color: var(--secondary);
+  font-size: 0.95rem;
+}
+
+.xpe-role {
+  margin: 0 0 clamp(1.6rem, 4vh, 2.4rem);
+  font-size: clamp(2rem, 3.6vw, 3.4rem) !important;
+  font-weight: 450;
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.xpe-role em {
+  color: var(--silver);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+}
+
+.xpe-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  margin-bottom: clamp(1.6rem, 4vh, 2.4rem);
+}
+
+.xpe-label {
+  margin: 0 0 0.8rem;
+  color: var(--muted);
+  font-size: 0.66rem;
+}
+
+.xpe-cols ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.xpe-cols li {
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--line);
+  color: var(--paper);
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.xpe-body .tag-list {
+  margin-bottom: 1.6rem;
+}
+
+@media (max-width: 900px) {
+  .xpe-entry,
+  .xpe-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ══ Case-study screenshots open full screen (site/lightbox.js) ══════════ */
+.cs-media img[data-zoom] {
+  cursor: zoom-in;
+  transition: opacity 240ms ease;
+}
+
+.cs-media img[data-zoom]:hover {
+  opacity: 0.9;
+}
+
+.cs-media img[data-zoom]:focus-visible {
+  outline: 1px solid var(--paper);
+  outline-offset: 4px;
+}
+
+.lightbox {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  padding: clamp(1rem, 4vw, 3.5rem);
+  background: rgba(8, 8, 8, 0.94);
+  cursor: zoom-out;
+  opacity: 0;
+  transition: opacity 250ms ease;
+}
+
+.lightbox.is-open {
+  opacity: 1;
+}
+
+.lightbox img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(100vh - 7rem);
+  max-height: calc(100dvh - 7rem);
+  border: 1px solid var(--line-strong);
+  cursor: default;
+  object-fit: contain;
+  transform: scale(0.98);
+  transition: transform 400ms var(--ease-soft);
+}
+
+.lightbox.is-open img {
+  transform: none;
+}
+
+.lightbox-caption {
+  max-width: 60rem;
+  margin: 0;
+  color: var(--secondary);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: clamp(0.8rem, 2vw, 1.5rem);
+  right: clamp(0.8rem, 2vw, 1.5rem);
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 50%;
+  background: rgba(17, 18, 20, 0.8);
+  color: var(--paper);
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lightbox-close:hover,
+.lightbox-close:focus-visible {
+  border-color: var(--paper);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lightbox,
+  .lightbox img {
+    transition: none;
+  }
+}
+
+/* Demo videos in several parts (MoodScope): a small label above each. */
+.cs-part {
+  margin: 1.6rem 0 0.6rem;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.cs-part:first-of-type {
+  margin-top: 1rem;
+}

@@ -96,6 +96,18 @@ export const PHOTOS = [
   { video: 'meet/media/fred.mp4', poster: 'meet/media/fred.jpg', caption: 'My favourite singer is Fred again..' }
 ];
 
+// The mailbox letter, written by hand: the lines are the ones already used in
+// the world (the closing line, and the last page of the notebook).
+export const LETTER = {
+  greeting: 'Dear visitor,',
+  body: [
+    'Enjoyed the little journey? I’d love to hear what you’re building.',
+    'Have a project you want to shape? An internship, a collaboration or just an idea — let’s build it together.'
+  ],
+  closing: 'Warmly,',
+  signature: 'Aya Driouche'
+};
+
 // The mailbox letter: the contact links already on the site.
 export const CONTACT = [
   { label: 'Email', value: 'aya.driouche@eidia.ueuromed.org', href: 'mailto:aya.driouche@eidia.ueuromed.org' },

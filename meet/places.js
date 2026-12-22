@@ -184,7 +184,10 @@ export function buildPlaces(THREE, world, { seatHeight = 0.95, lowPower = false,
     });
   }
 
-  // ═══ 3. The computer under a pergola ═════════════════════════════════════
+  // ═══ 3. The computer under a pergola: a real desk and a chair ══════════
+  // A walnut desk on a black steel frame, a felt desk mat, the laptop, an
+  // architect's lamp, a mug, books and a plant — and a cognac leather office
+  // chair to match the wood. Aya sits down to show her projects.
   {
     const L = LAYOUT.computer;
     const P = place(L, L.trail[0], L.trail[1]);
@@ -193,15 +196,41 @@ export function buildPlaces(THREE, world, { seatHeight = 0.95, lowPower = false,
     box(4.3, 0.16, 0.16, M.wood, P.g, 0, 3.95, -1.3);
     box(4.3, 0.16, 0.16, M.wood, P.g, 0, 3.95, 1.5);
     for (let k = 0; k < 7; k++) box(0.09, 0.1, 3.3, M.wood, P.g, -1.8 + k * 0.6, 4.07, 0.1);
-    // Desk.
-    box(2.3, 0.08, 1.0, M.wood, P.g, 0, 1.46, -0.6);
-    [[-1.05, -1.0], [1.05, -1.0], [-1.05, -0.2], [1.05, -0.2]].forEach(([x, z]) => box(0.07, 1.42, 0.07, M.darkWood, P.g, x, 0.71, z));
+
+    const walnut = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.48, map: walnutTexture(THREE) });
+    const walnutEdge = new THREE.MeshStandardMaterial({ color: 0x5a3a24, roughness: 0.5 });
+    const steel = new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.42, metalness: 0.6 });
+    const leather = new THREE.MeshStandardMaterial({ color: 0x8a5434, roughness: 0.52, map: leatherTexture(THREE) });
+    const leatherDark = new THREE.MeshStandardMaterial({ color: 0x6b3f26, roughness: 0.55 });
+    const felt = new THREE.MeshStandardMaterial({ color: 0x5f6448, roughness: 0.95 });
+    const ceramic = new THREE.MeshStandardMaterial({ color: 0xf1eee8, roughness: 0.35 });
+    const leaf = new THREE.MeshStandardMaterial({ color: 0x2f5a2c, roughness: 0.7, side: THREE.DoubleSide });
+
+    // ── Desk: top at a seated elbow's height for her ──
+    const top = seatHeight + 0.56; // desk surface
+    const dz = -0.6; // desk centre (the desk's back is towards -z)
+    const th = 0.07;
+    const deskTop = box(2.4, th, 1.2, walnut, P.g, 0, top - th / 2, dz);
+    deskTop.material.map.repeat.set(1, 1);
+    box(2.4, th - 0.01, 0.012, walnutEdge, P.g, 0, top - th / 2, dz + 0.606); // front edge
+    // Steel frame: two columns with feet, a beam under the top.
+    [-1.0, 1.0].forEach((x) => {
+      box(0.1, top - th - 0.06, 0.07, steel, P.g, x, (top - th - 0.06) / 2 + 0.04, dz - 0.05);
+      box(0.08, 0.05, 1.1, steel, P.g, x, 0.025, dz - 0.02);
+      box(0.06, 0.05, 1.05, steel, P.g, x, top - th - 0.03, dz);
+    });
+    box(2.0, 0.06, 0.06, steel, P.g, 0, top - th - 0.04, dz - 0.25);
+    box(0.16, 0.025, 0.06, M.black, P.g, 0.9, top - th - 0.02, dz + 0.56); // height control
+    // Desk mat.
+    box(1.35, 0.008, 0.6, felt, P.g, 0.05, top + 0.004, dz + 0.24);
+
     // Laptop: brushed silver; the lid opens and the screen wakes.
     const lap = new THREE.Group();
-    lap.position.set(0, 1.5, -0.62);
+    lap.position.set(0, top + 0.008, dz + 0.2);
     P.g.add(lap);
     box(0.72, 0.03, 0.5, M.silver, lap, 0, 0.015, 0);
     mesh(new THREE.PlaneGeometry(0.6, 0.22), M.black, lap, 0, 0.031, -0.06).rotation.x = -Math.PI / 2;
+    mesh(new THREE.PlaneGeometry(0.2, 0.12), new THREE.MeshStandardMaterial({ color: 0xb9bcc2, metalness: 0.8, roughness: 0.3 }), lap, 0, 0.031, 0.15).rotation.x = -Math.PI / 2;
     const lid = new THREE.Group();
     lid.position.set(0, 0.03, -0.25);
     lap.add(lid);
@@ -211,31 +240,118 @@ export function buildPlaces(THREE, world, { seatHeight = 0.95, lowPower = false,
     const screen = mesh(new THREE.PlaneGeometry(0.64, 0.42), screenMat, lid, 0, -0.001, 0.25);
     screen.rotation.x = Math.PI / 2;
     screen.castShadow = false;
-    const glow = new THREE.PointLight(0x8fa6ff, 0, 3, 2);
+    const glow = new THREE.PointLight(0xfff1e0, 0, 3, 2);
     glow.position.set(0, 0.35, 0.3);
     lap.add(glow);
-    // A white mug and a small plant.
-    cyl(0.06, 0.055, 0.13, M.white, P.g, 0.7, 1.565, -0.45, 14);
-    cyl(0.08, 0.06, 0.12, M.stone, P.g, -0.8, 1.56, -0.8, 10);
-    mesh(new THREE.ConeGeometry(0.1, 0.26, 7), new THREE.MeshStandardMaterial({ color: 0x3f6b35, roughness: 0.8 }), P.g, -0.8, 1.75, -0.8);
-    // A stool.
-    cyl(0.28, 0.28, 0.07, M.wood, P.g, 0, 0.95, 0.35, 16);
-    cyl(0.05, 0.07, 0.92, M.darkWood, P.g, 0, 0.46, 0.35, 8);
-    addBox(P, 0, -0.6, 1.2, 0.55);
+    // A wireless mouse on the mat.
+    mesh(new THREE.SphereGeometry(0.06, 16, 10), M.black, P.g, 0.55, top + 0.02, dz + 0.32).scale.set(0.7, 0.35, 1);
+
+    // Architect's lamp (black), back left, with a warm bulb.
+    const lampG = new THREE.Group();
+    lampG.position.set(-0.95, top, dz - 0.3);
+    lampG.rotation.y = 0.5;
+    P.g.add(lampG);
+    cyl(0.12, 0.13, 0.035, steel, lampG, 0, 0.018, 0, 20);
+    // Two straight arms between joints, and a cone shade at the end.
+    const rod = (from, to) => {
+      const d = new THREE.Vector3().subVectors(to, from);
+      const r = cyl(0.016, 0.016, d.length(), steel, lampG, (from.x + to.x) / 2, (from.y + to.y) / 2, (from.z + to.z) / 2, 8);
+      r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize());
+    };
+    const j0 = new THREE.Vector3(0, 0.035, 0);
+    const j1 = new THREE.Vector3(0, 0.62, -0.12);
+    const j2 = new THREE.Vector3(0, 0.8, 0.36);
+    rod(j0, j1);
+    rod(j1, j2);
+    mesh(new THREE.SphereGeometry(0.028, 10, 8), steel, lampG, j1.x, j1.y, j1.z);
+    const shade = mesh(new THREE.ConeGeometry(0.12, 0.2, 20, 1, true), new THREE.MeshStandardMaterial({ color: 0x1b1c1f, roughness: 0.4, metalness: 0.5, side: THREE.DoubleSide }), lampG, 0, 0.74, 0.44);
+    shade.rotation.x = -0.7; // opening points down and forward
+    const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfff1d6, emissive: 0xffc27a, emissiveIntensity: 0 });
+    mesh(new THREE.SphereGeometry(0.04, 12, 10), bulbMat, lampG, 0, 0.67, 0.49);
+    const lampLight = new THREE.PointLight(0xffc27a, 0, 5, 2);
+    lampLight.position.copy(P.local(-0.75, top + 0.55, dz + 0.1));
+    group.add(lampLight);
+
+    // A white mug, two books, a potted plant.
+    cyl(0.055, 0.05, 0.12, ceramic, P.g, 0.82, top + 0.06, dz + 0.05, 18);
+    mesh(new THREE.TorusGeometry(0.032, 0.01, 8, 14), ceramic, P.g, 0.88, top + 0.065, dz + 0.05).rotation.y = Math.PI / 2;
+    box(0.34, 0.05, 0.24, new THREE.MeshStandardMaterial({ color: 0x23252a, roughness: 0.8 }), P.g, 0.78, top + 0.025, dz - 0.28).rotation.y = 0.15;
+    box(0.3, 0.045, 0.22, new THREE.MeshStandardMaterial({ color: 0x8e303b, roughness: 0.8 }), P.g, 0.76, top + 0.072, dz - 0.27).rotation.y = 0.05;
+    cyl(0.09, 0.07, 0.15, ceramic, P.g, 0.55, top + 0.075, dz - 0.32, 16);
+    for (let k = 0; k < 9; k++) {
+      const ang = (k / 9) * Math.PI * 2;
+      const lf = mesh(new THREE.SphereGeometry(0.06, 8, 6), leaf, P.g, 0.55 + Math.cos(ang) * 0.06, top + 0.2 + (k % 3) * 0.05, dz - 0.32 + Math.sin(ang) * 0.06);
+      lf.scale.set(0.6, 0.18, 1);
+      lf.rotation.set(0.5 * Math.sin(ang), ang, 0.6 * Math.cos(ang));
+    }
+
+    // ── Office chair: cognac leather, black five-star base, facing the desk ──
+    const chairZ = 0.5;
+    const chair = new THREE.Group();
+    chair.position.set(0, 0, chairZ);
+    P.g.add(chair);
+    const seatH = seatHeight;
+    for (let k = 0; k < 5; k++) {
+      const ang = (k / 5) * Math.PI * 2;
+      const legM = box(0.07, 0.06, 0.6, steel, chair, Math.sin(ang) * 0.3, 0.11, Math.cos(ang) * 0.3);
+      legM.rotation.y = ang;
+      mesh(new THREE.SphereGeometry(0.06, 10, 8), M.black, chair, Math.sin(ang) * 0.6, 0.06, Math.cos(ang) * 0.6);
+    }
+    cyl(0.045, 0.045, seatH - 0.2, M.chrome, chair, 0, (seatH - 0.2) / 2 + 0.1, 0, 12);
+    cyl(0.08, 0.1, 0.12, steel, chair, 0, 0.15, 0, 14);
+    // Seat cushion and the back (the back is behind her, towards +z).
+    const cushion = mesh(new THREE.CylinderGeometry(0.47, 0.47, 0.14, 32), leather, chair, 0, seatH - 0.07, 0.02);
+    cushion.scale.set(1, 1, 0.95);
+    box(0.6, 0.05, 0.6, steel, chair, 0, seatH - 0.16, 0);
+    box(0.08, 0.7, 0.06, steel, chair, 0, seatH + 0.15, 0.47).rotation.x = -0.1;
+    const back = mesh(new THREE.CapsuleGeometry(0.3, 0.55, 6, 18), leather, chair, 0, seatH + 0.8, 0.52);
+    back.scale.set(1.3, 1, 0.3);
+    back.rotation.x = -0.12;
+    // Stitched channels on the back.
+    [-0.14, 0.14].forEach((x) => box(0.012, 0.7, 0.012, leatherDark, chair, x, seatH + 0.8, 0.43).rotation.x = -0.12);
+    // Arm rests.
+    [-1, 1].forEach((side) => {
+      box(0.05, 0.4, 0.05, steel, chair, side * 0.5, seatH + 0.08, 0.1);
+      box(0.1, 0.045, 0.46, leatherDark, chair, side * 0.5, seatH + 0.29, 0.04);
+    });
+
+    addBox(P, 0, dz, 1.22, 0.62);
+    addCircle(P, 0, chairZ + 0.3, 0.35);
     [[-1.9, -1.3], [1.9, -1.3], [-1.9, 1.5], [1.9, 1.5]].forEach(([x, z]) => addCircle(P, x, z, 0.25));
     const a = anim(1.5);
+    // Where her hands go: the keyboard, and the middle of the screen.
+    const keyL = P.local(-0.13, top + 0.045, dz + 0.2);
+    const keyR = P.local(0.13, top + 0.045, dz + 0.2);
+    const screenPt = P.local(0.02, top + 0.26, dz - 0.03);
+    let pointT = -1;
     items.push({
-      id: 'computer', kind: 'object', label: 'Wake the computer',
-      pos: P.local(0, 2.5, -0.6), stand: P.local(0.35, 0, 0.75), face: P.local(0, 1.6, -0.6), radius: 4.5,
-      view: () => ({ pos: P.local(-1.45, 2.85, 1.55), look: P.local(0, 1.62, -0.65) }),
+      id: 'computer', kind: 'object', label: 'Sit at the desk',
+      pos: P.local(0, top + 1.1, dz), stand: P.local(1.0, 0, chairZ + 0.2), face: P.local(0, top + 0.2, dz), radius: 4.5,
+      // She sits on the chair, facing the desk (-z).
+      seat: P.local(0, 0, chairZ - 0.02), facing: P.rot + Math.PI,
+      desk: { keyL, keyR, screen: screenPt },
+      // Seen from the front-right, so her face shows as she works.
+      view: () => ({ pos: P.local(3.1, top + 1.5, dz - 1.2), look: P.local(-0.05, top + 0.5, chairZ - 0.5) }),
       hit: P.g,
-      open() { a.to = 1; },
-      close() { a.to = 0; },
+      open() { a.to = 1; pointT = 0.6; },
+      close() { a.to = 0; pointT = -1; },
+      page() { pointT = 0; },
+      // 0..1 while she points at the screen (set by page turns, and now and then).
+      pointing(dt) {
+        if (pointT >= 0) {
+          pointT += dt;
+          if (pointT > 2.4) pointT = -1;
+        }
+        if (pointT < 0) return 0;
+        return Math.min(1, pointT / 0.45) * Math.min(1, Math.max(0, (2.4 - pointT) / 0.5));
+      },
       update(time) {
         lid.rotation.x = -0.04 - ease(Math.min(1, a.t * 1.4)) * 1.86;
         const on = Math.max(0, (a.t - 0.45) / 0.55);
         screenMat.color.setScalar(on);
         glow.intensity = on * 1.6;
+        bulbMat.emissiveIntensity = on * 2.2;
+        lampLight.intensity = on * 3.5;
       }
     });
   }
@@ -320,7 +436,8 @@ export function buildPlaces(THREE, world, { seatHeight = 0.95, lowPower = false,
       view() {
         tube.getWorldDirection(dir);
         return {
-          pos: mountW.clone().addScaledVector(dir, -1.5).add(new THREE.Vector3(0, 0.25, 0)),
+          // Just past the lens, so the tube and Aya stay out of the eyepiece view.
+          pos: mountW.clone().addScaledVector(dir, 1.7).add(new THREE.Vector3(0, 0.05, 0)),
           look: mountW.clone().addScaledVector(dir, 60)
         };
       },
@@ -610,6 +727,40 @@ function grainTexture(THREE, base) {
   return t;
 }
 
+function walnutTexture(THREE) {
+  const t = canvasTex(THREE, 512, 256, (g, w, h) => {
+    g.fillStyle = '#6a452c';
+    g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 140; k++) {
+      const y = Math.random() * h;
+      const dark = Math.random() < 0.5;
+      g.strokeStyle = dark ? `rgba(40,22,12,${0.08 + Math.random() * 0.22})` : `rgba(160,110,70,${0.05 + Math.random() * 0.12})`;
+      g.lineWidth = 0.5 + Math.random() * 2.2;
+      g.beginPath();
+      g.moveTo(0, y);
+      const a1 = (Math.random() - 0.5) * 14;
+      const a2 = (Math.random() - 0.5) * 14;
+      g.bezierCurveTo(w * 0.33, y + a1, w * 0.66, y + a2, w, y + (Math.random() - 0.5) * 4);
+      g.stroke();
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+function leatherTexture(THREE) {
+  const t = canvasTex(THREE, 128, 128, (g, w, h) => {
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, w, h);
+    for (let k = 0; k < 900; k++) {
+      g.fillStyle = `rgba(70,40,20,${Math.random() * 0.1})`;
+      g.fillRect(Math.random() * w, Math.random() * h, 1 + Math.random() * 2, 1 + Math.random() * 2);
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
 function plankTexture(THREE) {
   const t = canvasTex(THREE, 256, 256, (g, w, h) => {
     g.fillStyle = '#ffffff';
@@ -657,24 +808,22 @@ function labelTexture(THREE, text) {
 
 function screenTexture(THREE) {
   return canvasTex(THREE, 512, 336, (g, w, h) => {
-    const grad = g.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, '#0b1330');
-    grad.addColorStop(1, '#1a2a6a');
-    g.fillStyle = grad;
+    g.fillStyle = '#f2f1ed';
     g.fillRect(0, 0, w, h);
-    g.fillStyle = '#e3e6ea';
+    g.fillStyle = '#e4e2dc';
+    g.fillRect(0, 0, w, 30);
+    ['#8e303b', '#b9bcc2', '#b9bcc2'].forEach((c, k) => { g.fillStyle = c; g.beginPath(); g.arc(22 + k * 20, 15, 5, 0, Math.PI * 2); g.fill(); });
+    g.fillStyle = '#111214';
     g.font = '600 34px Geist, system-ui, sans-serif';
-    g.fillText('Projects', 36, 66);
-    g.fillStyle = '#465cff';
-    g.fillRect(36, 84, 60, 4);
-    for (let k = 0; k < 7; k++) {
-      g.fillStyle = 'rgba(227,230,234,0.16)';
-      g.fillRect(36, 112 + k * 30, 300 - (k % 3) * 50, 16);
+    g.fillText('Projects', 36, 86);
+    g.fillStyle = '#8e303b';
+    g.fillRect(36, 100, 48, 3);
+    for (let k = 0; k < 6; k++) {
+      g.fillStyle = 'rgba(17,18,20,0.14)';
+      g.fillRect(36, 128 + k * 30, 300 - (k % 3) * 50, 14);
     }
-    g.fillStyle = '#c8283a';
-    g.beginPath();
-    g.arc(w - 40, 52, 7, 0, Math.PI * 2);
-    g.fill();
+    g.fillStyle = 'rgba(17,18,20,0.08)';
+    g.fillRect(370, 128, 106, 150);
   });
 }
 
