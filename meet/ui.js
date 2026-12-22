@@ -272,6 +272,7 @@ export function createUI(stage, on) {
       return `<line class="mx-ring" x1="${s.x}" y1="${s.y}" x2="${n.x}" y2="${n.y}"/>`;
     }).join('');
     panel.innerHTML = `${closeBtn}
+      <p class="mx-sky-title">Where my curiosity points</p>
       <div class="mx-eyepiece">
         <svg viewBox="0 0 100 64" class="mx-sky" aria-hidden="true">${lines}${ring}
           ${all.map((s, k) => `<circle cx="${s.x}" cy="${s.y}" r="${k ? 0.9 : 1.5}" style="--k:${k}"/>`).join('')}

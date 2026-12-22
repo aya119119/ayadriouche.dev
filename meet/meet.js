@@ -17,14 +17,14 @@
 // Her eyes follow the cursor; click her and she waves.
 
 import { bus } from '../universe/bus.js';
-import { loadVRM, loadAvatar, proceduralRig } from './avatar.js?v=world2';
-import { buildHike } from './hike.js?v=world2';
-import { LAYOUT, clearings } from './layout.js?v=world2';
-import { buildPlaces } from './places.js?v=world2';
-import { createExplorer } from './explore.js?v=world2';
-import { createUI } from './ui.js?v=world2';
-import { createAudio } from './audio.js?v=world2';
-import { INTRO_LINE, FINAL_LINE, GREETINGS, DISCOVERIES, DESTINATIONS } from './content.js?v=world2';
+import { loadVRM, loadAvatar, proceduralRig } from './avatar.js?v=world3';
+import { buildHike } from './hike.js?v=world3';
+import { LAYOUT, clearings } from './layout.js?v=world3';
+import { buildPlaces } from './places.js?v=world3';
+import { createExplorer } from './explore.js?v=world3';
+import { createUI } from './ui.js?v=world3';
+import { createAudio } from './audio.js?v=world3';
+import { INTRO_LINE, FINAL_LINE, DISCOVERIES, DESTINATIONS } from './content.js?v=world3';
 
 // Expression presets: smile, mouth open, brows up, brow tilt (thinking),
 // squint, blush, head tilt.
@@ -127,7 +127,7 @@ function init(root) {
         errorNote.textContent = 'The 3D world could not start (' + (error && error.message ? error.message : String(error)) + '). Here is the story instead.';
         if (!storyShown) {
           storyShown = true;
-          import('./ui.js?v=world2').then(({ createUI: mk }) => {
+          import('./ui.js?v=world3').then(({ createUI: mk }) => {
             const tmp = document.createElement('div');
             const ui = mk(tmp, new Proxy({}, { get: () => () => {} }));
             ui.staticStory(stage);
@@ -269,7 +269,7 @@ function init(root) {
     // The marker above the nearest object: a small chrome diamond.
     const marker = new THREE.Mesh(
       new THREE.OctahedronGeometry(0.22, 0),
-      new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: 0.15, emissive: 0x465cff, emissiveIntensity: 0.35 })
+      new THREE.MeshStandardMaterial({ color: 0xdfe3ea, metalness: 1, roughness: 0.22, emissive: 0xffffff, emissiveIntensity: 0.05 })
     );
     marker.scale.set(1, 1.5, 1);
     marker.visible = false;
@@ -378,7 +378,7 @@ function init(root) {
         found.add(it.id);
         store.sset('meet-found', [...found].join(','));
         ui.progress(found);
-        if (found.size >= 6 && [...found].filter((id) => GREETINGS[id]).length === 6) setTimeout(() => ui.toast('You found all six — the valley is yours to wander.'), 1500);
+        if (['sign', 'notebook', 'computer', 'telescope', 'camera', 'mailbox'].every((id) => found.has(id))) setTimeout(() => ui.toast('You found all six — the valley is yours to wander.'), 1500);
       }
       ui.hint(null);
       clearTimeout(openTimer);
@@ -404,7 +404,9 @@ function init(root) {
       ui.close();
       active = null;
       mode = 'free';
-      explorer.state.camYaw = Math.atan2(it.face.x - explorer.pos.x, it.face.z - explorer.pos.z);
+      // Ease back to walking from where the camera already is (no swing).
+      explorer.state.camYaw = Math.atan2(explorer.pos.x - camera.position.x, explorer.pos.z - camera.position.z);
+      explorer.state.softUntil = performance.now() + 2200;
       mood = 'happy';
       moodUntil = performance.now() + 2500;
       if (it.id === 'mailbox') setTimeout(wave, 500);
@@ -430,6 +432,8 @@ function init(root) {
       mode = 'free';
       seat = null;
       ui.hint(null);
+      explorer.state.camYaw = Math.atan2(explorer.pos.x - camera.position.x, explorer.pos.z - camera.position.z);
+      explorer.state.softUntil = performance.now() + 2200;
     }
     function discover(id) {
       if (found.has(id)) return;
@@ -441,8 +445,11 @@ function init(root) {
         glanceAt(it.face, 2200);
         world.puff(it.face.clone(), 0xdfe6ff, 0.6);
       }
-      say(DISCOVERIES[id], 'excited');
-      ui.toast('A small discovery');
+      // No speech: her face and a soft chime say it; a quiet caption names it.
+      mood = 'excited';
+      moodUntil = performance.now() + 1800;
+      setTimeout(() => { if (mood === 'excited') { mood = 'happy'; moodUntil = performance.now() + 2500; } }, 1800);
+      ui.toast(DISCOVERIES[id]);
     }
 
     // ── Clicking in the world ──────────────────────────────────────────────
@@ -770,9 +777,12 @@ function init(root) {
         if (it !== currentNear) {
           currentNear = it;
           ui.hint(it ? it.label : null);
-          if (it && GREETINGS[it.id] && !greeted.has(it.id) && !found.has(it.id)) {
+          // First time near an object: she turns her head to it and smiles (no words).
+          if (it && !greeted.has(it.id) && !found.has(it.id)) {
             greeted.add(it.id);
-            say(GREETINGS[it.id], 'happy');
+            glanceAt(it.face, 1800);
+            mood = 'happy';
+            moodUntil = performance.now() + 2200;
           }
         }
         for (const f of places.items) {
@@ -804,8 +814,8 @@ function init(root) {
         marker.userData.ready = true;
         marker.rotation.y += dt * 1.2;
         const inRange = mk === currentNear;
-        marker.material.emissiveIntensity = inRange ? 0.9 + Math.sin(time * 4) * 0.2 : 0.3;
-        marker.scale.setScalar(inRange ? 1 : 0.75).multiply(new THREE.Vector3(1, 1.5, 1));
+        marker.material.emissiveIntensity = inRange ? 0.18 + Math.sin(time * 3) * 0.08 : 0.04;
+        marker.scale.setScalar(inRange ? 0.7 : 0.5).multiply(new THREE.Vector3(1, 1.5, 1));
       } else marker.userData.ready = false;
 
       // ── Her face and gaze ──
@@ -907,7 +917,7 @@ function init(root) {
     scene3d = { teardown, resume: () => wake(3) };
     // For testing only (?meetdebug=1): a handle on the running world.
     if (/[?&]meetdebug=1/.test(location.search)) {
-      window.__meet = { explorer, places, rig, renderer, camera, ui, mode: () => mode, active: () => active && active.id, found, night: () => night, activate: (id) => activate(byId[id]) };
+      window.__meet = { explorer, places, rig, renderer, camera, ui, mode: () => mode, active: () => active && active.id, found, marker, mood: () => mood, night: () => night, activate: (id) => activate(byId[id]) };
       const openId = (location.search.match(/[?&]meetopen=(\w+)/) || [])[1];
       if (openId && byId[openId]) setTimeout(() => { ui.help(false); activate(byId[openId]); }, 800);
     }

@@ -361,7 +361,7 @@ export function createExplorer({ THREE, stage, world, places, camera, touch, eye
       lookGoal.copy(view.look);
     }
     if (mode !== 'intro') {
-      const k = !camReady || reducedMotion ? 1 : 1 - Math.exp(-dt * (mode === 'free' ? 5 : 2.4));
+      const k = !camReady || reducedMotion ? 1 : 1 - Math.exp(-dt * (mode === 'free' ? (performance.now() < (state.softUntil || 0) ? 1.4 : 5) : 2.4));
       camera.position.lerp(camGoal, k);
       look.lerp(lookGoal, k);
       camReady = true;

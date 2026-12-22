@@ -75,7 +75,7 @@ export const PROJECTS = [
 // The telescope: the fields her projects reach into, around the research
 // project she is starting. Stars are placed on a 100 × 60 sky.
 export const SKY = {
-  center: { label: 'A research project', note: 'Starting now — more on that soon.', x: 50, y: 32 },
+  center: { label: 'Research', note: 'Just beginning — more on that soon.', x: 50, y: 32 },
   stars: [
     { label: 'Vision', note: 'MosquitoVision AI · Picture Alive AI', x: 22, y: 16 },
     { label: 'Speech & voice', note: 'NOOD — voice models adapted for Moroccan Darija', x: 76, y: 12 },
@@ -107,9 +107,9 @@ export const CONTACT = [
 
 // Small discoveries off the trail (tone only).
 export const DISCOVERIES = {
-  star: 'Oh — you found my little silver star.',
-  flowers: 'A quiet little circle of flowers. Nice eye.',
-  bench: 'The best view in the valley. Stay a moment.'
+  star: 'A little silver star, hidden by the shore.',
+  flowers: 'A quiet ring of wildflowers.',
+  bench: 'The best view in the valley.'
 };
 
 // Destinations on the trail sign.
