@@ -47,6 +47,11 @@
 .aya-bot-body { position: absolute; inset: 0; pointer-events: none; }
 .aya-jelly { display: block; width: 100%; height: 100%; overflow: visible; }
 
+/* The face (eyes, pupils, lids, mouth) is drawn and eased by jelly.js every
+   frame, so expressions blend smoothly without CSS transitions. Crisp edges
+   keep the tiny pupils and mouth legible at 48 px and 38 px. */
+.aya-jelly .aj-face { shape-rendering: geometricPrecision; }
+
 /* Tooltip: small type on dark glass, beside the creature. */
 .aya-bot-tip {
   position: absolute;

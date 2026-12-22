@@ -1,7 +1,9 @@
-// The little companion: a tiny wobbly drop of dark liquid chrome with two soft
-// pill eyes, in the bottom-right corner (assistant/jelly.js). It floats,
-// glances around and notices the cursor; click it and it hops, and a small
-// conversation opens.
+// The little companion: a tiny wobbly drop of dark liquid chrome with a small
+// face (eyes with pupils, a tiny mouth), in the bottom-right corner
+// (assistant/jelly.js). It floats, glances around and follows the cursor;
+// click it and it hops, and a small conversation opens. Its expressions
+// follow the conversation: curious when approached, happy when it opens and
+// after an answer, thinking while it works, confused when it doesn't know.
 //
 // Answers come first from assistant/answers.js: written from the site, free and
 // instant. Only questions it doesn't cover go to the AI Worker in
@@ -219,7 +221,7 @@ async function ask(raw, shown) {
   const url = endpoint();
   if (!url) {
     await new Promise((r) => setTimeout(r, 600));
-    pet.setThinking(false);
+    pet.setThinking(false); pet.confused();
     bubble.classList.remove('is-thinking');
     fail(bubble, format(fallback(question)));
     history.pop();
@@ -277,6 +279,8 @@ async function ask(raw, shown) {
       limited: 'That’s a lot of questions at once. Try again in a minute.',
       busy: 'I’m a little busy right now. Try again in a moment.'
     }[error] || format(fallback(question));
+    if (error === 'limited' || error === 'busy') pet.sad();
+    else pet.confused();
     fail(bubble, why);
   } else {
     if (stop === 'max_tokens') bubble.insertAdjacentHTML('beforeend', '…');
