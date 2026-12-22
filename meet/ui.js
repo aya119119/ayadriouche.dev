@@ -282,24 +282,40 @@ export function createUI(stage, on) {
       <p class="mx-closing">${SKY.closing}</p>`;
   }
 
-  function cameraPanel({ covers = [] }) {
-    panel.setAttribute('aria-label', 'Through the camera');
-    const shots = [...PHOTOS, ...covers.map((c) => ({ src: c.cover, caption: `On repeat: ${c.title} — ${c.artist}.`, square: true }))];
+  // Personal interests: pictures and silent clips, all in the same square frame.
+  function cameraPanel() {
+    panel.setAttribute('aria-label', 'Personal interests');
+    const shots = PHOTOS;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let i = 0;
     panel.innerHTML = `${closeBtn}
       <div class="mx-iris" aria-hidden="true"></div>
-      <figure class="mx-polaroid"><div class="mx-photo"><img alt=""></div><figcaption></figcaption></figure>
-      <div class="mx-pager"><button type="button" class="mx-prev" aria-label="Previous photo">‹</button><span class="mx-pages"></span><button type="button" class="mx-next mx-focus" aria-label="Next photo">›</button></div>`;
-    const img = panel.querySelector('img');
+      <figure class="mx-polaroid is-square"><div class="mx-photo"></div><figcaption></figcaption></figure>
+      <div class="mx-pager"><button type="button" class="mx-prev" aria-label="Previous">‹</button><span class="mx-pages"></span><button type="button" class="mx-next mx-focus" aria-label="Next">›</button></div>`;
+    const frame = panel.querySelector('.mx-photo');
     const fig = panel.querySelector('.mx-polaroid');
+    function media(s) {
+      if (!s.video) {
+        const img = document.createElement('img');
+        img.src = s.src;
+        img.alt = s.caption;
+        return img;
+      }
+      const v = document.createElement('video');
+      Object.assign(v, { src: s.video, poster: s.poster || '', muted: true, loop: true, playsInline: true, preload: 'auto' });
+      v.setAttribute('muted', '');
+      v.setAttribute('aria-label', s.caption);
+      // Plays on its own, without sound; with reduced motion it waits for a tap.
+      if (still) v.controls = true;
+      else { v.autoplay = true; v.play().catch(() => { v.controls = true; }); }
+      return v;
+    }
     function render() {
       const s = shots[i];
       fig.classList.remove('is-dev');
       void fig.offsetWidth;
       fig.classList.add('is-dev');
-      fig.classList.toggle('is-square', !!s.square);
-      img.src = s.src;
-      img.alt = s.caption;
+      frame.replaceChildren(media(s));
       panel.querySelector('figcaption').textContent = s.caption;
       panel.querySelector('.mx-pages').textContent = `${i + 1} / ${shots.length}`;
     }
@@ -308,6 +324,16 @@ export function createUI(stage, on) {
     render();
   }
 
+  // The letter: aged paper, an old-fashioned italic hand, her signature.
+  // The two script fonts load only when a letter is opened.
+  function letterFonts() {
+    if (document.getElementById('mx-letter-fonts')) return;
+    const l = document.createElement('link');
+    l.id = 'mx-letter-fonts';
+    l.rel = 'stylesheet';
+    l.href = 'https://fonts.googleapis.com/css2?family=Petit+Formal+Script&family=Mrs+Saint+Delafield&display=swap';
+    document.head.append(l);
+  }
   function mailboxPanel({ line }) {
     panel.setAttribute('aria-label', 'A letter from Aya');
     panel.innerHTML = `${closeBtn}

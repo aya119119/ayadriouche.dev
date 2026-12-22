@@ -87,13 +87,13 @@ export const SKY = {
   closing: 'Exploring new ideas, one project at a time.'
 };
 
-// The camera: real images from the site only. Covers of the songs are added
-// at run time from music/tracks.js.
+// The camera (Personal interests): things about Aya, in her own words, one per
+// page. Every one sits in the same square frame. An entry is a picture
+// ({ src }) or a silent looping clip ({ video, poster }); the clips are cropped
+// to a square and have no sound (meet/media/).
 export const PHOTOS = [
-  { src: 'images/aya-bw.jpg', caption: 'Me.' },
-  { src: 'images/projects/picturealive-heritage.jpg', caption: 'Picture Alive AI — heritage mode.' },
-  { src: 'images/projects/moodscope-clusters.jpg', caption: 'MoodScope — my liked songs, in clusters.' },
-  { src: 'images/projects/mosquitovision-globe.jpg', caption: 'MosquitoVision AI — where to look.' }
+  { video: 'meet/media/meknes.mp4', poster: 'meet/media/meknes.jpg', caption: 'I’m from Meknes.' },
+  { video: 'meet/media/fred.mp4', poster: 'meet/media/fred.jpg', caption: 'My favourite singer is Fred again..' }
 ];
 
 // The mailbox letter: the contact links already on the site.
