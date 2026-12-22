@@ -24,7 +24,7 @@ export function stationFor(room, parent, { portrait, slug }) {
 
 const LANDSCAPE = {
   // Close to the planet, rings sweeping behind the wordmark.
-  home: { pos: [22, 9, 70], target: [0, 1.5, 0], sx: 0.29, sy: -0.08, fov: 30, dolly: [0, 6, 30] },
+  home: { pos: [27, 11, 92], target: [0, 1.5, 0], sx: 0.32, sy: -0.22, fov: 30, dolly: [0, 6, 30] },
   // Above the planet's pole, looking down across the rings.
   about: { pos: [-40, 70, 120], target: [0, 0, 0], sx: 0.3, sy: -0.19, fov: 30, dolly: [-20, 30, 60] },
   // Skimming the rings: a cinematic low pass beside the planet's limb.

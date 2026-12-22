@@ -12,7 +12,7 @@ field.setAttribute('aria-hidden', 'true');
 document.body.prepend(field);
 const ctx = field.getContext('2d');
 const SPACING = 22;
-const RADIUS = 170; // reach of the lens
+const RADIUS = 140; // reach of the lens
 let W = 0;
 let H = 0;
 let dpr = 1;
@@ -45,14 +45,14 @@ function drawField() {
         // Push outwards with a smooth falloff: a lens swelling under the cursor.
         const d = Math.sqrt(d2) || 1;
         const f = 1 - d / RADIUS;
-        const push = f * f * 32 * mouse.strength;
+        const push = f * f * 14 * mouse.strength;
         px += (dx / d) * push;
         py += (dy / d) * push;
         glow = f * mouse.strength;
       }
-      ctx.fillStyle = `rgba(225, 230, 240, ${0.13 + glow * 0.6})`;
+      ctx.fillStyle = `rgba(232, 231, 226, ${0.09 + glow * 0.32})`;
       ctx.beginPath();
-      ctx.arc(px, py, 0.9 + glow * 0.9, 0, Math.PI * 2);
+      ctx.arc(px, py, 0.9 + glow * 0.5, 0, Math.PI * 2);
       ctx.fill();
     }
   }

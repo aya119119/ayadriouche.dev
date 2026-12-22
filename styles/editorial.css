@@ -1,0 +1,357 @@
+/* ══ Editorial: the identity layer ═══════════════════════════════════════════
+   Loaded after every other site stylesheet (before the assistant and Meet me).
+   It evolves what is already here instead of replacing it: one palette, three
+   voices of type, quieter chrome, and a rare burgundy mark.
+
+     Grotesk  (Geist)            · the main voice, headings and reading text
+     Serif    (Newsreader)       · a few expressive words, always italic
+     Mono     (Geist Mono)       · dates, numbers, metadata
+
+   Remove the <link> to this file to return to the previous look. */
+
+:root {
+  --ink: #080808;
+  --graphite: #111214;
+  --aubergine: #111214;           /* historical name: the deep charcoal */
+  --paper: #f2f1ed;
+  --silver: #c9cacc;
+  --secondary: #a7a9ad;
+  --muted: #6c6e72;
+  --burgundy: #8e303b;
+  --red: var(--burgundy);
+  --lime: var(--burgundy);        /* the old live-signal colour */
+  --violet: #a7a9ad;              /* historical name: muted silver */
+  --blue: #d8d8d4;                /* the old accent name now carries soft silver-white */
+  --accent: #c9cacc;
+  --accent-2: #f2f1ed;
+  --line: rgba(242, 241, 237, 0.1);
+  --line-strong: rgba(242, 241, 237, 0.22);
+  --line-metal: var(--line);
+  --surface: rgba(17, 18, 20, 0.78);
+  --chrome-text: linear-gradient(180deg, #ffffff 0%, #f2f1ed 28%, #b9bbbf 45%, #1a1b1d 51%, #76787c 58%, #e4e3df 80%, #ffffff 100%);
+  --iris: linear-gradient(120deg, #ffffff, #c9cacc 45%, #8d8f93);
+  --serif: "Newsreader", Georgia, serif;
+  --ease-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+::selection {
+  background: rgba(142, 48, 59, 0.55);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 1px solid var(--paper);
+  outline-offset: 3px;
+}
+
+/* The serif returns, for chosen words only. */
+h2 em,
+.hero-statement em {
+  color: var(--paper);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+/* The disc takes the light of each room: now silver light everywhere. */
+body[data-room] { --accent: #c9cacc; --accent-2: #f2f1ed; }
+body[data-room="universe"] { --accent: #b9bbbf; --accent-2: #e9e7e2; }
+
+/* ── Buttons: quiet pills ─────────────────────────────────────────────── */
+.button {
+  min-height: 2.9rem;
+  padding: 0.8rem 1.35rem;
+  border-radius: 999px;
+  background: transparent;
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  transition: border-color 240ms ease, background-color 240ms ease, color 240ms ease, transform 400ms var(--ease-soft);
+}
+
+.button--primary {
+  border-color: transparent;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.button--primary:hover,
+.button--primary:focus-visible {
+  background: #ffffff;
+  box-shadow: none;
+  transform: translateY(-1px);
+}
+
+.button span[aria-hidden="true"] {
+  transition: transform 400ms var(--ease-soft);
+}
+
+.button:hover span[aria-hidden="true"],
+.button:focus-visible span[aria-hidden="true"] {
+  transform: translateX(3px);
+}
+
+/* ── Header ───────────────────────────────────────────────────────────── */
+.site-header {
+  background: linear-gradient(180deg, rgba(8, 8, 8, 0.88) 0%, rgba(8, 8, 8, 0.55) 60%, rgba(8, 8, 8, 0) 100%);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.site-nav {
+  gap: clamp(1.2rem, 2.2vw, 2.4rem);
+}
+
+.site-nav a {
+  text-shadow: 0 0 14px rgba(8, 8, 8, 0.95), 0 0 4px rgba(8, 8, 8, 0.9);
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 450;
+  letter-spacing: 0.005em;
+  text-transform: none;
+}
+
+.site-nav .nav-num {
+  display: inline;
+  margin-right: 0.45em;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0;
+  vertical-align: 0.22em;
+}
+
+.site-nav a[aria-current="location"] .nav-num {
+  color: var(--secondary);
+}
+
+/* On wide screens only five rooms are listed, so their numbers would skip. */
+@media (min-width: 1201px) {
+  .site-nav .nav-num {
+    display: none;
+  }
+}
+
+/* The current room: one small burgundy point instead of an underline. */
+.site-nav a[aria-current="location"]::after {
+  right: auto;
+  bottom: -0.75rem;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--burgundy);
+  transform: translateX(-50%);
+}
+
+.site-nav .nav-resume {
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border-color: var(--line-strong);
+}
+
+.site-nav .nav-resume[aria-current="location"]::after {
+  display: none;
+}
+
+.menu-toggle {
+  font-family: var(--sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+@media (max-width: 1200px) {
+  .site-nav {
+    background: rgba(8, 8, 8, 0.97);
+  }
+
+  .site-nav a {
+    font-size: clamp(1.6rem, 6vw, 2.4rem);
+    font-weight: 400;
+    letter-spacing: -0.02em;
+  }
+
+  .site-nav .nav-num {
+    font-size: 0.72rem;
+    vertical-align: 0.9em;
+  }
+
+  .site-nav a[aria-current="location"]::after {
+    display: none;
+  }
+
+  .site-nav a[aria-current="location"] {
+    color: var(--paper);
+  }
+}
+
+/* Room index and social rail: finer, quieter. */
+.room-index button[aria-current="step"]::after {
+  background: var(--paper);
+}
+
+.social-rail a,
+.social-rail button {
+  opacity: 0.62;
+  transition: opacity 240ms ease;
+}
+
+.social-rail a:hover,
+.social-rail a:focus-visible,
+.social-rail button:hover,
+.social-rail button:focus-visible {
+  opacity: 1;
+}
+
+/* ══ Entrance ═════════════════════════════════════════════════════════════
+   A campaign page: a small index line, the name very large (grotesk + serif),
+   then the statement and the way in. The planet keeps to the upper right. */
+.hero-stage {
+  display: grid;
+  width: min(100% - var(--gutter) * 2, 1920px);
+  align-self: end;
+  padding-bottom: clamp(2.5rem, 9vh, 6rem);
+}
+
+.hero-index {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  margin: 0 0 clamp(1.5rem, 5vh, 3.5rem);
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hero-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.18em;
+  margin: 0 0 clamp(1.8rem, 5vh, 3.2rem);
+  font-family: var(--sans);
+  font-size: clamp(4.2rem, 11.5vw, 12.5rem) !important;
+  font-weight: 500;
+  letter-spacing: -0.055em;
+  line-height: 0.86;
+}
+
+.hero-first {
+  text-transform: uppercase;
+}
+
+.hero-last {
+  color: var(--paper);
+  font-family: var(--serif);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.hero-lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  align-items: end;
+  gap: clamp(1.5rem, 5vw, 6rem);
+}
+
+.hero .hero-statement {
+  max-width: 16ch;
+  margin: 0;
+  color: var(--paper);
+  font-family: var(--sans);
+  font-size: clamp(1.6rem, 3vw, 2.9rem);
+  font-weight: 400;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+}
+
+.hero .hero-statement em {
+  color: var(--silver);
+  font-size: 1.08em;
+}
+
+.hero-side {
+  justify-self: end;
+  max-width: 30rem;
+}
+
+.hero-desc {
+  max-width: 34ch;
+  margin: 0 0 1.6rem;
+  color: var(--secondary);
+  font-size: 0.98rem;
+  line-height: 1.6;
+}
+
+.hero-actions {
+  gap: 1.6rem;
+}
+
+.hero-more {
+  position: relative;
+  color: var(--paper);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.hero-more::after {
+  position: absolute;
+  right: 0;
+  bottom: -0.3rem;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  opacity: 0.4;
+  transform-origin: left;
+  transition: opacity 240ms ease, transform 500ms var(--ease-soft);
+}
+
+.hero-more:hover::after,
+.hero-more:focus-visible::after {
+  opacity: 1;
+}
+
+/* Arrival: the lines rise in, one after another (only on the first view). */
+@media (prefers-reduced-motion: no-preference) {
+  .entered .hero-index,
+  .entered .hero-first,
+  .entered .hero-last,
+  .entered .hero-lower {
+    animation: ed-rise 1.1s var(--ease-soft) both;
+  }
+
+  .entered .hero-first { animation-delay: 0.15s; }
+  .entered .hero-last { animation-delay: 0.3s; }
+  .entered .hero-lower { animation-delay: 0.5s; }
+}
+
+@keyframes ed-rise {
+  from { opacity: 0; transform: translate3d(0, 0.5em, 0); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 900px) {
+  .hero-lower {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-side {
+    justify-self: start;
+  }
+
+  .hero-index span:last-child {
+    display: none;
+  }
+}

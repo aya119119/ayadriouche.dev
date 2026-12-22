@@ -12,6 +12,9 @@ const root = document.documentElement;
 const intro = document.querySelector('.intro');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const HOLD_MS = reducedMotion ? 500 : 1100;
+// The hold step is off: visitors arrive straight away and the planet still
+// draws itself as a wireframe and turns to chrome. Set to true to bring it back.
+const HOLD_TO_ENTER = false;
 
 function seen() {
   try { return sessionStorage.getItem('aya-entered') === '1'; } catch (error) { return false; }
@@ -28,7 +31,7 @@ function enter() {
   }
 }
 
-if (!intro || location.hash || seen()) {
+if (!intro || !HOLD_TO_ENTER || location.hash || seen()) {
   enter();
 } else {
   intro.hidden = false;
