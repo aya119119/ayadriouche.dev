@@ -85,7 +85,7 @@ function proceduralRig(THREE) {
 // Walks (hips, legs, knees, arms), waves, follows the cursor with her eyes
 // (VRM look-at), blinks, talks and changes expression; her hair swings with
 // the model's own spring bones.
-async function loadVRM(THREE, lowPower) {
+async function loadVRM(THREE, lowPower, onProgress) {
   const ok = await fetch('meet/avatar.vrm', { method: 'HEAD', cache: 'no-cache' }).then((r) => r.ok).catch(() => false);
   if (!ok) return null;
   const [{ GLTFLoader }, { VRMLoaderPlugin, VRMUtils }] = await Promise.all([
@@ -94,7 +94,10 @@ async function loadVRM(THREE, lowPower) {
   ]);
   const loader = new GLTFLoader();
   loader.register((parser) => new VRMLoaderPlugin(parser));
-  const gltf = await loader.loadAsync('meet/avatar.vrm');
+  // Download progress for the loading gate (the file is ~15 MB).
+  const gltf = await loader.loadAsync('meet/avatar.vrm', (e) => {
+    if (onProgress) onProgress(e.total ? e.loaded / e.total : Math.min(0.95, e.loaded / 15e6));
+  });
   const vrm = gltf.userData.vrm;
   if (!vrm) return null;
   VRMUtils.removeUnnecessaryVertices(gltf.scene);
@@ -167,7 +170,28 @@ async function loadVRM(THREE, lowPower) {
     qt.setFromUnitVectors(REST[side], u);
     fore.quaternion.slerp(qt, k);
   }
-  const POLE = { left: new THREE.Vector3(0.8, -1, -0.5), right: new THREE.Vector3(-0.8, -1, -0.5) };
+  // Elbows: down and only a little out from her sides, as when typing.
+  const POLE = { left: new THREE.Vector3(0.35, -1, -0.35), right: new THREE.Vector3(-0.35, -1, -0.35) };
+  // Hand length (wrist to the middle fingertip), so the fingers land on the keys.
+  const midTip = fingers.left[1] && fingers.left[1][2];
+  const handLen = B.lHand && midTip ? wp(B.lHand).distanceTo(wp(midTip)) * 1.15 : foreLen * 0.5;
+  const hq = { f0: new THREE.Quaternion(), pw: new THREE.Quaternion(), m: new THREE.Matrix4(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), q: new THREE.Quaternion(), dir: new THREE.Vector3(), alt: new THREE.Vector3() };
+  // Turn a hand so its fingers run along `dir` (world), palm facing down.
+  // Without this the hand simply continues the forearm, and as both forearms
+  // angle inward towards the keyboard, the fingers met and crossed.
+  function aimHand(hand, side, dir, k) {
+    if (!hand || k <= 0) return;
+    const { f0, pw, m, x, y, z, q } = hq;
+    B.hips.parent.getWorldQuaternion(f0); // the frame the rest pose is defined in
+    x.copy(dir).applyQuaternion(pw.copy(f0).invert()).normalize();
+    if (side === 'right') x.negate(); // at rest the right hand points along -x
+    y.set(0, 1, 0).addScaledVector(x, -x.y).normalize();
+    z.crossVectors(x, y);
+    q.setFromRotationMatrix(m.makeBasis(x, y, z)).premultiply(f0);
+    hand.parent.getWorldQuaternion(pw);
+    q.premultiply(pw.invert());
+    hand.quaternion.identity().slerp(q, k);
+  }
   const wristL = new THREE.Vector3();
   const wristR = new THREE.Vector3();
   const towards = new THREE.Vector3();
@@ -233,22 +257,31 @@ async function loadVRM(THREE, lowPower) {
       if (dk > 0.001) {
         if (B.spine) B.spine.rotation.x += 0.1 * dk;
         root.updateMatrixWorld(true);
-        // Wrists sit a hand's length short of the keys, towards her.
-        const hand = foreLen * 0.55;
+        // keyL / keyR are where her fingertips rest (one hand on each half of
+        // the keyboard). Wrists hover a hand's length back, just above the
+        // palm rest; each hand then points straight ahead at its keys.
+        const hand = handLen;
         towards.set(0, 0, -1).applyQuaternion(root.quaternion);
-        wristL.copy(desk.keyL).addScaledVector(towards, hand).add(ik.aim.set(0, 0.06, 0));
-        wristR.copy(desk.keyR).addScaledVector(towards, hand).add(ik.aim.set(0, 0.06, 0));
+        wristL.copy(desk.keyL).addScaledVector(towards, hand * 0.95).add(ik.aim.set(0, 0.05, 0));
+        wristR.copy(desk.keyR).addScaledVector(towards, hand * 0.95).add(ik.aim.set(0, 0.05, 0));
         if (point > 0) {
           // Point: the wrist stops a hand and a bit short of the screen.
           B.rArm.getWorldPosition(ik.S);
           ik.aim.subVectors(desk.screen, ik.S).normalize();
-          ik.T.copy(desk.screen).addScaledVector(ik.aim, -hand * 1.6);
+          ik.T.copy(desk.screen).addScaledVector(ik.aim, -hand * 1.9);
           wristR.lerp(ik.T, point);
         }
         reach(B.lArm, B.lFore, 'left', wristL, POLE.left, dk);
         reach(B.rArm, B.rFore, 'right', wristR, POLE.right, dk);
-        if (B.lHand) B.lHand.rotation.set(0, 0, -0.18 * dk);
-        if (B.rHand) B.rHand.rotation.set(0, 0, (0.18 - point * 0.3) * dk);
+        if (B.lHand) {
+          hq.dir.subVectors(desk.keyL, wristL);
+          aimHand(B.lHand, 'left', hq.dir, dk);
+        }
+        if (B.rHand) {
+          hq.dir.subVectors(desk.keyR, wristR).normalize();
+          if (point > 0) hq.dir.lerp(hq.alt.subVectors(desk.screen, wristR).normalize(), point);
+          aimHand(B.rHand, 'right', hq.dir, dk);
+        }
       } else {
         if (B.lHand) B.lHand.rotation.set(0, 0, 0);
         if (B.rHand) B.rHand.rotation.set(0, 0, 0);

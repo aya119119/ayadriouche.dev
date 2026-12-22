@@ -320,8 +320,10 @@ export function buildPlaces(THREE, world, { seatHeight = 0.95, lowPower = false,
     [[-1.9, -1.3], [1.9, -1.3], [-1.9, 1.5], [1.9, 1.5]].forEach(([x, z]) => addCircle(P, x, z, 0.25));
     const a = anim(1.5);
     // Where her hands go: the keyboard, and the middle of the screen.
-    const keyL = P.local(-0.13, top + 0.045, dz + 0.2);
-    const keyR = P.local(0.13, top + 0.045, dz + 0.2);
+    // Fingertips on the home row: the keyboard is 0.6 wide and sits 0.06
+    // behind the laptop's centre, its keys 0.039 above the desk top.
+    const keyL = P.local(-0.16, top + 0.045, dz + 0.16);
+    const keyR = P.local(0.16, top + 0.045, dz + 0.16);
     const screenPt = P.local(0.02, top + 0.26, dz - 0.03);
     let pointT = -1;
     items.push({

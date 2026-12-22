@@ -17,14 +17,14 @@
 // Her eyes follow the cursor; click her and she waves.
 
 import { bus } from '../universe/bus.js';
-import { loadVRM, loadAvatar, proceduralRig } from './avatar.js?v=world4';
-import { buildHike } from './hike.js?v=world4';
-import { LAYOUT, clearings } from './layout.js?v=world4';
-import { buildPlaces } from './places.js?v=world4';
-import { createExplorer } from './explore.js?v=world4';
-import { createUI } from './ui.js?v=world4';
-import { createAudio } from './audio.js?v=world4';
-import { INTRO_LINE, FINAL_LINE, DISCOVERIES, DESTINATIONS } from './content.js?v=world4';
+import { loadVRM, loadAvatar, proceduralRig } from './avatar.js?v=world5';
+import { buildHike } from './hike.js?v=world5';
+import { LAYOUT, clearings } from './layout.js?v=world5';
+import { buildPlaces } from './places.js?v=world5';
+import { createExplorer } from './explore.js?v=world5';
+import { createUI } from './ui.js?v=world5';
+import { createAudio } from './audio.js?v=world5';
+import { INTRO_LINE, FINAL_LINE, DISCOVERIES, DESTINATIONS } from './content.js?v=world5';
 
 // Expression presets: smile, mouth open, brows up, brow tilt (thinking),
 // squint, blush, head tilt.
@@ -77,12 +77,10 @@ function init(root) {
   const oldControls = root.querySelector('.meet-controls');
   if (oldControls) oldControls.remove();
 
-  // A loading line while the valley and Aya arrive.
-  const loading = document.createElement('p');
-  loading.className = 'mx-loading';
-  loading.setAttribute('role', 'status');
-  loading.textContent = 'Loading the valley…';
-  stage.append(loading);
+  // The gate: a doorway into the valley. The world starts downloading as soon
+  // as the visitor arrives; "Enter" shows how far along it is (a small hiker
+  // walks a ridge line) and opens the world the moment it is ready.
+  const gate = createGate(stage, { auto: /[?&]meetdebug=1/.test(location.search) });
 
   // Without 3D: a retry button, the reason, and the whole story as text.
   const retry = document.createElement('button');
@@ -111,8 +109,7 @@ function init(root) {
   function launch(light) {
     root.classList.remove('meet--no-3d');
     starting = true;
-    loading.hidden = false;
-    loading.textContent = 'Loading the valley…';
+    gate.reset();
     start(light).then(() => {
       starting = false;
     }).catch((error) => {
@@ -125,12 +122,12 @@ function init(root) {
         store.sset('meet-light', '1');
         launch(true);
       } else {
-        loading.hidden = true;
+        gate.hide();
         root.classList.add('meet--no-3d');
         errorNote.textContent = 'The 3D world could not start (' + (error && error.message ? error.message : String(error)) + '). Here is the story instead.';
         if (!storyShown) {
           storyShown = true;
-          import('./ui.js?v=world4').then(({ createUI: mk }) => {
+          import('./ui.js?v=world5').then(({ createUI: mk }) => {
             const tmp = document.createElement('div');
             const ui = mk(tmp, new Proxy({}, { get: () => () => {} }));
             ui.staticStory(stage);
@@ -180,8 +177,24 @@ function init(root) {
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 4000);
 
+    // ── Downloads, side by side ────────────────────────────────────────────
+    // Aya (the big file) starts downloading now, while the valley is built,
+    // instead of after it. The gate counts the valley's eight textures and
+    // the bytes of her model.
+    const rigPromise = loadVRM(THREE, lowPower, (p) => gate.set('avatar', p)).catch((error) => {
+      console.warn('[meet] avatar.vrm could not load, using the built-in figure:', error);
+      return null;
+    });
+    const manager = THREE.DefaultLoadingManager;
+    const worldFiles = new Set();
+    manager.onProgress = (url) => {
+      if (/\.vrm/.test(url)) return;
+      worldFiles.add(url);
+      gate.set('world', Math.min(0.95, worldFiles.size / 8));
+    };
+    cleanups.push(() => { manager.onProgress = undefined; });
+
     // ── The world ──────────────────────────────────────────────────────────
-    loading.textContent = 'Growing the valley…';
     await new Promise((r) => setTimeout(r, 30));
     const { places: clear, corridors } = clearings();
     const world = await buildHike(THREE, { lowPower, places: clear, corridors, tulips: LAYOUT.tulips });
@@ -210,11 +223,8 @@ function init(root) {
     const fogNight = new THREE.Color(0x05080f);
 
     // ── Aya ────────────────────────────────────────────────────────────────
-    loading.textContent = 'Aya is on her way…';
-    const rig = (await loadVRM(THREE, lowPower).catch((error) => {
-      console.warn('[meet] avatar.vrm could not load, using the built-in figure:', error);
-      return null;
-    })) || (await loadAvatar(THREE).catch(() => null)) || proceduralRig(THREE);
+    const rig = (await rigPromise) || (await loadAvatar(THREE).catch(() => null)) || proceduralRig(THREE);
+    gate.set('avatar', 1);
     rig.root.traverse((o) => {
       if (o.isMesh) o.castShadow = true;
     });
@@ -226,6 +236,7 @@ function init(root) {
     scene.add(places.group);
     const byId = Object.fromEntries(places.items.map((it) => [it.id, it]));
     await world.ready;
+    gate.set('world', 1);
     fogDay.copy(world.fog.color);
 
     // ── Interface, sound, movement ─────────────────────────────────────────
@@ -549,6 +560,7 @@ function init(root) {
     // ── Keys ───────────────────────────────────────────────────────────────
     listen(window, 'keydown', (event) => {
       if (bus.state.room !== 'meet' || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!root.classList.contains('meet--ready')) return; // still at the gate
       if (event.target.closest && event.target.closest('input, textarea, select, [contenteditable]')) return;
       if (event.key === 'Escape') {
         if (mode === 'focus' || ui.isOpen()) closeItem();
@@ -992,9 +1004,13 @@ function init(root) {
       if (openId && byId[openId]) setTimeout(() => { ui.help(false); activate(byId[openId]); }, 800);
     }
     applyNight(night);
+    // Everything is here: wait at the gate until the visitor steps in.
+    gate.done();
+    await gate.entered();
+    if (dead) return;
     root.classList.add('meet--ready');
-    loading.hidden = true;
     resize();
+    gate.open();
     if (store.sget('meet-intro-seen') || reducedMotion || /[?&]meetdebug=1/.test(location.search)) {
       mode = 'greet';
       explorer.snapCamera(null);
@@ -1007,4 +1023,115 @@ function init(root) {
     } else playIntro();
     wake(4);
   }
+}
+
+// ── The gate ───────────────────────────────────────────────────────────────
+// A quiet doorway over the stage while the world downloads. A ridge line
+// draws itself as files arrive, with a small hiker walking along its tip.
+// Progress is real: the valley's textures and the bytes of Aya's model.
+function createGate(stage, { auto = false } = {}) {
+  // (Inside the function: the gate is built while this module is still
+  // starting, before constants further down the file exist.)
+  const RIDGE = 'M4 96 L46 80 L74 86 L112 56 L136 66 L170 34 L198 50 L226 42 L262 72 L298 60 L338 20 L368 44 L398 36 L436 66 L468 56 L506 76 L544 64 L596 90';
+  const GATE_STEPS = [
+    [0, 'Growing the valley'],
+    [0.3, 'Planting the tulips'],
+    [0.55, 'Aya is on her way'],
+    [0.85, 'Lighting the pergola'],
+    [1, 'Ready when you are']
+  ];
+  const el = document.createElement('div');
+  el.className = 'mx-gate';
+  el.innerHTML = `
+    <div class="mx-gate-inner">
+      <p class="mx-gate-kicker">A small world · six things to find</p>
+      <p class="mx-gate-title">Come walk the <em>valley</em> with me</p>
+      <svg class="mx-gate-ridge" viewBox="0 0 600 110" aria-hidden="true">
+        <path class="mx-gate-ghost" d="${RIDGE}"/>
+        <path class="mx-gate-line" d="${RIDGE}"/>
+        <g class="mx-gate-hiker"><circle class="mx-gate-glow" r="9"/><circle r="3.4"/></g>
+      </svg>
+      <button type="button" class="mx-gate-enter">Enter the valley</button>
+      <p class="mx-gate-status" role="status"><span class="mx-gate-pct">0%</span><span class="mx-gate-msg"></span></p>
+    </div>`;
+  stage.append(el);
+  const line = el.querySelector('.mx-gate-line');
+  const hiker = el.querySelector('.mx-gate-hiker');
+  const pct = el.querySelector('.mx-gate-pct');
+  const msg = el.querySelector('.mx-gate-msg');
+  const button = el.querySelector('.mx-gate-enter');
+  const length = line.getTotalLength ? line.getTotalLength() : 700;
+  line.style.strokeDasharray = `${length}`;
+
+  const WEIGHT = { world: 0.35, avatar: 0.55, build: 0.1 };
+  let parts = { world: 0, avatar: 0, build: 0 };
+  let target = 0;
+  let shown = 0;
+  let raf = 0;
+  let ready = false;
+  let wasEntered = auto;
+  let release = null;
+  let entry = null;
+
+  function draw() {
+    raf = 0;
+    const step = target - shown;
+    shown = step < 0.0005 ? target : shown + Math.max(0.0015, step * 0.06);
+    line.style.strokeDashoffset = `${length * (1 - shown)}`;
+    const p = line.getPointAtLength ? line.getPointAtLength(length * shown) : { x: 600 * shown, y: 90 };
+    const bob = shown < 1 ? Math.abs(Math.sin(performance.now() / 160)) * -2.2 : 0;
+    hiker.setAttribute('transform', `translate(${p.x.toFixed(1)} ${(p.y - 5 + bob).toFixed(1)})`);
+    pct.textContent = `${Math.floor(shown * 100)}%`;
+    let words = GATE_STEPS[0][1];
+    GATE_STEPS.forEach(([at, w]) => { if (shown >= at - 1e-6) words = w; });
+    if (msg.textContent !== words) msg.textContent = words;
+    if (shown >= 1 && ready) el.classList.add('is-ready');
+    if (!el.hidden && (shown < target || shown < 1)) raf = requestAnimationFrame(draw);
+  }
+  function kick() { if (!raf && !el.hidden) raf = requestAnimationFrame(draw); }
+
+  function set(name, v) {
+    parts[name] = Math.max(parts[name], Math.min(1, v || 0));
+    target = Object.keys(WEIGHT).reduce((sum, k) => sum + WEIGHT[k] * parts[k], 0);
+    kick();
+  }
+  function enter() {
+    if (wasEntered && entry) return;
+    wasEntered = true;
+    el.classList.add('is-entering');
+    if (release) release();
+  }
+  button.addEventListener('click', enter);
+
+  function reset() {
+    parts = { world: 0, avatar: 0, build: 0 };
+    target = 0;
+    shown = 0;
+    ready = false;
+    el.hidden = false;
+    el.classList.remove('is-open', 'is-ready');
+    el.classList.toggle('is-entering', wasEntered);
+    entry = new Promise((resolve) => { release = resolve; });
+    if (wasEntered) release();
+    kick();
+  }
+  reset();
+
+  return {
+    set,
+    reset,
+    done() { ready = true; set('build', 1); set('world', 1); set('avatar', 1); },
+    // Resolves once the visitor has pressed Enter and the line has finished.
+    entered() {
+      return entry.then(() => new Promise((resolve) => {
+        const check = () => (shown >= 1 || el.hidden ? resolve() : setTimeout(check, 60));
+        check();
+      }));
+    },
+    open() {
+      el.classList.add('is-open');
+      setTimeout(() => { el.hidden = true; }, 1100);
+    },
+    hide() { el.hidden = true; }
+  };
 }

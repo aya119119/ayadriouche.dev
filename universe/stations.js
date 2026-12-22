@@ -63,18 +63,20 @@ function caseStation(slug, portrait) {
 }
 
 // The toolkit station is computed from the stage size so the whole system fits.
+// It is seen from higher up than other framed objects (about 42 degrees), so
+// the orbital zones open up as rounder rings instead of flat ellipses.
+export const TOOLKIT_VIEW = [0, 0.9, 1];
 export function toolkitStation(stageRect, viewport, fovDeg, systemRadius) {
-  return frameStation(TOOLKIT_ORIGIN, stageRect, viewport, fovDeg, systemRadius);
+  return frameStation(TOOLKIT_ORIGIN, stageRect, viewport, fovDeg, systemRadius, TOOLKIT_VIEW);
 }
 
 // Frame an object of a given radius inside a DOM rectangle.
-export function frameStation(origin, stageRect, viewport, fovDeg, systemRadius) {
+export function frameStation(origin, stageRect, viewport, fovDeg, systemRadius, dir = [0, 0.4, 1]) {
   const T = origin;
   const m = Math.max(120, Math.min(stageRect.width, stageRect.height));
   const tan = Math.tan((fovDeg * Math.PI) / 360);
   const halfHeight = (systemRadius * viewport.height) / (0.94 * m);
   const distance = halfHeight / tan;
-  const dir = [0, 0.4, 1];
   const len = Math.hypot(...dir);
   return {
     pos: [T[0] + (dir[0] / len) * distance, T[1] + (dir[1] / len) * distance, T[2] + (dir[2] / len) * distance],
