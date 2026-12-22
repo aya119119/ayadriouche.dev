@@ -1,13 +1,36 @@
 // One shared player for the whole site. Songs come from Spotify or SoundCloud,
 // each played through its service's official embed (Spotify iFrame API,
-// SoundCloud Widget API), loaded only after the first click; nothing ever
-// plays on its own. Without a Spotify login, Spotify plays 30-second
-// previews; SoundCloud songs play a 30-second clip from their middle. Every music control on the page reads and writes this state.
+// SoundCloud Widget API). Nothing ever plays on its own. Without a Spotify
+// login, Spotify plays 30-second previews; SoundCloud songs play a 30-second
+// clip from their middle. Every music control on the page reads this state.
+//
+// Why it used to feel slow: there are no audio files to optimise. The first
+// play has to download the service's player (Spotify ≈ 650 KB, SoundCloud
+// ≈ 1.3 MB of script, each through two or three new connections), start it,
+// and only then ask for the song. So:
+//   • the click is answered at once (state.pending → a loading ring + status);
+//   • the player for the first song is warmed up early: when the browser is
+//     idle on a good connection, and whenever a visitor shows intent (hovers
+//     or focuses a music control, opens the panel, enters My Universe);
+//   • only the service of the song being played is loaded; the other one is
+//     warmed up while a song plays, just before it is needed;
+//   • SoundCloud reads the song length ahead of time, so the jump to the
+//     middle happens on the first frame of playback, and stays silent until
+//     it has landed;
+//   • failures and slow starts are reported honestly, with a retry.
 
 import { tracks } from './tracks.js';
 
 const SPOTIFY_API = 'https://open.spotify.com/embed/iframe-api/v1';
 const SOUNDCLOUD_API = 'https://w.soundcloud.com/player/api.js';
+const PRECONNECT = {
+  spotify: ['https://open.spotify.com', 'https://embed-cdn.spotifycdn.com'],
+  soundcloud: ['https://w.soundcloud.com', 'https://widget.sndcdn.com']
+};
+const CLIP_MS = 30000;        // SoundCloud clip length
+const CREATE_TIMEOUT = 20000; // a player that hasn't started by then has failed
+const SLOW_AFTER = 5000;      // "still loading" note after this long
+const START_TIMEOUT = 9000;   // asked to play, ready, but silent: ask for a click
 
 export const serviceOf = (track) => (track.soundcloud ? 'soundcloud' : 'spotify');
 export const trackUrl = (track) => track.soundcloud || 'https://open.spotify.com/track/' + track.id;
@@ -16,15 +39,21 @@ const trackUri = (track) => 'spotify:track:' + track.id;
 const listeners = new Set();
 export const state = {
   index: 0,
-  playing: false,
-  position: 0, // ms
-  duration: 0, // ms
+  playing: false,   // what the embed reports, never a guess
+  pending: false,   // a play was asked for and hasn't been heard yet
+  slow: false,      // pending for a while (slow connection)
+  error: null,      // null | 'failed' (player couldn't load) | 'blocked' (ready but didn't start)
+  position: 0,      // ms
+  duration: 0,      // ms
+  ready: false,     // a player is on the page
+  // Older names, still read by the styles:
   loading: false,
-  ready: false,
   unavailable: false
 };
 
 function emit() {
+  state.loading = state.pending;
+  state.unavailable = state.error === 'failed';
   listeners.forEach((fn) => fn(state));
 }
 
@@ -41,95 +70,203 @@ export function setEmbedSlot(element) {
   embedSlot = element;
 }
 
-function loadScript(src, ready) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(src + ' timed out')), 12000);
-    const script = document.createElement('script');
-    script.src = src;
-    script.async = true;
-    script.onload = () => { if (!ready) { clearTimeout(timer); resolve(); } };
-    script.onerror = () => { clearTimeout(timer); reject(new Error(src + ' failed to load')); };
-    if (ready) ready((value) => { clearTimeout(timer); resolve(value); });
-    document.head.appendChild(script);
-  });
+// ── Small helpers ─────────────────────────────────────────────────────────
+function withTimeout(promise, ms, what) {
+  let timer;
+  return Promise.race([
+    promise,
+    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(what + ' timed out')), ms); })
+  ]).finally(() => clearTimeout(timer));
+}
+
+const scripts = {}; // src → Promise, so a script is never requested twice
+function loadScript(src) {
+  if (!scripts[src]) {
+    scripts[src] = new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      script.src = src;
+      script.async = true;
+      script.onload = () => resolve();
+      script.onerror = () => {
+        script.remove();
+        delete scripts[src]; // a failed request may be tried again
+        reject(new Error(src + ' failed to load'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return scripts[src];
+}
+
+const preconnected = new Set();
+function preconnect(service) {
+  for (const origin of PRECONNECT[service]) {
+    if (preconnected.has(origin)) continue;
+    preconnected.add(origin);
+    const link = document.createElement('link');
+    link.rel = 'preconnect';
+    link.href = origin;
+    link.crossOrigin = '';
+    document.head.appendChild(link);
+  }
 }
 
 function makeHost(service) {
   const host = document.createElement('div');
   host.className = 'mu-embed-host mu-embed-host--' + service;
+  // Collapsed, not display:none: embeds may refuse to start while not rendered.
+  // It opens when its service owns the current song.
+  host.style.height = '0';
+  host.style.overflow = 'hidden';
   (embedSlot || document.body).appendChild(host);
   return host;
 }
 
-// ── Drivers: the same small interface for each service ───────────────────
-// create(track) → Promise<driver>; driver.load(track, play), play(), pause(),
-// toggle(), seek(seconds), show(visible).
+const cancelled = () => new Error('cancelled');
 
-function spotifyDriver() {
-  let api = null;
-  let instance = null;
+// ── Drivers: the same small interface for each service ───────────────────
+// create(track) → Promise<driver>; load(track, play), play(), pause(),
+// toggle(), seek(seconds), show(visible), destroy().
+// Drivers report back through report.playing(bool), report.started(),
+// report.progress(position, duration) and report.ended().
+
+let spotifyApi = null;
+let spotifyApiPromise = null;
+function loadSpotifyApi() {
+  if (spotifyApi) return Promise.resolve(spotifyApi);
+  if (!spotifyApiPromise) {
+    spotifyApiPromise = new Promise((resolve, reject) => {
+      window.onSpotifyIframeApiReady = (api) => { spotifyApi = api; resolve(api); };
+      loadScript(SPOTIFY_API).catch((error) => { spotifyApiPromise = null; reject(error); });
+    });
+  }
+  return spotifyApiPromise;
+}
+
+function spotifyDriver(report) {
+  let ctrl = null;
   let host = null;
-  let resumeOnReady = false;
-  let isReady = false;
+  let ready = false;
+  let wantPlay = false;
+  let retryTimer = 0;
+  let generation = 0; // bumped by destroy(), so a late start can't come back
   const self = {
     async create(track) {
-      api = await loadScript(SPOTIFY_API, (done) => { window.onSpotifyIframeApiReady = done; });
+      const gen = ++generation;
+      const api = await loadSpotifyApi();
+      if (gen !== generation) throw cancelled();
       host = makeHost('spotify');
       const target = document.createElement('div');
       host.appendChild(target);
       await new Promise((resolve) => {
-        api.createController(target, { uri: trackUri(track), width: '100%', height: 80 }, (ctrl) => {
-          ctrl.addListener('ready', () => {
-            isReady = true;
-            state.ready = true;
-            state.loading = false;
-            emit();
-            if (resumeOnReady) { resumeOnReady = false; ctrl.play(); }
+        api.createController(target, { uri: trackUri(track), width: '100%', height: 80 }, (c) => {
+          ctrl = c;
+          c.addListener('ready', () => {
+            ready = true;
+            resolve();
+            if (wantPlay) { wantPlay = false; c.play(); }
           });
-          ctrl.addListener('playback_update', (event) => {
-            if (active !== self) return;
-            const { isPaused, position, duration } = event.data;
+          c.addListener('playback_update', (event) => {
+            if (!report.owns(self)) return;
+            const { isPaused, isBuffering, position, duration } = event.data;
             if (isPaused && state.playing && duration > 0 && position >= duration - 800) {
-              songEnded();
+              report.ended();
               return;
             }
-            state.playing = !isPaused;
-            state.position = position || 0;
-            state.duration = duration || 0;
-            emit();
+            report.playing(!isPaused);
+            if (!isPaused && !isBuffering) { clearTimeout(retryTimer); report.started(); }
+            report.progress(position || 0, duration || 0);
           });
-          instance = ctrl;
-          resolve();
         });
       });
+      if (gen !== generation) throw cancelled();
       return self;
     },
     load(track, play) {
-      resumeOnReady = play;
-      instance.loadUri(trackUri(track));
-      if (play) setTimeout(() => instance.play(), 400);
+      clearTimeout(retryTimer);
+      ctrl.loadUri(trackUri(track));
+      if (!play) return;
+      // A freshly loaded song may ignore the first play; ask once more.
+      setTimeout(() => { if (ctrl) ctrl.play(); }, 400);
+      retryTimer = setTimeout(() => { if (ctrl && state.pending) ctrl.play(); }, 2500);
     },
-    play() { if (isReady) instance.play(); else resumeOnReady = true; },
-    pause() { if (instance) instance.pause(); },
-    toggle() { instance.togglePlay(); },
-    seek(seconds) { instance.seek(seconds); },
-    show(visible) { if (host) host.hidden = !visible; }
+    play() { if (ready) ctrl.play(); else wantPlay = true; },
+    pause() { wantPlay = false; clearTimeout(retryTimer); if (ctrl) ctrl.pause(); },
+    toggle() { ctrl.togglePlay(); },
+    seek(seconds) { ctrl.seek(seconds); },
+    show(visible) { if (host) host.style.height = visible ? '' : '0'; },
+    destroy() {
+      generation++;
+      clearTimeout(retryTimer);
+      try { if (ctrl && ctrl.destroy) ctrl.destroy(); } catch { /* already gone */ }
+      if (host) host.remove();
+      ctrl = null; host = null; ready = false; wantPlay = false;
+    }
   };
   return self;
 }
 
 // SoundCloud songs play a 30-second clip from the middle, like Spotify's previews.
-const CLIP_MS = 30000;
-
-function soundcloudDriver() {
+function soundcloudDriver(report) {
   let widget = null;
   let host = null;
-  let clip = null; // { start, end } in ms, for the loaded song
+  let length = 0;      // ms, for the loaded song (0 = not known yet)
+  let clip = null;     // { start, end } in ms
+  let landed = false;  // the jump to the clip has happened
+  let muted = false;
+  let unmuteTimer = 0;
+  let generation = 0;
+  const OPTIONS = { hide_related: true, show_comments: false, show_user: true, show_reposts: false, visual: false, color: '#465cff' };
   const src = (track) => 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(track.soundcloud) +
     '&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false&color=%23465cff';
+
+  function setClip() {
+    if (length > CLIP_MS * 1.2) {
+      const start = Math.round(length / 2 - CLIP_MS / 2);
+      clip = { start, end: start + CLIP_MS };
+    } else {
+      clip = { start: 0, end: length || Infinity }; // short song: play it all
+    }
+  }
+  function readLength(then) {
+    widget.getDuration((d) => {
+      length = d || 0;
+      if (length) setClip();
+      if (then) then();
+    });
+  }
+  function unmute() {
+    clearTimeout(unmuteTimer);
+    if (!muted || !widget) return;
+    muted = false;
+    widget.setVolume(100);
+  }
+  function mute() {
+    muted = true;
+    widget.setVolume(0);
+  }
+  // First play of a song: jump to the middle while silent.
+  function jump() {
+    const go = () => {
+      landed = true;
+      if (clip.start > 0) widget.seekTo(clip.start);
+      else unmute();
+      state.duration = Number.isFinite(clip.end) ? clip.end - clip.start : length;
+      // If no progress event confirms the jump, unmute anyway.
+      unmuteTimer = setTimeout(() => { unmute(); report.started(); }, 2500);
+    };
+    if (clip) go();
+    else readLength(() => { if (!clip) setClip(); go(); });
+  }
+  function fresh() {
+    length = 0; clip = null; landed = false;
+  }
+
   const self = {
     async create(track) {
+      const gen = ++generation;
       if (!window.SC) await loadScript(SOUNDCLOUD_API);
+      if (gen !== generation) throw cancelled();
       host = makeHost('soundcloud');
       const iframe = document.createElement('iframe');
       iframe.title = 'SoundCloud player';
@@ -142,103 +279,178 @@ function soundcloudDriver() {
       widget = window.SC.Widget(iframe);
       const E = window.SC.Widget.Events;
       await new Promise((resolve) => widget.bind(E.READY, resolve));
+      if (gen !== generation) throw cancelled();
+      fresh();
+      readLength(); // ahead of the first play, so the jump is immediate
       widget.bind(E.PLAY, () => {
-        if (active !== self) return;
-        state.playing = true;
-        state.loading = false;
-        emit();
-        if (clip) return;
-        // First play of this song: jump to the middle, silently, before it is heard.
-        widget.setVolume(0);
-        widget.getDuration((d) => {
-          const length = d || 0;
-          const start = Math.max(0, Math.round(length / 2 - CLIP_MS / 2));
-          clip = { start, end: Math.min(length, start + CLIP_MS) };
-          state.duration = clip.end - clip.start;
-          widget.seekTo(start);
-          setTimeout(() => widget.setVolume(100), 350);
-          emit();
-        });
+        if (!report.owns(self)) return;
+        report.playing(true);
+        if (!landed) jump();
       });
-      widget.bind(E.PAUSE, () => { if (active === self) { state.playing = false; emit(); } });
-      widget.bind(E.FINISH, () => { if (active === self) songEnded(); });
+      widget.bind(E.PAUSE, () => { if (report.owns(self)) report.playing(false); });
+      widget.bind(E.FINISH, () => { if (report.owns(self)) report.ended(); });
       widget.bind(E.PLAY_PROGRESS, (e) => {
-        if (active !== self || !clip) return;
+        if (!report.owns(self) || !landed || !clip) return;
         const pos = e.currentPosition || 0;
+        if (pos < clip.start - 250) return; // the jump hasn't landed yet
+        if (muted) unmute();
+        report.started();
         if (pos >= clip.end) {
           // End of the clip: straight on to the next song.
           widget.pause();
-          state.position = 0;
-          songEnded();
+          report.ended();
           return;
-        } else {
-          state.position = Math.max(0, pos - clip.start);
         }
-        emit();
+        report.progress(Math.max(0, pos - clip.start), state.duration);
       });
-      state.ready = true;
-      state.loading = false;
-      emit();
       return self;
     },
     load(track, play) {
-      clip = null;
-      widget.load(track.soundcloud, { auto_play: play, hide_related: true, show_comments: false, show_reposts: false, visual: false, color: '#465cff' });
+      fresh();
+      if (play) mute();
+      widget.load(track.soundcloud, {
+        ...OPTIONS,
+        auto_play: false,
+        callback: () => readLength(() => { if (play && widget) widget.play(); })
+      });
     },
-    play() { widget.play(); },
+    play() {
+      if (!landed) mute();
+      widget.play();
+    },
     pause() { widget.pause(); },
     toggle() { widget.toggle(); },
     seek(seconds) { widget.seekTo((clip ? clip.start : 0) + seconds * 1000); },
-    show(visible) { if (host) host.hidden = !visible; }
+    show(visible) { if (host) host.style.height = visible ? '' : '0'; },
+    destroy() {
+      generation++;
+      clearTimeout(unmuteTimer);
+      if (host) host.remove();
+      widget = null; host = null; muted = false; fresh();
+    }
   };
   return self;
 }
 
-const drivers = { spotify: spotifyDriver(), soundcloud: soundcloudDriver() };
-const created = {}; // service → Promise<driver | null>
-let active = null;  // the driver that owns the current track
+// ── The shared state machine ──────────────────────────────────────────────
+let active = null;      // the driver that owns the current song
 let activeService = null;
+let activation = 0;     // the newest play request wins
+let slowTimer = 0;
+let startTimer = 0;
 
-function driverFor(track) {
-  const service = serviceOf(track);
-  if (!created[service]) {
-    state.loading = true;
+const report = {
+  owns: (driver) => driver === active,
+  playing(on) {
+    if (state.playing === on) return;
+    state.playing = on;
     emit();
-    created[service] = drivers[service].create(track).catch((error) => {
-      console.warn('[music]', error);
-      state.loading = false;
-      state.unavailable = true;
-      emit();
-      return null;
-    });
+  },
+  started() {
+    if (!state.pending && !state.error) return;
+    clearTimers();
+    state.pending = false;
+    state.slow = false;
+    state.error = null;
+    emit();
+    warmNext();
+  },
+  progress(position, duration) {
+    state.position = position;
+    if (duration) state.duration = duration;
+    emit();
+  },
+  ended: () => songEnded()
+};
+
+const drivers = { spotify: spotifyDriver(report), soundcloud: soundcloudDriver(report) };
+const created = {}; // service → Promise<driver>, one per service
+
+function clearTimers() {
+  clearTimeout(slowTimer);
+  clearTimeout(startTimer);
+}
+
+function driverFor(service, track) {
+  if (!created[service]) {
+    preconnect(service);
+    created[service] = withTimeout(drivers[service].create(track), CREATE_TIMEOUT, service + ' player')
+      .then((driver) => {
+        if (!driver.loaded) driver.loaded = track;
+        state.ready = true;
+        emit();
+        return driver;
+      })
+      .catch((error) => {
+        console.warn('[music]', error);
+        drivers[service].destroy();
+        delete created[service]; // the next attempt starts over
+        throw error;
+      });
   }
   return created[service];
 }
 
-// Make sure the current track's service is loaded and shown, the other paused.
+function setPending() {
+  clearTimers();
+  state.pending = true;
+  state.slow = false;
+  state.error = null;
+  emit();
+  slowTimer = setTimeout(() => {
+    if (state.pending) { state.slow = true; emit(); }
+  }, SLOW_AFTER);
+}
+
+// Asked to play and the player is ready: if nothing is heard in a while
+// (the browser blocked it, or the song stalled), say so and wait for a click.
+function expectStart() {
+  clearTimeout(startTimer);
+  startTimer = setTimeout(() => {
+    if (!state.pending) return;
+    clearTimers();
+    state.pending = false;
+    state.slow = false;
+    state.error = 'blocked';
+    emit();
+  }, START_TIMEOUT);
+}
+
+// Make sure the current song's service is loaded and shown, the other paused.
 async function activate(play) {
+  const token = ++activation;
   const track = current();
   const service = serviceOf(track);
-  const fresh = !created[service];
-  const driver = await driverFor(track);
-  if (!driver || track !== current()) return null;
+  if (play) setPending();
+  let driver;
+  try {
+    driver = await driverFor(service, track);
+  } catch {
+    if (token === activation && play) {
+      clearTimers();
+      state.pending = false;
+      state.slow = false;
+      state.error = 'failed';
+      emit();
+    }
+    return null;
+  }
+  if (token !== activation || track !== current()) return null;
   if (activeService && activeService !== service) {
     drivers[activeService].pause();
     drivers[activeService].show(false);
   }
-  const switched = activeService !== service;
   active = driver;
   activeService = service;
   driver.show(true);
-  state.unavailable = false;
-  if (fresh) {
-    if (play) driver.play();
-  } else if (switched || driver.loaded !== track) {
+  if (driver.loaded !== track) {
+    driver.loaded = track;
     driver.load(track, play);
   } else if (play) {
     driver.play();
   }
-  driver.loaded = track;
+  if (play) expectStart();
+  emit();
   return driver;
 }
 
@@ -247,35 +459,56 @@ export function ensureController() {
 }
 
 export function toggle() {
-  if (active && active.loaded === current()) active.toggle();
-  else activate(true);
+  if (state.pending) {
+    // Already starting: nudge a ready player (helps where autoplay is strict).
+    if (active && active.loaded === current()) active.play();
+    return;
+  }
+  if (state.playing && active) {
+    active.pause();
+    state.playing = false; // answered at once; the embed confirms
+    emit();
+    return;
+  }
+  if (active && active.loaded === current()) {
+    setPending();
+    active.play();
+    expectStart();
+  } else {
+    activate(true);
+  }
+}
+
+// After a failure or a blocked start.
+export function retry() {
+  state.error = null;
+  activate(true);
 }
 
 export function select(index, { play } = {}) {
   const nextIndex = (index + tracks.length) % tracks.length;
-  const wasPlaying = state.playing;
+  const shouldPlay = play ?? (state.playing || state.pending);
   const changed = nextIndex !== state.index;
   state.index = nextIndex;
   if (changed) {
     state.position = 0;
     state.duration = 0;
     state.playing = false;
+    state.error = null;
+    if (!shouldPlay) { state.pending = false; state.slow = false; clearTimers(); }
   }
   emit();
-  const shouldPlay = play ?? wasPlaying;
-  if (active) {
-    if (changed) {
-      if (activeService === serviceOf(current())) {
-        active.load(current(), shouldPlay);
-        active.loaded = current();
-      } else activate(shouldPlay);
-    } else if (shouldPlay && !state.playing) active.play();
-  } else if (shouldPlay) {
+  if (shouldPlay) {
     activate(true);
+  } else if (changed && active && created[serviceOf(current())]) {
+    // Not playing: cue the song in an already-loaded player; download nothing new.
+    active.pause();
+    activate(false);
   }
 }
 
 export const next = () => select(state.index + 1);
+export const prev = () => select(state.index - 1);
 
 // When a song (or its clip) ends, the next one starts: the playlist plays on.
 let endedAt = -1;
@@ -286,7 +519,6 @@ function songEnded() {
   select(state.index + 1, { play: true });
   setTimeout(() => { endedAt = -1; }, 1500);
 }
-export const prev = () => select(state.index - 1);
 
 export function seek(fraction) {
   if (!active || !state.duration) return;
@@ -294,6 +526,41 @@ export function seek(fraction) {
   active.seek(seconds);
   state.position = seconds * 1000;
   emit();
+}
+
+// ── Warming up ────────────────────────────────────────────────────────────
+// Loads a song's player without playing it, so a later click starts fast.
+// Each service is loaded at most once; repeated calls cost nothing.
+export function warm(index = state.index) {
+  const track = tracks[(index + tracks.length) % tracks.length];
+  driverFor(serviceOf(track), track).catch(() => {}); // a real click will retry
+}
+
+// While a song plays, get the next song's service ready if it's a different one.
+function warmNext() {
+  const nextTrack = tracks[(state.index + 1) % tracks.length];
+  if (created[serviceOf(nextTrack)]) return;
+  const run = () => warm(state.index + 1);
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 4000 });
+  else setTimeout(run, 1500);
+}
+
+// When the page has settled and the connection is good, get the first song's
+// player ready in the background. Skipped on data saver and slow connections;
+// there a visitor's hover, focus or first click starts it instead.
+export function warmWhenIdle() {
+  const c = navigator.connection;
+  const goodNetwork = !c || (!c.saveData && (!c.effectiveType || c.effectiveType === '4g'));
+  if (c && c.saveData) return;
+  preconnect(serviceOf(current())); // cheap: only opens the connections
+  if (!goodNetwork) return;
+  const start = () => {
+    const run = () => warm(state.index);
+    if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 6000 });
+    else setTimeout(run, 2000);
+  };
+  if (document.readyState === 'complete') setTimeout(start, 3000);
+  else window.addEventListener('load', () => setTimeout(start, 3000), { once: true });
 }
 
 export { tracks };

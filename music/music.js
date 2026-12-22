@@ -3,7 +3,7 @@
 
 import { bus } from '../universe/bus.js';
 import './moon.js';
-import { state, subscribe, current, toggle, select, next, prev, seek, setEmbedSlot, trackUrl, serviceOf, tracks } from './player.js';
+import { state, subscribe, current, toggle, select, next, prev, seek, setEmbedSlot, trackUrl, serviceOf, tracks, retry, warm, warmWhenIdle } from './player.js';
 
 // A plain dark disc for songs that have no cover art.
 const NO_COVER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><radialGradient id="g" cx=".38" cy=".32"><stop offset="0" stop-color="#3a3f4a"/><stop offset="1" stop-color="#0b0d11"/></radialGradient></defs><rect width="100" height="100" fill="url(#g)"/><circle cx="50" cy="50" r="6" fill="#c9cdd4" opacity=".5"/></svg>');
@@ -23,6 +23,45 @@ const player = document.querySelector('[data-music-player]');
 if (player) setEmbedSlot(player.querySelector('[data-music-embed]'));
 if (mini) initMini(mini);
 if (player) initPlayer(player);
+
+// ── Getting the player ready before it's needed ──────────────────────────
+// Any sign of intent (hover, focus, touch on a music control, entering My
+// Universe) starts loading the current song's player; it loads only once.
+const intent = () => warm();
+document.querySelectorAll('[data-music-open], [data-music-toggle], .mu-playlist').forEach((el) => {
+  el.addEventListener('pointerenter', intent, { passive: true });
+  el.addEventListener('focusin', intent);
+  el.addEventListener('touchstart', intent, { passive: true });
+});
+bus.on('room', (room) => { if (room && room.id === 'universe') warm(); });
+// In the background, once the intro is over and the page is idle.
+if (document.documentElement.classList.contains('intro-open')) {
+  const watch = new MutationObserver(() => {
+    if (document.documentElement.classList.contains('intro-open')) return;
+    watch.disconnect();
+    warmWhenIdle();
+  });
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+} else {
+  warmWhenIdle();
+}
+
+// Retry buttons live inside the status lines.
+document.addEventListener('click', (event) => {
+  if (event.target.closest('[data-music-retry]')) retry();
+});
+
+// What the status line says: only what is really happening.
+function statusHtml(s) {
+  const track = current();
+  const name = SERVICE[serviceOf(track)];
+  if (s.error === 'failed') {
+    return `Couldn’t load the ${name} player. <button class="music-retry" type="button" data-music-retry>Try again</button>`;
+  }
+  if (s.error === 'blocked') return 'Ready. Press play to start.';
+  if (s.pending) return s.slow ? 'Still loading — the connection seems slow…' : 'Loading the song…';
+  return '';
+}
 
 let lastPlaying = null;
 subscribe((s) => {
@@ -45,10 +84,17 @@ subscribe((s) => {
   });
   document.querySelectorAll('[data-music-toggle]').forEach((button) => {
     button.setAttribute('aria-pressed', String(s.playing));
-    button.setAttribute('aria-label', (s.playing ? 'Pause ' : 'Play ') + track.title + ' by ' + track.artist);
+    button.classList.toggle('is-pending', s.pending);
+    if (s.pending) button.setAttribute('aria-busy', 'true');
+    else button.removeAttribute('aria-busy');
+    button.setAttribute('aria-label', (s.pending ? 'Loading ' : s.playing ? 'Pause ' : 'Play ') + track.title + ' by ' + track.artist);
+  });
+  const status = statusHtml(s);
+  document.querySelectorAll('[data-music-status]').forEach((node) => {
+    if (node.dataset.shown !== status) { node.dataset.shown = status; node.innerHTML = status; }
   });
   document.documentElement.classList.toggle('music-playing', s.playing);
-  document.documentElement.classList.toggle('music-loading', s.loading);
+  document.documentElement.classList.toggle('music-loading', s.pending);
   document.documentElement.classList.toggle('music-unavailable', s.unavailable);
 
   if (s.playing !== lastPlaying) {
@@ -72,6 +118,7 @@ function initMini(container) {
     }
   }
   function open() {
+    warm(); // the panel is open: the visitor is likely to press play
     panel.hidden = false;
     opener.setAttribute('aria-expanded', 'true');
     requestAnimationFrame(() => container.classList.add('is-open'));
@@ -113,7 +160,6 @@ function initPlayer(root) {
   const elapsed = root.querySelector('[data-music-elapsed]');
   const total = root.querySelector('[data-music-total]');
   const list = root.querySelector('.mu-playlist');
-  const status = root.querySelector('.mu-status');
   let seeking = false;
 
   disc.addEventListener('click', toggle);
@@ -164,9 +210,6 @@ function initPlayer(root) {
     }
     total.textContent = s.duration ? time(s.duration) : '–:––';
     range.style.setProperty('--value', range.value / 1000);
-    status.textContent = s.unavailable ? 'The Spotify player couldn’t load here. Open the song on Spotify instead.'
-      : s.loading ? 'Loading the Spotify player…'
-      : '';
     root.classList.toggle('has-embed', s.ready);
   });
 }

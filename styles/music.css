@@ -392,6 +392,60 @@
   cursor: progress;
 }
 
+/* Loading: the click is answered at once with a thin turning ring around the
+   play button. The ring only shows while a song is really loading. */
+.music-btn--play {
+  position: relative;
+}
+
+.music-btn--play.is-pending::after {
+  position: absolute;
+  inset: -5px;
+  border: 1.5px solid rgba(237, 238, 240, 0.16);
+  border-top-color: var(--paper);
+  border-radius: 50%;
+  animation: music-spin 0.9s linear infinite;
+  content: "";
+  pointer-events: none;
+}
+
+.music-btn--play.is-pending .music-glyph {
+  opacity: 0.45;
+}
+
+@keyframes music-spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .music-btn--play.is-pending::after {
+    border-color: rgba(237, 238, 240, 0.45);
+    animation: none;
+  }
+}
+
+.music-status {
+  margin: 0.75rem 0 0;
+  color: var(--secondary);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.music-status:empty {
+  display: none;
+}
+
+.music-retry {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
 .music-foot {
   display: flex;
   gap: 1rem;
