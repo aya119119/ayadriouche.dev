@@ -150,6 +150,20 @@ function spotifyDriver(report) {
   let wantPlay = false;
   let retryTimer = 0;
   let generation = 0; // bumped by destroy(), so a late start can't come back
+  // A freshly started Spotify player often ignores the first play request.
+  // Ask, then ask again a few times until the song is actually heard, so a
+  // single click is always enough.
+  function kick(delay = 0) {
+    clearTimeout(retryTimer);
+    let tries = 0;
+    const ask = () => {
+      if (!ctrl || (tries > 0 && !state.pending)) return;
+      ctrl.play();
+      if (++tries < 5) retryTimer = setTimeout(ask, tries === 1 ? 500 : 1000);
+    };
+    if (delay) retryTimer = setTimeout(ask, delay);
+    else ask();
+  }
   const self = {
     async create(track) {
       const gen = ++generation;
@@ -164,7 +178,7 @@ function spotifyDriver(report) {
           c.addListener('ready', () => {
             ready = true;
             resolve();
-            if (wantPlay) { wantPlay = false; c.play(); }
+            if (wantPlay) { wantPlay = false; kick(); }
           });
           c.addListener('playback_update', (event) => {
             if (!report.owns(self)) return;
@@ -185,12 +199,9 @@ function spotifyDriver(report) {
     load(track, play) {
       clearTimeout(retryTimer);
       ctrl.loadUri(trackUri(track));
-      if (!play) return;
-      // A freshly loaded song may ignore the first play; ask once more.
-      setTimeout(() => { if (ctrl) ctrl.play(); }, 400);
-      retryTimer = setTimeout(() => { if (ctrl && state.pending) ctrl.play(); }, 2500);
+      if (play) kick(300); // give the new song a moment to load
     },
-    play() { if (ready) ctrl.play(); else wantPlay = true; },
+    play() { if (ready) kick(); else wantPlay = true; },
     pause() { wantPlay = false; clearTimeout(retryTimer); if (ctrl) ctrl.pause(); },
     toggle() { ctrl.togglePlay(); },
     seek(seconds) { ctrl.seek(seconds); },
@@ -215,7 +226,21 @@ function soundcloudDriver(report) {
   let landed = false;  // the jump to the clip has happened
   let muted = false;
   let unmuteTimer = 0;
+  let kickTimer = 0;
+  let heard = false;   // the widget has reported PLAY since the last request
   let generation = 0;
+  // Ask the widget to play, and ask again if it hasn't answered, so one click is enough.
+  function kick() {
+    clearTimeout(kickTimer);
+    heard = false;
+    let tries = 0;
+    const ask = () => {
+      if (!widget || heard || (tries > 0 && !state.pending)) return;
+      widget.play();
+      if (++tries < 5) kickTimer = setTimeout(ask, 900);
+    };
+    ask();
+  }
   const OPTIONS = { hide_related: true, show_comments: false, show_user: true, show_reposts: false, visual: false, color: '#465cff' };
   const src = (track) => 'https://w.soundcloud.com/player/?url=' + encodeURIComponent(track.soundcloud) +
     '&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&visual=false&color=%23465cff';
@@ -284,6 +309,8 @@ function soundcloudDriver(report) {
       readLength(); // ahead of the first play, so the jump is immediate
       widget.bind(E.PLAY, () => {
         if (!report.owns(self)) return;
+        heard = true;
+        clearTimeout(kickTimer);
         report.playing(true);
         if (!landed) jump();
       });
@@ -311,20 +338,21 @@ function soundcloudDriver(report) {
       widget.load(track.soundcloud, {
         ...OPTIONS,
         auto_play: false,
-        callback: () => readLength(() => { if (play && widget) widget.play(); })
+        callback: () => readLength(() => { if (play && widget) kick(); })
       });
     },
     play() {
       if (!landed) mute();
-      widget.play();
+      kick();
     },
-    pause() { widget.pause(); },
+    pause() { clearTimeout(kickTimer); widget.pause(); },
     toggle() { widget.toggle(); },
     seek(seconds) { widget.seekTo((clip ? clip.start : 0) + seconds * 1000); },
     show(visible) { if (host) host.style.height = visible ? '' : '0'; },
     destroy() {
       generation++;
       clearTimeout(unmuteTimer);
+      clearTimeout(kickTimer);
       if (host) host.remove();
       widget = null; host = null; muted = false; fresh();
     }
@@ -460,8 +488,12 @@ export function ensureController() {
 
 export function toggle() {
   if (state.pending) {
-    // Already starting: nudge a ready player (helps where autoplay is strict).
-    if (active && active.loaded === current()) active.play();
+    // Already starting (the player keeps retrying by itself): a second click cancels.
+    if (active) active.pause();
+    clearTimers();
+    state.pending = false;
+    state.slow = false;
+    emit();
     return;
   }
   if (state.playing && active) {
