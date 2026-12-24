@@ -1,6 +1,6 @@
-// The little companion: a tiny wobbly drop of dark liquid chrome with a cool
-// rim glow and a small face set a little to the left: two white eyes with dark
-// pupils and soft eyelids, and a tiny mouth.
+// The little companion: a tiny wobbly drop of soft white (like a little
+// ghost) with a gentle glow and a small face set a little to the left: two
+// glossy black eyes with a white shine, soft eyelids, and a tiny "o" mouth.
 //
 // Drawn as SVG (no 3D, nothing to download). One small animation loop moves
 // it: the outline ripples like jelly, it floats, blinks and glances around;
@@ -44,8 +44,9 @@ const EYES = {
 const FACE = { x: 19, y: 26 };          // centre of the face, for scaling
 const MOUTH = { x: 19.1, y: 31.7 };
 const PUPIL_R = 1.42;
-const LID = '#262a30';                  // the body's colour around the eyes
-const INK = '#0a0b0e';
+const LID = '#f3f1ed';                  // the body's colour around the eyes (white)
+const INK = '#141416';
+const GLINT_MOVE = 0.3;                 // the shine drifts only a little with the gaze
 
 // Each expression: eye scale, top lids (0 open … 1 closed; lidR overrides the
 // right one), lower lids (a rising curve: smiling eyes), lid tilt in degrees
@@ -53,7 +54,7 @@ const INK = '#0a0b0e';
 // to the gaze), and the mouth (curve −1 frown … 1 smile, width, open 0 … 1,
 // sideways shift).
 export const EXPRESSIONS = {
-  idle:     { scale: 1,    lid: 0.1,  lidR: null, low: 0,    tilt: 0,  pupil: 1,    lookX: 0,     lookY: 0,    curve: 0.3,   width: 2.8, open: 0,    shift: 0 },
+  idle:     { scale: 1,    lid: 0.04, lidR: null, low: 0,    tilt: 0,  pupil: 1,    lookX: 0,     lookY: 0,    curve: 0,     width: 1.9, open: 0.7,  shift: 0 },
   curious:  { scale: 1.1,  lid: 0,    lidR: null, low: 0,    tilt: 0,  pupil: 1.08, lookX: 0,     lookY: 0,    curve: 0.05,  width: 1.9, open: 0.3,  shift: 0 },
   happy:    { scale: 1,    lid: 0.04, lidR: null, low: 0.62, tilt: 0,  pupil: 1,    lookX: 0,     lookY: 0,    curve: 1,     width: 3.6, open: 0.12, shift: 0 },
   thinking: { scale: 0.98, lid: 0.3,  lidR: null, low: 0.06, tilt: 0,  pupil: 1,    lookX: 0,     lookY: 0,    curve: -0.12, width: 2,   open: 0,    shift: 0.8 },
@@ -79,25 +80,30 @@ function mouthPath(f, ox, oy) {
   if (f.open < 0.06) return { d: `M${x0.toFixed(2)} ${y.toFixed(2)}Q${xm.toFixed(2)} ${(y + bend).toFixed(2)} ${x1.toFixed(2)} ${y.toFixed(2)}`, filled: false };
   const top = y + bend * 0.55 - f.open * 0.9;
   const bottom = y + bend + f.open * 2.5;
-  return { d: `M${x0.toFixed(2)} ${y.toFixed(2)}Q${xm.toFixed(2)} ${top.toFixed(2)} ${x1.toFixed(2)} ${y.toFixed(2)}Q${xm.toFixed(2)} ${bottom.toFixed(2)} ${x0.toFixed(2)} ${y.toFixed(2)}Z`, filled: true };
+  // Rounded (cubic) curves, so a small open mouth reads as a soft "o".
+  const f2 = (v) => v.toFixed(2);
+  const yt = y + (top - y) * 1.33;
+  const yb = y + (bottom - y) * 1.33;
+  return { d: `M${f2(x0)} ${f2(y)}C${f2(x0)} ${f2(yt)} ${f2(x1)} ${f2(yt)} ${f2(x1)} ${f2(y)}C${f2(x1)} ${f2(yb)} ${f2(x0)} ${f2(yb)} ${f2(x0)} ${f2(y)}Z`, filled: true };
 }
 
 function eyeMarkup(k) {
   const e = EYES[k];
   const H = e.ry * 2 + 3;
+  // A glossy black eye (like the ghost's): dark gradient, a soft lighter rim,
+  // and a white shine (the "pupil" group, which drifts a little with the gaze).
   return `
     <g class="aj-eye aj-eye-${k}" mask="url(#aj-mask-${k})">
-      <ellipse class="aj-eye-glow" cx="${e.x}" cy="${e.y}" rx="${e.rx}" ry="${e.ry}" fill="#e7eefb" opacity=".55" filter="url(#aj-eye)"/>
       <g clip-path="url(#aj-clip-${k})">
-        <ellipse class="aj-eye-white" cx="${e.x}" cy="${e.y}" rx="${e.rx}" ry="${e.ry}" fill="#eef2f7"/>
+        <ellipse class="aj-eye-white" cx="${e.x}" cy="${e.y}" rx="${e.rx}" ry="${e.ry}" fill="url(#aj-iris)"/>
         <g class="aj-pupil aj-pupil-${k}">
-          <circle cx="${e.x}" cy="${e.y}" r="${PUPIL_R}" fill="${INK}"/>
-          <circle class="aj-catch" cx="${e.x - 0.5}" cy="${e.y - 0.55}" r=".42" fill="#fff" opacity=".9"/>
+          <ellipse cx="${e.x - e.rx * 0.32}" cy="${e.y - e.ry * 0.36}" rx="${e.rx * 0.3}" ry="${e.ry * 0.26}" fill="#fff"/>
+          <circle cx="${e.x + e.rx * 0.38}" cy="${e.y + e.ry * 0.42}" r="${e.rx * 0.11}" fill="#fff" opacity=".55"/>
         </g>
-        <rect class="aj-lid aj-lid-${k}" x="${e.x - e.rx - 1.5}" y="${e.y - e.ry - H}" width="${e.rx * 2 + 3}" height="${H}" fill="${LID}" stroke="${INK}" stroke-width=".5"/>
-        <ellipse class="aj-lowline aj-lowline-${k}" cx="${e.x}" cy="${e.y + e.ry * 2.25}" rx="${e.rx * 1.7}" ry="${e.ry * 1.25}" fill="none" stroke="${INK}" stroke-width=".45"/>
+        <rect class="aj-lid aj-lid-${k}" x="${e.x - e.rx - 1.5}" y="${e.y - e.ry - H}" width="${e.rx * 2 + 3}" height="${H}" fill="${LID}"/>
+        <ellipse class="aj-lowline aj-lowline-${k}" cx="${e.x}" cy="${e.y + e.ry * 2.25}" rx="${e.rx * 1.7}" ry="${e.ry * 1.25}" fill="none" stroke="#c9c4bd" stroke-width=".35"/>
       </g>
-      <ellipse class="aj-eye-edge" cx="${e.x}" cy="${e.y}" rx="${e.rx}" ry="${e.ry}" fill="none" stroke="${INK}" stroke-opacity=".35" stroke-width=".35"/>
+      <ellipse class="aj-eye-edge" cx="${e.x}" cy="${e.y}" rx="${e.rx}" ry="${e.ry}" fill="none" stroke="#000" stroke-opacity=".18" stroke-width=".4"/>
     </g>`;
 }
 
@@ -109,9 +115,9 @@ const pill = (e) => `<rect x="${e.x - e.w / 2}" y="${e.y - e.h / 2}" width="${e.
 
 export function jellyMark(cls, id = 'jm') {
   return `<svg class="${cls}" viewBox="0 0 48 52" aria-hidden="true" focusable="false">
-    <defs><radialGradient id="${id}-b" cx=".4" cy=".32" r=".75"><stop offset="0" stop-color="#3b4049"/><stop offset=".5" stop-color="#16181d"/><stop offset="1" stop-color="#08090b"/></radialGradient></defs>
-    <path d="${outline(1.3, 1, 64)}" fill="url(#${id}-b)" stroke="#dbe3f0" stroke-width="1.6" stroke-opacity=".75"/>
-    <g fill="#eef2f7">${pill(MARK_EYE_L)}${pill(MARK_EYE_R)}</g>
+    <defs><radialGradient id="${id}-b" cx=".4" cy=".32" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f1eee9"/><stop offset="1" stop-color="#d6d1ca"/></radialGradient></defs>
+    <path d="${outline(1.3, 1, 64)}" fill="url(#${id}-b)"/>
+    <g fill="#141416">${pill(MARK_EYE_L)}${pill(MARK_EYE_R)}</g>
   </svg>`;
 }
 
@@ -124,7 +130,10 @@ export function createJelly(host, { reducedMotion = false } = {}) {
   svg.innerHTML = `
     <defs>
       <radialGradient id="aj-body" cx=".4" cy=".32" r=".75">
-        <stop offset="0" stop-color="#3b4049"/><stop offset=".5" stop-color="#16181d"/><stop offset="1" stop-color="#08090b"/>
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#f3f1ed"/><stop offset="1" stop-color="#d8d3cc"/>
+      </radialGradient>
+      <radialGradient id="aj-iris" cx=".38" cy=".3" r=".8">
+        <stop offset="0" stop-color="#3a3a3e"/><stop offset=".55" stop-color="#151517"/><stop offset="1" stop-color="#050506"/>
       </radialGradient>
       <filter id="aj-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.8"/></filter>
       <filter id="aj-soft" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation=".45"/></filter>
@@ -135,15 +144,15 @@ export function createJelly(host, { reducedMotion = false } = {}) {
     </defs>
     <ellipse class="aj-shadow" cx="24" cy="49" rx="9" ry="1.4" fill="#000" opacity=".5"/>
     <g class="aj-move">
-      <path class="aj-halo" fill="none" stroke="#c4d0e6" stroke-width="2.6" filter="url(#aj-glow)"/>
+      <path class="aj-halo" fill="none" stroke="#ffffff" stroke-width="2.6" filter="url(#aj-glow)"/>
       <path class="aj-body" fill="url(#aj-body)"/>
-      <path class="aj-rim" fill="none" stroke="#dbe3f0" stroke-width=".8"/>
+      <path class="aj-rim" fill="none" stroke="#ffffff" stroke-width=".6"/>
       <path d="M15.4 20.6c1.4-3 4-5 7.2-5.6" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" opacity=".7" filter="url(#aj-soft)"/>
-      <ellipse cx="33" cy="34.5" rx="1.6" ry=".7" fill="#fff" opacity=".4" transform="rotate(-38 33 34.5)" filter="url(#aj-soft)"/>
-      <ellipse cx="17.2" cy="36" rx=".9" ry=".5" fill="#fff" opacity=".3" filter="url(#aj-soft)"/>
+      <ellipse cx="30" cy="37" rx="7" ry="3.2" fill="#b9b2a8" opacity=".22" transform="rotate(-30 30 37)" filter="url(#aj-glow)"/>
+      
       <g class="aj-face">
         <g class="aj-eyes">${eyeMarkup('l')}${eyeMarkup('r')}</g>
-        <path class="aj-mouth" stroke="#dfe5ee" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <path class="aj-mouth" stroke="#141416" stroke-width=".8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </g>
     </g>`;
   host.append(svg);
@@ -323,8 +332,8 @@ export function createJelly(host, { reducedMotion = false } = {}) {
       const pr = PUPIL_R * face.pupil;
       const ax = Math.max(0, e.rx - pr - 0.3);
       const ay = Math.max(0, e.ry - pr - 0.3);
-      let px = S.gx * ax;
-      let py = S.gy * ay;
+      let px = S.gx * ax * GLINT_MOVE;
+      let py = S.gy * ay * GLINT_MOVE;
       const reach = Math.hypot(ax ? px / ax : 0, ay ? py / ay : 0);
       if (reach > 1) { px /= reach; py /= reach; }
       part.pupil.setAttribute('transform', `translate(${px.toFixed(2)} ${py.toFixed(2)}) translate(${e.x} ${e.y}) scale(${face.pupil.toFixed(3)}) translate(${-e.x} ${-e.y})`);
