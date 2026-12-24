@@ -81,13 +81,13 @@ export const PROJECTS = [
     slug: 'nood',
     name: 'NOOD',
     aliases: ['nood', 'presentation coach', 'ai coach'],
-    what: 'NOOD is an AI presentation coach: it analyses a presentation video for body language, speech delivery and whether the tone fits the content, then gives a score, a grade and coaching feedback. Aya worked on it as AI & ML Lead, and it was developed in the STARTECH Incubator (3rd edition).',
+    what: 'NOOD is an AI presentation coach: it analyses a presentation video for body language, speech delivery and whether the tone fits the content, then gives a score, a grade and coaching feedback. It’s a team project that Aya was part of, developed in the STARTECH Incubator (3rd edition).',
     problem: 'Feedback on presenting usually depends on a coach or an audience, comes late and is hard to make specific. Practising alone gives no feedback at all.',
     how: 'A FastAPI backend analyses body language with MediaPipe, speech with Whisper plus librosa and pYIN for prosody, and emotion and tone with a TensorFlow Lite model, wav2vec2 and an LLM. The overall score weights speech 40%, body language 30% and tone–content fit 30%.',
     stack: 'FastAPI; MediaPipe and TensorFlow Lite; Whisper, librosa, pYIN and wav2vec2; SpeechBrain in the vocal analysis; LLM-based tone analysis.',
     results: 'Each analysis returns a JSON report with an overall score, a grade and coaching feedback, shown on an interactive video timeline.',
     when: 'In 2026: developed in the STARTECH Incubator (March 4–6, 2026, BlueSpace · UEMF Fès), and worked on again at Hack’Days Fès-Meknès (April 16–17, 2026).',
-    team: 'Aya was AI & ML Lead. She co-engineered the vocal-pitch and body-language analysis and adapted acoustic voice models for Moroccan Darija.',
+    team: 'NOOD is a team project: they built it together, bringing machine learning and AI to speech, body language and tone, and Aya was part of the team.',
     code: 'The code is on GitHub: [github.com/kdeeey/NOOD](https://github.com/kdeeey/NOOD-).'
   },
   {
@@ -145,7 +145,7 @@ export const EVENTS = [
   },
   {
     aliases: ['startech', 'star tech', 'incubator', 'incubateur', 'bluespace', 'blue space'],
-    answer: `In the STARTECH Incubator (3rd edition, March 4–6, 2026, BlueSpace by Bank of Africa · UEMF Fès), Aya worked on NOOD, an AI presentation coach, as AI & ML Lead. See the ${cs('nood', 'NOOD')}.`
+    answer: `In the STARTECH Incubator (3rd edition, March 4–6, 2026, BlueSpace by Bank of Africa · UEMF Fès), Aya and her team worked on NOOD, an AI presentation coach. See the ${cs('nood', 'NOOD')}.`
   },
   {
     aliases: ['forum', 'future gate', 'palais des congres', 'formation et de l emploi', 'training and employment'],
@@ -223,7 +223,7 @@ export const TOPICS = [
     answer: `On language: the ${ln('summarizer', 'AI Document Summarizer')} (Word2Vec and K-Means extractive summaries), LLM-based tone analysis in ${ln('nood', 'NOOD')}, and Gemma 4 writing narrations in ${ln('picturealive', 'Picture Alive AI')}.` },
 
   { keys: [['speech'], ['audio'], ['voice'], ['darija'], ['whisper']],
-    answer: `On speech: in ${ln('nood', 'NOOD')} she adapted acoustic voice models for Moroccan Darija and worked on vocal-pitch analysis (Whisper, librosa, pYIN, wav2vec2). ${ln('picturealive', 'Picture Alive AI')} also turns text into speech with Kokoro-82M.` },
+    answer: `On speech: ${ln('nood', 'NOOD')}, a team project she was part of, analyses speech delivery with Whisper, librosa, pYIN and wav2vec2, with voice models adapted for Moroccan Darija. ${ln('picturealive', 'Picture Alive AI')} also turns text into speech with Kokoro-82M.` },
 
   { keys: [['health'], ['medical'], ['healthcare'], ['medicine'], ['sante']],
     answer: `Health-related work: ${ln('shifai', 'ShifAI')} (prediabetes and insulin-resistance awareness) and ${ln('mosquitovision', 'MosquitoVision AI')} (mosquito surveillance for public health).` },
@@ -235,7 +235,7 @@ export const TOPICS = [
     answer: `Her mobile work is ${ln('shifai', 'ShifAI')}, a Flutter app in English, French and Arabic.` },
 
   { keys: [['internship'], ['intern'], ['experience'], ['experiences'], ['worked'], ['where', 'work'], ['career']],
-    answer: `Her experience so far:\n• AI & ML Lead on NOOD, an AI presentation coach, developed in the STARTECH Incubator (2026, BlueSpace · UEMF Fès).\n• AI development internship at Tig’R, Meknès (Jul 1 – Aug 8, 2026), where she built the ${ln('summarizer', 'AI Document Summarizer')}.` },
+    answer: `Her experience so far:\n• NOOD, an AI presentation coach built as a team, developed in the STARTECH Incubator (2026, BlueSpace · UEMF Fès).\n• AI development internship at Tig’R, Meknès (Jul 1 – Aug 8, 2026), where she built the ${ln('summarizer', 'AI Document Summarizer')}.` },
 
   { keys: [['study'], ['studies'], ['studying'], ['student'], ['degree'], ['major'], ['year'], ['etudie'], ['etudes'], ['etudiante'], ['filiere'], ['education']],
     answer: 'Aya is a 4th-year AI engineering student at UEMF (EIDIA) in Fez, Morocco.',
@@ -268,7 +268,7 @@ export const TOPICS = [
     answer: 'This portfolio is hand-built with HTML, CSS and JavaScript, with the 3D parts made in three.js.' },
 
   { keys: [['team'], ['teamwork'], ['teams']],
-    answer: `Aya often works in teams: ${ln('pinkops', 'PINKOPS')} with four teammates, ${ln('nood', 'NOOD')} as AI & ML Lead, and ${ln('picturealive', 'Picture Alive AI')} at the AMD hackathon.` },
+    answer: `Aya often works in teams: ${ln('pinkops', 'PINKOPS')} with four teammates, ${ln('nood', 'NOOD')} built together as a team, and ${ln('picturealive', 'Picture Alive AI')} at the AMD hackathon.` },
 
   { keys: [['github'], ['repo'], ['repos'], ['repositories'], ['code']],
     answer: 'Her public repos include [MosquitoVision AI](https://github.com/aya119119/MosquitoVision-AI), [MoodScope](https://github.com/aya119119/moodscope) and the [AI Document Summarizer](https://github.com/aya119119/ai-document-summarizer). Team projects: [NOOD](https://github.com/kdeeey/NOOD-), [ShifAI](https://github.com/Rabaaab/ShifAI-) and [Picture Alive AI](https://github.com/Poppenspel-Advies/picture-alive-ai).' },

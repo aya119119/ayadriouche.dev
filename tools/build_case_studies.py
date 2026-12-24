@@ -283,7 +283,9 @@ projects = [
       ('Audio &amp; speech', ['Whisper', 'librosa', 'pYIN', 'wav2vec2']),
       ('Language', ['LLM-based tone analysis']),
     ],
-    'contribution': 'Co-engineered NOOD, including adapting acoustic voice models for Moroccan Darija.',
+    # A team project: no individual roles or parts are claimed.
+    'built_title': 'What we built', 'contribution_title': 'The team',
+    'contribution': 'NOOD is a team project. We built it together, bringing machine learning and AI to speech, body language and tone, and I’m proud to have been part of it.',
     'decisions': [
       ('Three separate dimensions.', 'Body language, speech delivery and tone–content alignment are scored separately before being combined.'),
       ('Explicit weighting.', 'The overall score weights speech at 40%, body language at 30% and tone–content fit at 30%.'),
@@ -510,7 +512,7 @@ def case(i, p):
         kinds = ' cs-gallery--phones' if all(m[3] == 'phone' for m in rest) else ''
         figs = '\n          '.join(media(p, *m) for m in rest)
         body += f'\n          <div class="cs-gallery{kinds}">\n          {figs}\n          </div>'
-    chapters.append(('built', 'What I built', body))
+    chapters.append(('built', p.get('built_title', 'What I built'), body))
 
     if p.get('demo'):
         chapters.append(('demo', 'Demo', f'          <p class="cs-quiet">{p["demo"]}</p>\n          ' + demo(p)))
@@ -543,7 +545,7 @@ def case(i, p):
     body = f'          <p>{p["contribution"]}</p>' if p['contribution'] else ''
     if p.get('team'):
         body += ('\n' if body else '') + f'          <p class="cs-quiet">A collaborative project by a team of {len(p["team"])}: {", ".join(p["team"])}.</p>'
-    chapters.append(('contribution', 'My contribution' if p['contribution'] else 'Team', body))
+    chapters.append(('contribution', p.get('contribution_title') or ('My contribution' if p['contribution'] else 'Team'), body))
 
     if p['limits']:
         ls = '\n'.join(f'            <li>{t}</li>' for t in p['limits'])

@@ -38,7 +38,7 @@ export const NOTEBOOK = [
     title: 'The journey so far',
     list: [
       ['Jan 2026', 'ActInSpace 2026 — Astrea, a satellite AI cyberdefense concept'],
-      ['Mar 2026', 'STARTECH Incubator — NOOD, as AI & ML Lead'],
+      ['Mar 2026', 'STARTECH Incubator — NOOD, a team project'],
       ['Mar 2026', 'Women in Cybersecurity CTF by SparkSec — participant'],
       ['Apr 2026', 'Hack’Days Fès-Meknès — we worked on NOOD'],
       ['Apr 2026', 'UN Alliance of Civilizations — organizing team'],
