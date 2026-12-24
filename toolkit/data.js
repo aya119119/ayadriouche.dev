@@ -3,8 +3,9 @@
 //
 // Every technology comes from the portfolio itself: the previous toolkit
 // list, the experiences timeline or a project's own stack. "uses" describes
-// only what the case studies say; where there is no project evidence yet the
-// text is left as a visible placeholder for Aya to fill in.
+// only what the case studies say. Only technologies with evidence are listed:
+// used in one of her projects, shown on an achievement (PyTorch, Astrea), or
+// named in her UEMF programme (SQL). Unused ones were removed (Dec 2026).
 // No proficiency levels, by design.
 //
 // projects: case-study slugs (#projects/<slug>). Body size in the 3D view
@@ -36,10 +37,7 @@ export const categories = [
       { id: 'typescript', name: 'TypeScript', what: 'JavaScript with static types, for larger web applications.', uses: 'The MosquitoVision AI frontend, built with Next.js 15 and React 19.', projects: ['mosquitovision'] },
       { id: 'javascript', name: 'JavaScript', what: 'The language of the web, for interactive behaviour in the browser.', uses: 'The AI Document Summarizer’s HTML, CSS and JavaScript frontend.', projects: ['summarizer'] },
       { id: 'dart', name: 'Dart', what: 'The language behind Flutter, for cross-platform mobile apps.', uses: 'ShifAI, built with Flutter.', projects: ['shifai'] },
-      { id: 'sql', name: 'SQL', what: 'The language for querying and structuring relational data.', uses: TODO('where you used SQL'), projects: [] },
-      { id: 'c', name: 'C', what: 'Low-level programming, close to memory and hardware.', uses: TODO('where you used C'), projects: [] },
-      { id: 'cpp', name: 'C++', what: 'Performance-oriented programming, and the language behind Arduino sketches.', uses: TODO('where you used C++'), projects: [] },
-      { id: 'java', name: 'Java', what: 'Object-oriented programming, and the base for JavaFX desktop interfaces.', uses: TODO('where you used Java'), projects: [] }
+      { id: 'sql', name: 'SQL', what: 'The language for querying and structuring relational data.', uses: 'Studied in the SQL and NoSQL Databases course of her AI engineering programme at UEMF.', projects: [] },
     ]
   },
   {
@@ -82,7 +80,6 @@ export const categories = [
       { id: 'convnext', name: 'ConvNeXt-Tiny', what: 'A modern convolutional image classifier.', uses: 'Classifier V2: genus identification in MosquitoVision AI.', projects: ['mosquitovision'] },
       { id: 'gradcam', name: 'Grad-CAM', what: 'A method that shows which image regions drove a CNN’s decision.', uses: 'Explains every MosquitoVision AI classification.', projects: ['mosquitovision'] },
       { id: 'vlm', name: 'Vision-language models', what: 'Models that read images and text together.', uses: 'Gemma 4 analyses each photo and writes the narration in Picture Alive AI.', projects: ['picturealive'] },
-      { id: 'opencv', name: 'OpenCV', what: 'Image processing and computer-vision building blocks.', uses: TODO('where you used OpenCV'), projects: [] },
       { id: 'mlkit', name: 'Google ML Kit', what: 'Google’s on-device machine-learning APIs for mobile apps.', uses: 'Lab-report text recognition in ShifAI.', projects: ['shifai'] },
       { id: 'mediapipe', name: 'MediaPipe', what: 'Perception pipelines for pose, face and hand tracking.', uses: 'Body-language analysis in NOOD.', projects: ['nood'] },
       { id: 'whisper', name: 'Whisper', what: 'A speech-recognition model.', uses: 'Transcribes the speaker in NOOD.', projects: ['nood'] },
@@ -109,8 +106,6 @@ export const categories = [
       { id: 'supabase', name: 'Supabase', what: 'Hosted Postgres with authentication.', uses: 'Accounts and cloud synchronisation in ShifAI.', projects: ['shifai'] },
       { id: 'web', name: 'HTML & CSS', what: 'Structure and style for the web.', uses: 'The AI Document Summarizer’s responsive frontend, and this portfolio.', projects: ['summarizer'] },
       { id: 'deploy', name: 'Vercel · Hugging Face Spaces', what: 'Hosting for web frontends and ML demos.', uses: 'MosquitoVision AI’s deployment.', projects: ['mosquitovision'] },
-      { id: 'javafx', name: 'JavaFX', what: 'A Java toolkit for desktop interfaces.', uses: TODO('where you used JavaFX'), projects: [] },
-      { id: 'arduino', name: 'Arduino', what: 'Microcontroller prototyping, where code meets hardware.', uses: TODO('where you used Arduino'), projects: [] }
     ]
   },
   {
@@ -132,9 +127,7 @@ export const categories = [
       { id: 'airodump', name: 'Airodump-ng', what: '802.11 wireless capture.', uses: 'Wireless monitoring in PINKOPS.', projects: ['pinkops'] },
       { id: 'kali', name: 'Kali Linux', what: 'A Linux distribution for security testing.', uses: 'The PINKOPS environment.', projects: ['pinkops'] },
       { id: 'git', name: 'Git & GitHub', what: 'Version control and collaboration.', uses: 'Every project with a public repository.', projects: ['mosquitovision', 'moodscope', 'picturealive', 'nood', 'shifai', 'summarizer'] },
-      { id: 'pytest', name: 'Pytest', what: 'Python’s testing framework.', uses: TODO('where you used Pytest'), projects: [] },
-      { id: 'matlab', name: 'MATLAB', what: 'Numerical computing and matrix-based experimentation.', uses: TODO('where you used MATLAB'), projects: [] },
-      { id: 'vscode', name: 'VS Code', what: 'The everyday editor.', uses: TODO('anything worth saying about your setup'), projects: [] }
+      { id: 'pytest', name: 'Pytest', what: 'Python’s testing framework.', uses: 'Testing in Picture Alive AI and the AI Document Summarizer.', projects: ['picturealive', 'summarizer'] },
     ]
   }
 ];

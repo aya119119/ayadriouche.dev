@@ -697,3 +697,12 @@ body[data-room="universe"] { --accent: #b9bbbf; --accent-2: #e9e7e2; }
 .cs-part:first-of-type {
   margin-top: 1rem;
 }
+
+/* The highlighted case-study pill: the old accent is now soft white, so its
+   text turns dark (it was white on white). */
+.cs-pill--on { color: var(--ink); }
+.cs-pill--on::before { background: var(--burgundy); }
+
+/* Home: the school and city sit beside "Portfolio · 2026" on the left; at the
+   right end of the line the planet's wireframe ran across them. */
+.hero-index { justify-content: flex-start; gap: 2.4rem; }

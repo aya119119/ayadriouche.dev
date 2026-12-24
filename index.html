@@ -21,9 +21,9 @@
   <link rel="stylesheet" href="styles/music.css?v=2">
   <link rel="stylesheet" href="styles/calm.css?v=type1">
   <link rel="stylesheet" href="styles/refresh.css?v=5">
-  <link rel="stylesheet" href="styles/editorial.css?v=9">
-  <link rel="stylesheet" href="assistant/assistant.css?v=7">
-  <link rel="stylesheet" href="meet/meet.css?v=world5">
+  <link rel="stylesheet" href="styles/editorial.css?v=10">
+  <link rel="stylesheet" href="assistant/assistant.css?v=8">
+  <link rel="stylesheet" href="meet/meet.css?v=world9">
   <!-- The little assistant: put the deployed Worker URL here (ends in /chat). -->
   <meta name="assistant-endpoint" content="https://aya-portfolio-assistant.aya-portfolio-assistant.workers.dev/chat">
   <script type="importmap">
@@ -44,10 +44,10 @@
   <script type="module" src="site/intro.js"></script>
   <script type="module" src="site/lab.js"></script>
   <script type="module" src="site/lightbox.js"></script>
-  <script type="module" src="meet/meet.js?v=world5"></script>
+  <script type="module" src="meet/meet.js?v=world9"></script>
   <script type="module" src="site/cursor.js"></script>
   <script type="module" src="archive/archive.js"></script>
-  <script type="module" src="assistant/assistant.js?v=7"></script>
+  <script type="module" src="assistant/assistant.js?v=8"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -170,7 +170,7 @@
     <section class="section wrap about" id="about" aria-labelledby="about-title">
       <div class="about-spread">
         <figure class="about-portrait reveal" data-image-slot="profile/about">
-          <img src="images/aya-bw.jpg" alt="Aya Driouche, black-and-white portrait" width="800" height="1000" loading="lazy">
+          <img src="images/aya-bw.jpg?v=2" alt="Aya Driouche, black-and-white portrait" width="640" height="800" loading="lazy">
           <figcaption>Aya Driouche · Fez, Morocco</figcaption>
         </figure>
         <div class="about-words">
@@ -201,7 +201,7 @@
           </div>
           <div class="xpe-body">
             <p class="xpe-org">NOOD — AI Presentation Coach</p>
-            <h3 class="xpe-role" id="xp-nood-title">AI &amp; ML Lead <em>/ Co-founder</em></h3>
+            <h3 class="xpe-role" id="xp-nood-title">AI &amp; ML Lead</h3>
             <div class="xpe-cols">
               <div>
                 <p class="xpe-label">Technical</p>
@@ -216,7 +216,6 @@
                 <p class="xpe-label">Product</p>
                 <ul>
                   <li>Developed within the STARTECH Incubator</li>
-                  <li>Pitched NOOD to investors at MRTB</li>
                 </ul>
               </div>
             </div>
@@ -256,7 +255,7 @@
                 <span class="lab-more"><span class="lab-line">Sorting a listener’s liked songs into four moods.</span></span>
               </span>
               <span class="lab-tag">Machine learning research</span>
-              <span class="lab-year"></span>
+              <span class="lab-year">2026</span>
               <span class="lab-go" aria-hidden="true">→</span>
             </a>
           </li>
@@ -482,7 +481,7 @@
         <section class="cs-chapter" id="moodscope-overview" aria-labelledby="moodscope-overview-title">
           <h3 id="moodscope-overview-title">Overview</h3>
           <p class="cs-lede">A music intelligence research system that sorts a listener’s liked songs into four moods, combining unsupervised clustering with a supervised neural network, both written from scratch in NumPy.</p>
-          <dl class="cs-facts"><div><dt>Songs</dt><dd>Up to about 200 liked songs</dd></div><div><dt>Demo</dt><dd><a href="https://aya119119-moodscope.streamlit.app" target="_blank" rel="noopener">Streamlit app</a> (whitelisted accounts)</dd></div></dl>
+          <dl class="cs-facts"><div><dt>When</dt><dd>2026</dd></div><div><dt>Songs</dt><dd>Up to about 200 liked songs</dd></div><div><dt>Demo</dt><dd><a href="https://aya119119-moodscope.streamlit.app" target="_blank" rel="noopener">Streamlit app</a> (whitelisted accounts)</dd></div></dl>
         </section>
         <section class="cs-chapter" id="moodscope-problem" aria-labelledby="moodscope-problem-title">
           <h3 id="moodscope-problem-title">The problem</h3>
@@ -919,11 +918,11 @@
         <section class="cs-chapter" id="nood-results" aria-labelledby="nood-results-title">
           <h3 id="nood-results-title">Results</h3>
           <p>Each analysis returns a JSON report with an overall score, a grade and coaching feedback, shown on an interactive video timeline.</p>
-          <p>Developed within the STARTECH Incubator (3rd edition) and pitched to investors at MRTB.</p>
+          <p>Developed within the STARTECH Incubator (3rd edition).</p>
         </section>
         <section class="cs-chapter" id="nood-contribution" aria-labelledby="nood-contribution-title">
           <h3 id="nood-contribution-title">My contribution</h3>
-          <p>Co-engineered NOOD, including adapting acoustic voice models for Moroccan Darija, and pitched it to investors at MRTB.</p>
+          <p>Co-engineered NOOD, including adapting acoustic voice models for Moroccan Darija.</p>
         </section>
         <section class="cs-chapter" id="nood-stack" aria-labelledby="nood-stack-title">
           <h3 id="nood-stack-title">Stack &amp; code</h3>
@@ -1281,8 +1280,8 @@
             <article class="star-card">
               <p class="star-meta"><span>March 4–6, 2026</span><span>3rd edition</span></p>
               <h3>STARTECH Incubator</h3>
-              <p>NOOD, an AI presentation coach, developed within the incubator at BlueSpace, UEMF Fès, and pitched to investors at MRTB.</p>
-              <p class="star-role">AI &amp; ML Lead / Co-founder</p>
+              <p>NOOD, an AI presentation coach, developed within the incubator at BlueSpace, UEMF Fès.</p>
+              <p class="star-role">AI &amp; ML Lead</p>
               <a class="text-link" href="#projects/nood">Read the case study <span aria-hidden="true">→</span></a>
             </article>
           </li>
