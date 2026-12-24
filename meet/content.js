@@ -88,8 +88,8 @@ export const SKY = {
 export const PHOTOS = [
   { video: 'meet/media/meknes.mp4', poster: 'meet/media/meknes.jpg', caption: 'I’m from Meknes.' },
   { video: 'meet/media/tulips.mp4', poster: 'meet/media/tulips.jpg', caption: 'Happiness lives in the smallest things.' },
-  { video: 'meet/media/fred.mp4', poster: 'meet/media/fred.jpg', caption: 'My favourite singer is Fred again..' },
-  { video: 'meet/media/space.mp4', poster: 'meet/media/space.jpg', caption: 'The longer I look at space, the more mysteries I find.' }
+  { video: 'meet/media/fred.mp4', poster: 'meet/media/fred.jpg', caption: 'Music shapes who I am.' },
+  { video: 'meet/media/space.mp4', poster: 'meet/media/space.jpg', caption: 'The number of mysteries increases the more you look at it.' }
 ];
 
 // The mailbox letter, written by hand: the lines are the ones already used in
