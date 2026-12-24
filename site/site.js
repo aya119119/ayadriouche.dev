@@ -213,7 +213,10 @@ if (form && status) {
       say('Thank you — your message is on its way. I’ll reply by email.', 'success');
     } catch (error) {
       console.error('Contact form submission failed:', error);
-      say('Your message couldn’t be sent right now.', 'error', mailto);
+      // FormSubmit refuses messages until its one-time activation link
+      // (emailed to the inbox) has been clicked: say so plainly.
+      if (/activat/i.test(error.message)) say('This form is waiting to be activated, so your message couldn’t be delivered yet.', 'error', mailto);
+      else say('Your message couldn’t be sent right now.', 'error', mailto);
     } finally {
       submit.disabled = false;
       form.classList.remove('is-sending');
