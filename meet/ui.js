@@ -68,6 +68,7 @@ export function createUI(stage, on) {
   const $ = (s) => root.querySelector(s);
   const panel = $('.mx-panel');
   let openKind = null;
+  let stopMedia = null; // stops the camera panel's clips when it closes
 
   // ── Tools ────────────────────────────────────────────────────────────────
   const soundBtn = $('.mx-sound');
@@ -202,6 +203,7 @@ export function createUI(stage, on) {
   }
   function close() {
     if (!openKind) return;
+    if (stopMedia) { stopMedia(); stopMedia = null; }
     root.classList.remove('has-panel', `has-${openKind}`);
     openKind = null;
     panel.classList.remove('is-in');
@@ -310,9 +312,12 @@ export function createUI(stage, on) {
       <p class="mx-closing">${SKY.closing}</p>`;
   }
 
-  // Personal interests: pictures and silent clips, all in the same square frame.
+  // Little pieces of me: pictures and short silent clips, all in the same
+  // square frame. The clips have no audio track, so every browser plays them
+  // at once; the poster shows instantly and the next clip loads in the
+  // background so turning the page never waits.
   function cameraPanel() {
-    panel.setAttribute('aria-label', 'Personal interests');
+    panel.setAttribute('aria-label', 'Little pieces of me');
     const shots = PHOTOS;
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     let i = 0;
@@ -322,6 +327,27 @@ export function createUI(stage, on) {
       <div class="mx-pager"><button type="button" class="mx-prev" aria-label="Previous">‹</button><span class="mx-pages"></span><button type="button" class="mx-next mx-focus" aria-label="Next">›</button></div>`;
     const frame = panel.querySelector('.mx-photo');
     const fig = panel.querySelector('.mx-polaroid');
+    const clips = new Map(); // video elements, kept so a clip seen once is ready
+    let current = null;
+    function clip(s) {
+      if (clips.has(s.video)) return clips.get(s.video);
+      const v = document.createElement('video');
+      v.muted = true;
+      v.defaultMuted = true;
+      v.setAttribute('muted', '');
+      v.setAttribute('playsinline', '');
+      Object.assign(v, { poster: s.poster || '', loop: true, playsInline: true, preload: 'auto' });
+      v.setAttribute('aria-label', s.caption);
+      if (still) v.controls = true;
+      v.src = s.video;
+      clips.set(s.video, v);
+      return v;
+    }
+    function stop() {
+      if (current) current.pause();
+      current = null;
+    }
+    stopMedia = () => { stop(); clips.forEach((v) => { v.removeAttribute('src'); v.load(); }); clips.clear(); };
     function media(s) {
       if (!s.video) {
         const img = document.createElement('img');
@@ -329,23 +355,33 @@ export function createUI(stage, on) {
         img.alt = s.caption;
         return img;
       }
-      const v = document.createElement('video');
-      Object.assign(v, { src: s.video, poster: s.poster || '', muted: true, loop: true, playsInline: true, preload: 'auto' });
-      v.setAttribute('muted', '');
-      v.setAttribute('aria-label', s.caption);
-      // Plays on its own, without sound; with reduced motion it waits for a tap.
-      if (still) v.controls = true;
-      else { v.autoplay = true; v.play().catch(() => { v.controls = true; }); }
+      const v = clip(s);
+      current = v;
+      if (!still) {
+        v.currentTime = 0;
+        const go = () => { if (v === current) v.play().catch(() => { v.controls = true; }); };
+        go();
+        if (v.readyState < 3) v.addEventListener('canplay', go, { once: true });
+      }
       return v;
+    }
+    function warmNext() {
+      const n = shots[(i + 1) % shots.length];
+      if (n && n.video) clip(n);
+      else if (n && n.src) new Image().src = n.src;
     }
     function render() {
       const s = shots[i];
       fig.classList.remove('is-dev');
       void fig.offsetWidth;
       fig.classList.add('is-dev');
+      stop();
       frame.replaceChildren(media(s));
       panel.querySelector('figcaption').textContent = s.caption;
       panel.querySelector('.mx-pages').textContent = `${i + 1} / ${shots.length}`;
+      // Start the next one only once this one has enough to play.
+      if (current && current.readyState < 3) current.addEventListener('canplaythrough', warmNext, { once: true });
+      else warmNext();
     }
     panel.querySelector('.mx-prev').addEventListener('click', () => { i = (i + shots.length - 1) % shots.length; render(); });
     panel.querySelector('.mx-next').addEventListener('click', () => { i = (i + 1) % shots.length; render(); });

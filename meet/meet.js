@@ -17,14 +17,14 @@
 // Her eyes follow the cursor; click her and she waves.
 
 import { bus } from '../universe/bus.js';
-import { loadVRM, loadAvatar, proceduralRig } from './avatar.js?v=world5';
-import { buildHike } from './hike.js?v=world5';
-import { LAYOUT, clearings } from './layout.js?v=world5';
-import { buildPlaces } from './places.js?v=world5';
-import { createExplorer } from './explore.js?v=world5';
-import { createUI } from './ui.js?v=world5';
-import { createAudio } from './audio.js?v=world5';
-import { INTRO_LINE, FINAL_LINE, DISCOVERIES, DESTINATIONS } from './content.js?v=world5';
+import { loadVRM, loadAvatar, proceduralRig } from './avatar.js?v=world9';
+import { buildHike } from './hike.js?v=world9';
+import { LAYOUT, clearings } from './layout.js?v=world9';
+import { buildPlaces } from './places.js?v=world9';
+import { createExplorer } from './explore.js?v=world9';
+import { createUI } from './ui.js?v=world9';
+import { createAudio } from './audio.js?v=world9';
+import { INTRO_LINE, FINAL_LINE, DISCOVERIES, DESTINATIONS } from './content.js?v=world9';
 
 // Expression presets: smile, mouth open, brows up, brow tilt (thinking),
 // squint, blush, head tilt.
@@ -127,7 +127,7 @@ function init(root) {
         errorNote.textContent = 'The 3D world could not start (' + (error && error.message ? error.message : String(error)) + '). Here is the story instead.';
         if (!storyShown) {
           storyShown = true;
-          import('./ui.js?v=world5').then(({ createUI: mk }) => {
+          import('./ui.js?v=world9').then(({ createUI: mk }) => {
             const tmp = document.createElement('div');
             const ui = mk(tmp, new Proxy({}, { get: () => () => {} }));
             ui.staticStory(stage);

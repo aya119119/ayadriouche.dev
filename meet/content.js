@@ -12,7 +12,7 @@ export const GREETINGS = {
   notebook: 'This is where I keep my story.',
   computer: 'My projects live here.',
   telescope: 'This is where I look further.',
-  camera: 'A few things I love.',
+  camera: 'A few little pieces of me.',
   mailbox: 'There’s a letter in there for you.'
 };
 
@@ -38,18 +38,12 @@ export const NOTEBOOK = [
     title: 'The journey so far',
     list: [
       ['Jan 2026', 'ActInSpace 2026 — Astrea, a satellite AI cyberdefense concept'],
-      ['Mar 2026', 'STARTECH Incubator — NOOD, as AI & ML Lead / Co-founder'],
+      ['Mar 2026', 'STARTECH Incubator — NOOD, as AI & ML Lead'],
       ['Mar 2026', 'Women in Cybersecurity CTF by SparkSec — participant'],
       ['Apr 2026', 'Hack’Days Fès-Meknès — we worked on NOOD'],
       ['Apr 2026', 'UN Alliance of Civilizations — organizing team'],
       ['Jul 2026', 'AMD Developer Hackathon Act II — Picture Alive AI'],
       ['Jul – Aug 2026', 'AI development internship at Tig’R, Meknès']
-    ]
-  },
-  {
-    title: 'Off the keyboard',
-    list: [
-      ['Music', 'The songs on repeat are in the Music room']
     ]
   },
   {
@@ -87,13 +81,15 @@ export const SKY = {
   closing: 'Exploring new ideas, one project at a time.'
 };
 
-// The camera (Personal interests): things about Aya, in her own words, one per
+// The camera (Little pieces of me): things about Aya, in her own words, one per
 // page. Every one sits in the same square frame. An entry is a picture
-// ({ src }) or a silent looping clip ({ video, poster }); the clips are cropped
-// to a square and have no sound (meet/media/).
+// ({ src }) or a looping clip ({ video, poster }); the clips are short, silent
+// (no audio track) and cropped to a square, so they start straight away.
 export const PHOTOS = [
   { video: 'meet/media/meknes.mp4', poster: 'meet/media/meknes.jpg', caption: 'I’m from Meknes.' },
-  { video: 'meet/media/fred.mp4', poster: 'meet/media/fred.jpg', caption: 'My favourite singer is Fred again..' }
+  { video: 'meet/media/tulips.mp4', poster: 'meet/media/tulips.jpg', caption: 'Happiness lives in the smallest things.' },
+  { video: 'meet/media/fred.mp4', poster: 'meet/media/fred.jpg', caption: 'My favourite singer is Fred again..' },
+  { video: 'meet/media/space.mp4', poster: 'meet/media/space.jpg', caption: 'The longer I look at space, the more mysteries I find.' }
 ];
 
 // The mailbox letter, written by hand: the lines are the ones already used in
@@ -129,6 +125,6 @@ export const DESTINATIONS = [
   { id: 'notebook', label: 'My story' },
   { id: 'computer', label: 'Projects' },
   { id: 'telescope', label: 'Research' },
-  { id: 'camera', label: 'Personal interests' },
+  { id: 'camera', label: 'Little pieces of me' },
   { id: 'mailbox', label: 'Contact' }
 ];
