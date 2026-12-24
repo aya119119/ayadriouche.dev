@@ -612,10 +612,13 @@
 }
 
 @media (max-width: 900px) {
-  /* Stacked layouts: the details open right under the visualisation. */
+  /* Stacked layouts: the details open right under the visualisation. The
+     stage always spans the column (the layout aligns items to the start). */
   .tk-stage {
     display: flex;
     flex-direction: column;
+    align-self: stretch;
+    width: 100%;
   }
 
   .tk-stage > .tk-detail {
@@ -678,6 +681,7 @@
   }
 
   .tk-nav-name {
+    display: -webkit-box;
     overflow: hidden;
     color: var(--paper);
     font-family: var(--display);
@@ -685,8 +689,8 @@
     font-weight: 500;
     letter-spacing: -0.01em;
     line-height: 1.3;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
   }
 
   .tk-dots {
