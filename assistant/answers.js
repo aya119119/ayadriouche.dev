@@ -45,7 +45,7 @@ export const PROJECTS = [
     how: 'Liked songs come from Spotify (read-only sign-in) and mood and genre tags from Last.fm. The features are scaled and projected with PCA, a custom NumPy K-Means groups the songs, and a custom NumPy MLP (8 → 16 → 8 → 4) classifies them into four moods.',
     stack: 'Streamlit and Plotly for the app; NumPy for the custom K-Means and MLP; scikit-learn only for PCA and StandardScaler; Spotipy and pylast for the Spotify and Last.fm APIs.',
     results: 'Silhouette Score and Davies-Bouldin were computed for k = 2 to 8. Both score k = 2 best (Silhouette 0.745, Davies-Bouldin 0.424), while the app keeps four moods (k = 4) for the classification. Every step is explained in the app’s research-paper section.',
-    when: 'MoodScope is listed as machine-learning research; the site doesn’t give a date for it.',
+    when: 'Aya made MoodScope in 2026.',
     code: 'The code is public: [github.com/aya119119/moodscope](https://github.com/aya119119/moodscope).',
     limits: 'The mood vectors include synthetic augmentation, so results describe those constructed features. Spotify access is limited to whitelisted accounts while the app is in Spotify’s Development Mode.',
     demo: 'There’s a demo video in the case study. The Streamlit app itself only works for whitelisted Spotify accounts.'
@@ -81,13 +81,13 @@ export const PROJECTS = [
     slug: 'nood',
     name: 'NOOD',
     aliases: ['nood', 'presentation coach', 'ai coach'],
-    what: 'NOOD is an AI presentation coach: it analyses a presentation video for body language, speech delivery and whether the tone fits the content, then gives a score, a grade and coaching feedback. Aya co-founded it as AI & ML Lead in the STARTECH Incubator (3rd edition) and pitched it to investors at MRTB.',
+    what: 'NOOD is an AI presentation coach: it analyses a presentation video for body language, speech delivery and whether the tone fits the content, then gives a score, a grade and coaching feedback. Aya worked on it as AI & ML Lead, and it was developed in the STARTECH Incubator (3rd edition).',
     problem: 'Feedback on presenting usually depends on a coach or an audience, comes late and is hard to make specific. Practising alone gives no feedback at all.',
     how: 'A FastAPI backend analyses body language with MediaPipe, speech with Whisper plus librosa and pYIN for prosody, and emotion and tone with a TensorFlow Lite model, wav2vec2 and an LLM. The overall score weights speech 40%, body language 30% and tone–content fit 30%.',
     stack: 'FastAPI; MediaPipe and TensorFlow Lite; Whisper, librosa, pYIN and wav2vec2; SpeechBrain in the vocal analysis; LLM-based tone analysis.',
-    results: 'Each analysis returns a JSON report with an overall score, a grade and coaching feedback, shown on an interactive video timeline. NOOD was pitched to investors at MRTB.',
+    results: 'Each analysis returns a JSON report with an overall score, a grade and coaching feedback, shown on an interactive video timeline.',
     when: 'In 2026: developed in the STARTECH Incubator (March 4–6, 2026, BlueSpace · UEMF Fès), and worked on again at Hack’Days Fès-Meknès (April 16–17, 2026).',
-    team: 'Aya is co-founder and AI & ML Lead. She co-engineered the vocal-pitch and body-language analysis, adapted acoustic voice models for Moroccan Darija, and pitched NOOD to investors at MRTB.',
+    team: 'Aya was AI & ML Lead. She co-engineered the vocal-pitch and body-language analysis and adapted acoustic voice models for Moroccan Darija.',
     code: 'The code is on GitHub: [github.com/kdeeey/NOOD](https://github.com/kdeeey/NOOD-).'
   },
   {
@@ -144,8 +144,8 @@ export const EVENTS = [
     answer: `Hack’Days Fès-Meknès (April 16–17, 2026, Euromed Innovation Center) was a two-day innovation and entrepreneurship bootcamp at UEMF with TAMWILCOM (InnovInvest fund) and BlueSpace by Bank of Africa: mentoring, project design and final pitches. Aya’s team worked on NOOD. See the ${cs('nood', 'NOOD')}.`
   },
   {
-    aliases: ['startech', 'star tech', 'incubator', 'incubateur', 'bluespace', 'blue space', 'mrtb', 'investor', 'investors', 'pitch', 'pitched'],
-    answer: `In the STARTECH Incubator (3rd edition, March 4–6, 2026, BlueSpace by Bank of Africa · UEMF Fès), Aya co-founded NOOD, an AI presentation coach, as AI & ML Lead, and pitched it to investors at MRTB. See the ${cs('nood', 'NOOD')}.`
+    aliases: ['startech', 'star tech', 'incubator', 'incubateur', 'bluespace', 'blue space'],
+    answer: `In the STARTECH Incubator (3rd edition, March 4–6, 2026, BlueSpace by Bank of Africa · UEMF Fès), Aya worked on NOOD, an AI presentation coach, as AI & ML Lead. See the ${cs('nood', 'NOOD')}.`
   },
   {
     aliases: ['forum', 'future gate', 'palais des congres', 'formation et de l emploi', 'training and employment'],
@@ -183,7 +183,7 @@ const EVENTS_LIST = 'Recent highlights:\n' + [
   'UN Alliance of Civilizations International Meetings (April 2026): organizing team',
   'Hack’Days Fès-Meknès (April 2026): worked on NOOD',
   'Women in Cybersecurity CTF by SparkSec (March 2026): participant',
-  'STARTECH Incubator, 3rd edition (March 2026): co-founded NOOD, pitched to investors at MRTB',
+  'STARTECH Incubator, 3rd edition (March 2026): NOOD, an AI presentation coach',
   'ActInSpace 2026 (January 2026): Astrea, a satellite cyberdefense concept'
 ].map((l) => '• ' + l).join('\n');
 
@@ -192,11 +192,17 @@ export const TOPICS = [
     answer: `Right now, two projects are in progress (2026 – present): ${ln('mosquitovision', 'MosquitoVision AI')}, which identifies mosquitoes from photos and maps where to look, and ${ln('shifai', 'ShifAI')}, a prediabetes-awareness app in three languages. Her most recent work is ${ln('picturealive', 'Picture Alive AI')} from the AMD hackathon (July 2026) and the ${ln('summarizer', 'AI Document Summarizer')} from her internship at Tig’R (Jul 1 – Aug 8, 2026).` },
 
   { keys: [['journey'], ['story'], ['path'], ['background'], ['parcours'], ['timeline']],
-    answer: `Aya is a 4th-year AI engineering student at UEMF (EIDIA) in Fez. Along the way:\n• Nov 2025: ${ln('pinkops', 'PINKOPS')}, finding suspicious Wi-Fi access points, with a team of five\n• Jan 2026: ActInSpace, the Astrea satellite cyberdefense concept\n• Mar 2026: co-founded ${ln('nood', 'NOOD')} in the STARTECH Incubator, pitched to investors at MRTB\n• Apr 2026: Hack’Days Fès-Meknès, working on NOOD\n• 2026 – present: ${ln('mosquitovision', 'MosquitoVision AI')} and ${ln('shifai', 'ShifAI')}\n• Summer 2026: ${ln('picturealive', 'Picture Alive AI')} at the AMD hackathon, and an AI development internship at Tig’R, Meknès` },
+    answer: `Aya is a 4th-year AI engineering student at UEMF (EIDIA) in Fez. Along the way:\n• Nov 2025: ${ln('pinkops', 'PINKOPS')}, finding suspicious Wi-Fi access points, with a team of five\n• Jan 2026: ActInSpace, the Astrea satellite cyberdefense concept\n• Mar 2026: ${ln('nood', 'NOOD')} in the STARTECH Incubator\n• Apr 2026: Hack’Days Fès-Meknès, working on NOOD\n• 2026 – present: ${ln('mosquitovision', 'MosquitoVision AI')} and ${ln('shifai', 'ShifAI')}\n• Summer 2026: ${ln('picturealive', 'Picture Alive AI')} at the AMD hackathon, and an AI development internship at Tig’R, Meknès` },
 
   // Personal things the site doesn't cover: answered honestly, never guessed.
-  { keys: [['age'], ['old'], ['birthday'], ['born'], ['married'], ['boyfriend'], ['husband'], ['salary'], ['phone'], ['number'], ['address'], ['religion'], ['instagram']],
-    answer: `That isn’t on the site, so I can’t say. You can ask Aya directly: ${EMAIL}.` },
+  // Private things: a kind boundary (no email). Age, languages, tastes and the
+  // like are left to the AI, which reads Aya's own answers in about-me.md.
+  { keys: [['married'], ['boyfriend'], ['husband'], ['girlfriend'], ['salary'], ['phone'], ['phone', 'number'], ['address'], ['religion']],
+    answer: 'That’s something Aya keeps personal 🙂 I’m happy to tell you about her projects, her studies or what she’s building right now.',
+    fr: 'Ça, Aya le garde pour elle 🙂 Je peux vous parler de ses projets, de ses études ou de ce qu’elle construit en ce moment.' },
+
+  { keys: [['instagram'], ['twitter'], ['socials'], ['social', 'media'], ['x', 'account']],
+    answer: 'You can find Aya on [Instagram](https://www.instagram.com/ayaa_aa119/), [LinkedIn](https://www.linkedin.com/in/aya-driouche-539b53337), [X](https://x.com/aya_driouche) and [GitHub](https://github.com/aya119119).' },
 
   { keys: [['open', 'internship'], ['looking', 'internship'], ['available'], ['availability'], ['hire'], ['hiring'], ['recruit'], ['recruiting'], ['collaborate'], ['collaboration'], ['opportunity'], ['opportunities'], ['work', 'with', 'her'], ['work', 'together'], ['job'], ['stage'], ['stagiaire'], ['offer']],
     answer: `Aya is open to internships, collaborations and new ideas. Have a project you want to shape? Let’s build it together: write to her at ${EMAIL}.`,
@@ -228,8 +234,8 @@ export const TOPICS = [
   { keys: [['mobile'], ['app', 'phone'], ['flutter']],
     answer: `Her mobile work is ${ln('shifai', 'ShifAI')}, a Flutter app in English, French and Arabic.` },
 
-  { keys: [['internship'], ['intern'], ['experience'], ['experiences'], ['worked'], ['where', 'work'], ['career'], ['cofounder'], ['co', 'founder'], ['founder'], ['startup']],
-    answer: `Her experience so far:\n• Co-founder and AI & ML Lead of NOOD, an AI presentation coach, in the STARTECH Incubator (2026, BlueSpace · UEMF Fès), pitched to investors at MRTB.\n• AI development internship at Tig’R, Meknès (Jul 1 – Aug 8, 2026), where she built the ${ln('summarizer', 'AI Document Summarizer')}.` },
+  { keys: [['internship'], ['intern'], ['experience'], ['experiences'], ['worked'], ['where', 'work'], ['career']],
+    answer: `Her experience so far:\n• AI & ML Lead on NOOD, an AI presentation coach, developed in the STARTECH Incubator (2026, BlueSpace · UEMF Fès).\n• AI development internship at Tig’R, Meknès (Jul 1 – Aug 8, 2026), where she built the ${ln('summarizer', 'AI Document Summarizer')}.` },
 
   { keys: [['study'], ['studies'], ['studying'], ['student'], ['degree'], ['major'], ['year'], ['etudie'], ['etudes'], ['etudiante'], ['filiere'], ['education']],
     answer: 'Aya is a 4th-year AI engineering student at UEMF (EIDIA) in Fez, Morocco.',
@@ -247,7 +253,7 @@ export const TOPICS = [
     answer: EVENTS_LIST },
 
   { keys: [['programming'], ['coding'], ['code', 'language'], ['code', 'languages'], ['languages', 'she', 'use'], ['languages', 'know']],
-    answer: 'Python is the centre of her work, used in every project. She has also used TypeScript (MosquitoVision AI), JavaScript (AI Document Summarizer) and Dart (ShifAI), and her toolkit lists SQL, C, C++ and Java.' },
+    answer: 'Python is the centre of her work, used in every project. She has also used TypeScript (MosquitoVision AI), JavaScript (AI Document Summarizer) and Dart (ShifAI), and studied SQL in her UEMF programme.' },
 
   { keys: [['skill'], ['skills'], ['good', 'at'], ['expertise'], ['strength'], ['strengths'], ['specialize'], ['specialise'], ['specialty'], ['speciality'], ['know'], ['competences'], ['toolkit'], ['tech', 'stack']],
     answer: 'Aya works on applied AI: computer vision (MosquitoVision AI, Picture Alive AI), speech and multimodal analysis (NOOD), machine learning from scratch (MoodScope), health prediction (ShifAI), NLP (AI Document Summarizer) and wireless security (PINKOPS). Python is in every project; the Toolkit section shows every technology and where she used it.' },
@@ -262,7 +268,7 @@ export const TOPICS = [
     answer: 'This portfolio is hand-built with HTML, CSS and JavaScript, with the 3D parts made in three.js.' },
 
   { keys: [['team'], ['teamwork'], ['teams']],
-    answer: `Aya often works in teams: ${ln('pinkops', 'PINKOPS')} with four teammates, ${ln('nood', 'NOOD')} as co-founder, and ${ln('picturealive', 'Picture Alive AI')} at the AMD hackathon.` },
+    answer: `Aya often works in teams: ${ln('pinkops', 'PINKOPS')} with four teammates, ${ln('nood', 'NOOD')} as AI & ML Lead, and ${ln('picturealive', 'Picture Alive AI')} at the AMD hackathon.` },
 
   { keys: [['github'], ['repo'], ['repos'], ['repositories'], ['code']],
     answer: 'Her public repos include [MosquitoVision AI](https://github.com/aya119119/MosquitoVision-AI), [MoodScope](https://github.com/aya119119/moodscope) and the [AI Document Summarizer](https://github.com/aya119119/ai-document-summarizer). Team projects: [NOOD](https://github.com/kdeeey/NOOD-), [ShifAI](https://github.com/Rabaaab/ShifAI-) and [Picture Alive AI](https://github.com/Poppenspel-Advies/picture-alive-ai).' },
@@ -312,7 +318,7 @@ const EXTRA_ALIASES = {
   geodata: ['gbif', 'nasa power', 'nasa'], kali: ['kali'], git: ['git'], nextjs: ['nextjs', 'next.js', 'next js'],
   librosa: ['librosa', 'pyin'], logreg: ['logistic regression'], randomforest: ['random forest'],
   kmeans: ['kmeans', 'k means', 'k-means'], gradcam: ['grad cam', 'gradcam', 'grad-cam'], convnext: ['convnext'],
-  unet: ['unet', 'u net', 'u-net'], mlkit: ['ml kit', 'mlkit'], airodump: ['airodump', 'airodump ng'], vscode: ['vs code', 'vscode']
+  unet: ['unet', 'u net', 'u-net'], mlkit: ['ml kit', 'mlkit'], airodump: ['airodump', 'airodump ng']
 };
 
 export async function loadToolkit() {
@@ -379,6 +385,6 @@ export function match(question) {
 export function fallback(question) {
   const french = FRENCH.test(normalize(question));
   return french
-    ? `Je n’ai pas encore la réponse à cette question. Vous pouvez écrire à Aya : ${EMAIL}.`
-    : `I don’t have an answer to that one yet. You can ask Aya directly: ${EMAIL}.`;
+    ? 'Je ne sais pas encore répondre à celle-ci 🙂 Je peux vous parler de ses projets, de ses études, de son expérience ou des technologies qu’elle utilise.'
+    : 'I don’t know that one yet 🙂 I can tell you about her projects, her studies, her experience or the technologies she uses. Try “What is MoodScope?”';
 }

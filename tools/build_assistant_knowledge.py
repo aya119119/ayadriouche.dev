@@ -7,6 +7,9 @@ so it can never know more than the site says.
 
 Unfinished "[To add: ...]" placeholders are left out.
 
+It also adds Aya's own answers from assistant/about-me.md (not shown on the
+site): only questions she has answered are included.
+
 Run after changing the site's content, then redeploy the worker:
     python tools/build_assistant_knowledge.py
     cd assistant/worker && npx wrangler deploy
@@ -21,6 +24,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 INDEX = ROOT / 'index.html'
 OUT = ROOT / 'assistant' / 'worker' / 'src' / 'knowledge.js'
+ABOUT_ME = ROOT / 'assistant' / 'about-me.md'
 
 SECTIONS = ['about', 'experiences', 'projects', 'community', 'contact']
 SKIP_TAGS = {'script', 'style', 'svg', 'canvas', 'button', 'form', 'template', 'noscript'}
@@ -112,6 +116,35 @@ def toolkit_text():
     return '\n'.join(lines)
 
 
+def about_me_text():
+    """Aya's answers from about-me.md: '### question' then the answer lines.
+    Hints ('>' lines), the instructions at the top and empty answers are skipped."""
+    if not ABOUT_ME.exists():
+        return None
+    pairs, question, answer = [], None, []
+
+    def close():
+        text = ' '.join(a for a in answer if a).strip()
+        if question and text:
+            pairs.append(f'- {question} {text}')
+
+    for raw in ABOUT_ME.read_text(encoding='utf-8').splitlines():
+        line = raw.strip()
+        if line.startswith('### '):
+            close()
+            question, answer = line[4:].strip(), []
+        elif line.startswith('## ') or line.startswith('# '):
+            close()
+            question, answer = None, []
+        elif question and line and not line.startswith('>'):
+            answer.append(line)
+    close()
+    if not pairs:
+        return None
+    return ('## Section: personal\n'
+            'In Aya\'s own words (answers she wrote herself; "I" means Aya):\n' + '\n'.join(pairs))
+
+
 def main():
     parser = SiteText()
     parser.feed(INDEX.read_text(encoding='utf-8'))
@@ -125,6 +158,9 @@ def main():
         else:
             parts.append(f'## Section: {sid}\n' + '\n'.join(clean))
     parts.append(toolkit_text())
+    personal = about_me_text()
+    if personal:
+        parts.append(personal)
     knowledge = '\n\n'.join(parts)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(

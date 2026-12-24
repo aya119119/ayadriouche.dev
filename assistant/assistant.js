@@ -34,11 +34,13 @@ function endpoint() {
 
 const root = document.documentElement;
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phone = window.matchMedia('(max-width: 640px)');
 
 // ── Markup ────────────────────────────────────────────────────────────────
 const box = document.createElement('div');
 box.className = 'aya-bot';
 box.innerHTML = `
+  <div class="aya-bot-scrim" aria-hidden="true"></div>
   <section class="aya-bot-panel" id="aya-bot-panel" role="dialog" aria-label="A little conversation" hidden>
     <header class="aya-bot-head">
       <p class="aya-bot-title">${jellyMark('aya-bot-mark')}<span>A little conversation</span></p>
@@ -112,7 +114,9 @@ function open() {
     greeted = true;
     addBubble('bot', GREETING);
   }
-  requestAnimationFrame(() => input.focus({ preventScroll: true }));
+  // On phones the keyboard would cover half the conversation, so it opens
+  // only when the visitor taps the text box.
+  if (!phone.matches) requestAnimationFrame(() => input.focus({ preventScroll: true }));
 }
 
 function close(now = false) {
@@ -134,6 +138,7 @@ pod.addEventListener('click', () => {
 pod.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') pet.setHover(true); });
 pod.addEventListener('pointerleave', () => pet.setHover(false));
 box.querySelector('.aya-bot-close').addEventListener('click', () => { close(); pod.focus(); });
+box.querySelector('.aya-bot-scrim').addEventListener('click', () => close());
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && isOpen()) { close(); pod.focus(); }
 });

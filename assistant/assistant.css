@@ -291,16 +291,87 @@
 .aya-bot-note a { color: var(--secondary); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.2); text-underline-offset: 2px; }
 .aya-bot-note a:hover { color: var(--paper); }
 
-/* ── Phones ── */
+.aya-bot-scrim { display: none; }
+
+/* ── Phones: a clean bottom sheet over a dimmed page ── */
 @media (max-width: 640px) {
   .aya-bot { --pod-w: 38px; --pod-h: 44px; right: 0.8rem; bottom: 0.7rem; }
-  .aya-bot-panel { width: calc(100vw - 1.1rem); max-height: 72dvh; margin-right: 0; }
   .aya-bot-tip { display: none; }
+
+  .aya-bot-scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 4, 6, 0.6);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .aya-bot > .aya-bot-scrim { pointer-events: none; }
+  .aya-bot.is-open > .aya-bot-scrim { opacity: 1; pointer-events: auto; }
+
+  .aya-bot-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 80dvh;
+    margin: 0;
+    border-width: 1px 0 0;
+    border-radius: 22px 22px 0 0;
+    background: #0c0d10;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: 0 -18px 50px rgba(0, 0, 0, 0.5);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    animation: aya-sheet 380ms var(--ease) both;
+  }
+  .aya-bot-panel.is-closing { animation: aya-sheet-out 220ms ease both; }
+  /* A small grab handle, like a native sheet. */
+  .aya-bot-panel::before {
+    content: "";
+    flex: none;
+    width: 36px;
+    height: 4px;
+    margin: 8px auto 0;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .aya-bot.is-open .aya-bot-pod { opacity: 0; pointer-events: none; }
+
+  .aya-bot-head { padding: 0.45rem 0.6rem 0.5rem 1.15rem; }
+  .aya-bot-title { font-size: 0.85rem; }
+  .aya-bot-close { width: 36px; height: 36px; }
+  .aya-bot-log { min-height: 0; gap: 1rem; padding: 0.9rem 1.15rem 1rem; }
+  .aya-bot-msg { font-size: 0.95rem; line-height: 1.55; }
+  .aya-bot-msg--me { max-width: 85%; }
+
+  /* Suggestions: one row you can swipe. */
+  .aya-bot-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding: 0 1.15rem 0.8rem;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent);
+    mask-image: linear-gradient(90deg, #000 88%, transparent);
+  }
+  .aya-bot-chips::-webkit-scrollbar { display: none; }
+  .aya-bot-chip { flex: none; padding: 0.45rem 0.8rem; font-size: 0.82rem; }
+
+  .aya-bot-form { margin: 0 0.85rem 0.85rem; border-radius: 16px; }
+  .aya-bot-form textarea { font-size: 16px; }   /* 16px: phones don't zoom in */
+  .aya-bot-send { width: 36px; height: 36px; }
+  .aya-bot-note { display: none; }
 }
+@keyframes aya-sheet { from { transform: translateY(100%); } }
+@keyframes aya-sheet-out { to { transform: translateY(100%); } }
 
 @media (prefers-reduced-motion: reduce) {
   .aya-bot-panel,
   .aya-bot-panel.is-closing,
+  .aya-bot-scrim,
   .aya-bot-msg,
   .aya-bot-typing i { animation: none; }
   .aya-bot-typing i { opacity: 0.7; }
