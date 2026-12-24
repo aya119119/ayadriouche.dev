@@ -204,7 +204,7 @@ export const TOPICS = [
   { keys: [['instagram'], ['twitter'], ['socials'], ['social', 'media'], ['x', 'account']],
     answer: 'You can find Aya on [Instagram](https://www.instagram.com/ayaa_aa119/), [LinkedIn](https://www.linkedin.com/in/aya-driouche-539b53337), [X](https://x.com/aya_driouche) and [GitHub](https://github.com/aya119119).' },
 
-  { keys: [['open', 'internship'], ['looking', 'internship'], ['available'], ['availability'], ['hire'], ['hiring'], ['recruit'], ['recruiting'], ['collaborate'], ['collaboration'], ['opportunity'], ['opportunities'], ['work', 'with', 'her'], ['work', 'together'], ['job'], ['stage'], ['stagiaire'], ['offer']],
+  { keys: [['open', 'internship'], ['looking', 'internship'], ['available'], ['availability'], ['hire'], ['hiring'], ['recruit'], ['recruiting'], ['collaborate'], ['collaboration'], ['opportunity'], ['opportunities'], ['work', 'with', 'her'], ['work', 'together'], ['job', 'offer'], ['job', 'opening'], ['stage'], ['stagiaire'], ['offer']],
     answer: `Aya is open to internships, collaborations and new ideas. Have a project you want to shape? Let’s build it together: write to her at ${EMAIL}.`,
     fr: `Aya est ouverte aux stages, aux collaborations et aux nouvelles idées. Un projet à construire ? Écrivez-lui : ${EMAIL}.` },
 
@@ -258,7 +258,7 @@ export const TOPICS = [
   { keys: [['skill'], ['skills'], ['good', 'at'], ['expertise'], ['strength'], ['strengths'], ['specialize'], ['specialise'], ['specialty'], ['speciality'], ['know'], ['competences'], ['toolkit'], ['tech', 'stack']],
     answer: 'Aya works on applied AI: computer vision (MosquitoVision AI, Picture Alive AI), speech and multimodal analysis (NOOD), machine learning from scratch (MoodScope), health prediction (ShifAI), NLP (AI Document Summarizer) and wireless security (PINKOPS). Python is in every project; the Toolkit section shows every technology and where she used it.' },
 
-  { keys: [['music'], ['song'], ['songs'], ['playlist'], ['disc'], ['spotify'], ['soundcloud']],
+  { keys: [['music', 'site'], ['music', 'room'], ['music', 'player'], ['music', 'disc'], ['song', 'site'], ['songs', 'site'], ['song', 'play'], ['songs', 'play'], ['playlist'], ['disc'], ['soundcloud']],
     answer: `The music disc on the site plays a small playlist; each song plays a 30-second preview. For music in her projects, see ${ln('moodscope', 'MoodScope')}.` },
 
   { keys: [['meet', 'me']],
@@ -277,7 +277,7 @@ export const TOPICS = [
     answer: PROJECT_LIST,
     fr: PROJECT_LIST.replace('Aya has seven projects on the site:', 'Aya a sept projets sur le site :') },
 
-  { keys: [['who'], ['about', 'her'], ['about', 'aya'], ['tell', 'me'], ['introduce'], ['presente'], ['qui']],
+  { keys: [['who'], ['about', 'her'], ['about', 'aya'], ['tell', 'me', 'about', 'her'], ['introduce'], ['presente'], ['qui']],
     answer: 'Aya Driouche is a 4th-year AI engineering student at UEMF (EIDIA) in Fez, Morocco. She’s drawn to the space between technical ideas and the people they can serve, and builds applied AI projects in computer vision, speech, language and health.',
     fr: 'Aya Driouche est étudiante en 4e année d’ingénierie en IA à l’UEMF (EIDIA), à Fès. Elle construit des projets d’IA appliquée : vision par ordinateur, parole, langage et santé.' }
 ];

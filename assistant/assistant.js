@@ -14,7 +14,7 @@
 // To test a local Worker: add ?assistant=http://127.0.0.1:8787/chat to the URL.
 
 import { bus } from '../universe/bus.js';
-import { match, fallback, loadToolkit, EMAIL } from './answers.js';
+import { match, fallback, loadToolkit, EMAIL, PROJECTS } from './answers.js';
 import { createJelly, jellyMark } from './jelly.js';
 
 const GREETING = 'Oh, hello! Looking for something in Aya’s universe?';
@@ -177,7 +177,11 @@ function format(text) {
       href.startsWith('#') ? `<a href="${href}" data-bot-link>${label}</a>`
         : `<a href="${href}" target="_blank" rel="noopener">${label}</a>`)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[\s(])#(projects\/[a-z0-9-]+|about|experiences|projects|toolkit|community|universe|contact|meet)\b/g, '$1<a href="#$2" data-bot-link>#$2</a>')
+    .replace(/(^|[\s(])#(projects\/[a-z0-9-]+|about|experiences|projects|toolkit|community|universe|contact|meet)\b/g, (m, pre, href) => {
+      // A bare link from the AI ("#projects/moodscope") shows the project's name.
+      const p = PROJECTS.find((x) => `projects/${x.slug}` === href);
+      return `${pre}<a href="#${href}" data-bot-link>${p ? p.name : '#' + href}</a>`;
+    })
     .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, (m) => `<a href="mailto:${m}">${m}</a>`)
     .replace(/\n/g, '<br>');
 }
